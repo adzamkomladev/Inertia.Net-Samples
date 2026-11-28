@@ -20,7 +20,10 @@ export function useOffline(): { offline: Ref<boolean> } {
   const ping = async () => {
     apply()
     try {
-      const r = await fetch('/ping', { cache: 'no-store' })
+      const r = await fetch('/ping', { cache: 'no-store', signal: AbortSignal.timeout(5_000) })
+      // A successful server response is stronger evidence than navigator.onLine, which is stale/false on
+      // some browsers (VPNs, mobile networks, privacy modes) even while requests and live props work.
+      if (r.ok) online.value = true
       pinged.value = r.ok
     } catch {
       pinged.value = false
@@ -30,8 +33,8 @@ export function useOffline(): { offline: Ref<boolean> } {
 
   // Any completed visit proves the connection, so the next heartbeat is due INTERVAL_MS from now.
   const removeFinish = router.on('finish', () => {
+    online.value = true
     pinged.value = true
-    apply()
     clearTimeout(timer)
     timer = setTimeout(() => void ping(), INTERVAL_MS)
   })

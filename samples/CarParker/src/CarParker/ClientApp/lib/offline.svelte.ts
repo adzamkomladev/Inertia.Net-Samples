@@ -10,20 +10,14 @@ export const offline = $state({ show: false })
 const INTERVAL_MS = 20_000
 let timer: ReturnType<typeof setTimeout> | undefined
 
-function apply() {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) offline.show = true
-}
-
 async function ping() {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+  try {
+    const r = await fetch('/ping', { cache: 'no-store', signal: AbortSignal.timeout(5_000) })
+    // A successful server response is stronger evidence than navigator.onLine, which is stale/false on
+    // some browsers (VPNs, mobile networks, privacy modes) even while requests and realtime work.
+    offline.show = !r.ok
+  } catch {
     offline.show = true
-  } else {
-    try {
-      const r = await fetch('/ping', { cache: 'no-store' })
-      offline.show = !r.ok
-    } catch {
-      offline.show = true
-    }
   }
   timer = setTimeout(() => void ping(), INTERVAL_MS)
 }
@@ -32,7 +26,6 @@ async function ping() {
 // lives for the page's lifetime (module scope), so its unsubscriber is not needed.
 router.on('finish', () => {
   offline.show = false
-  apply()
   clearTimeout(timer)
   timer = setTimeout(() => void ping(), INTERVAL_MS)
 })
