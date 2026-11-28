@@ -16,16 +16,11 @@ function hotFile(): Plugin {
         configureServer(server) {
             server.httpServer?.once('listening', () => {
                 fs.mkdirSync(path.dirname(file), { recursive: true });
-                fs.writeFileSync(
-                    file,
-                    server.resolvedUrls?.local[0]?.replace(/\/$/, '') ??
-                        'http://localhost:5173',
-                );
+                fs.writeFileSync(file, server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? 'http://localhost:5173');
             });
             server.httpServer?.once('close', remove);
 
-            for (const signal of ['SIGINT', 'SIGTERM'] as const)
-                process.once(signal, () => (remove(), process.exit()));
+            for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => (remove(), process.exit()));
 
             process.once('exit', remove);
         },
@@ -35,12 +30,7 @@ function hotFile(): Plugin {
 export default defineConfig(({ command }) => ({
     base: command === 'build' ? '/build/' : '/',
     publicDir: false,
-    plugins: [
-        vue(),
-        tailwindcss(),
-        inertia(),
-        hotFile(),
-    ],
+    plugins: [vue(), tailwindcss(), inertia(), hotFile()],
     resolve: {
         alias: { '@': path.resolve(import.meta.dirname, 'ClientApp') },
     },

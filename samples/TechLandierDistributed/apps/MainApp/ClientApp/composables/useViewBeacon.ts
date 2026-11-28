@@ -7,12 +7,18 @@ import { xsrf } from '@/lib/xsrf'
  * Analytics failures never interrupt browsing.
  */
 export function useViewBeacon(productId: () => string) {
-  onMounted(() => watch(productId, id => {
-    void fetch(`/products/${id}/view`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'X-XSRF-TOKEN': xsrf(), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ referrer: document.referrer || null }),
-    }).catch(() => {})
-  }, { immediate: true }))
+  onMounted(() =>
+    watch(
+      productId,
+      (id) => {
+        void fetch(`/products/${id}/view`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-XSRF-TOKEN': xsrf(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ referrer: document.referrer || null }),
+        }).catch(() => {})
+      },
+      { immediate: true },
+    ),
+  )
 }

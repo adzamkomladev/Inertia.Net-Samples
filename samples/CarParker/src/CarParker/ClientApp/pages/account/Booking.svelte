@@ -40,13 +40,33 @@
     payment: { id: string; method: string; amountCents: number; status: string; paidAt: string | null } | null
     refund: { id: string; rule: string; amountCents: number; status: string; createdAt: string } | null
     sessions: { id: string; spotId: string; plateNo: string; enteredAtUtc: string; exitedAtUtc: string | null; status: string }[]
-    policy: (PolicyRow & { claims: { id: string; kind: string; claimedCents: number; payoutCents: number | null; status: string; createdAt: string; decisionNote: string | null }[] }) | null
+    policy:
+      | (PolicyRow & {
+          claims: {
+            id: string
+            kind: string
+            claimedCents: number
+            payoutCents: number | null
+            status: string
+            createdAt: string
+            decisionNote: string | null
+          }[]
+        })
+      | null
     /** What cancelling now would pay back, computed by the server's refund rules. */
     cancelPreview?: CancelPreview | null
   } = $props()
 
   const tz = $derived(booking.lotTimeZoneId ?? 'UTC')
-  const weekDays = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']] as const
+  const weekDays = [
+    [1, 'Mon'],
+    [2, 'Tue'],
+    [3, 'Wed'],
+    [4, 'Thu'],
+    [5, 'Fri'],
+    [6, 'Sat'],
+    [0, 'Sun'],
+  ] as const
   const joinDays = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : (names[0] ?? ''))
 
   /** "Wed 18 Nov, 17:12–19:12" for a single booking; "Tue & Thu, 17:00–19:00 · 4 weeks" for a weekly one. */
@@ -55,7 +75,7 @@
     const first = booking.occurrences[0]
     if (!first) return `${booking.occurrenceCount} weekly visits`
     // Days and hours come from the dates themselves, on the lot's clock.
-    const days = new Set(booking.occurrences.map(o => weekdayOf(zonedParts(new Date(o.startAtUtc), tz).date)))
+    const days = new Set(booking.occurrences.map((o) => weekdayOf(zonedParts(new Date(o.startAtUtc), tz).date)))
     const weeks = booking.pattern?.weeks
     return `${joinDays(weekDays.filter(([n]) => days.has(n)).map(([, name]) => name))}, ${fmtTime(first.startAtUtc, tz)}–${fmtTime(first.endAtUtc, tz)}${weeks ? ` · ${weeks} week${weeks === 1 ? '' : 's'}` : ''}`
   })
@@ -66,8 +86,10 @@
     if (!preview) return 'The bay goes back to other drivers.'
     if (!preview.paid) return 'Nothing has been charged yet, so there is nothing to refund. The bay goes back to other drivers.'
     const reviewed = ' Our team reviews refunds, then pays them back to the same card or wallet.'
-    if (preview.rule === '24h_full') return `You'll get ${money(preview.amountCents)} back, a full refund because it starts more than 24 hours from now.${reviewed}`
-    if (preview.rule === '4h_half') return `You'll get ${money(preview.amountCents)} back, half refund because it starts in under 24 hours.${reviewed}`
+    if (preview.rule === '24h_full')
+      return `You'll get ${money(preview.amountCents)} back, a full refund because it starts more than 24 hours from now.${reviewed}`
+    if (preview.rule === '4h_half')
+      return `You'll get ${money(preview.amountCents)} back, half refund because it starts in under 24 hours.${reviewed}`
     return 'No refund: it starts in under 4 hours.'
   })
 
@@ -83,7 +105,7 @@
   }
   const kindLabel: Record<string, string> = { damage: 'Damage', theft: 'Theft', brokenwindow: 'Broken window', other: 'Other' }
 
-  const cancellable = $derived(booking.status === 'confirmed' && booking.occurrences.some(o => o.status === 'scheduled'))
+  const cancellable = $derived(booking.status === 'confirmed' && booking.occurrences.some((o) => o.status === 'scheduled'))
   const unpaid = $derived(payment !== null && payment.status === 'pending')
 
   const cancelForm = useForm({})
@@ -96,7 +118,11 @@
 <PageTitle title={`Booking · ${booking.lotName}`} />
 
 <div class="flex flex-col gap-6">
-  <Link href="/account/bookings" prefetch="hover" class="text-muted-foreground hover:text-foreground -mb-3 -ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg px-1 text-sm font-medium">
+  <Link
+    href="/account/bookings"
+    prefetch="hover"
+    class="text-muted-foreground hover:text-foreground -mb-3 -ml-1 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-lg px-1 text-sm font-medium"
+  >
     <ArrowLeft class="size-4" aria-hidden="true" /> All bookings
   </Link>
   <PageHeader title={`Booking — ${booking.lotName}`} description={`Bay ${booking.spotLabel} · ${when}`}>
@@ -122,11 +148,16 @@
       <!-- Window -->
       <section class="bg-card shadow-card rounded-xl p-5 sm:p-6">
         <h2 class="font-display flex items-center gap-2 text-base font-semibold">
-          {#if booking.windowType === 'recurring'}<CalendarClock class="size-4" aria-hidden="true" />{:else}<CalendarRange class="size-4" aria-hidden="true" />{/if}
+          {#if booking.windowType === 'recurring'}<CalendarClock class="size-4" aria-hidden="true" />{:else}<CalendarRange
+              class="size-4"
+              aria-hidden="true"
+            />{/if}
           {booking.windowType === 'recurring' ? 'Every week' : 'One visit'}
         </h2>
         <p class="font-display mt-3 text-2xl font-bold tabular-nums">{when}</p>
-        <p class="text-muted-foreground mt-1 text-sm">Times are {zoneLabel(tz, booking.startAtUtc ?? booking.createdAt)}, the lot's local time.</p>
+        <p class="text-muted-foreground mt-1 text-sm">
+          Times are {zoneLabel(tz, booking.startAtUtc ?? booking.createdAt)}, the lot's local time.
+        </p>
         <dl class="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
           {#if booking.windowType === 'recurring' && booking.startAtUtc && booking.endAtUtc}
             <div>
@@ -206,7 +237,9 @@
                   <li class="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm">
                     <span class="font-medium">{kindLabel[claim.kind] ?? claim.kind}</span>
                     <span class="text-muted-foreground text-xs tabular-nums">{fmtDateTime(claim.createdAt, tz)}</span>
-                    <span class="font-mono tabular-nums">{money(claim.claimedCents)}{claim.payoutCents !== null ? ` → ${money(claim.payoutCents)}` : ''}</span>
+                    <span class="font-mono tabular-nums"
+                      >{money(claim.claimedCents)}{claim.payoutCents !== null ? ` → ${money(claim.payoutCents)}` : ''}</span
+                    >
                     <StatusBadge status={claim.status} size="xs" />
                   </li>
                 {/each}
@@ -241,7 +274,8 @@
         {#if payment}
           <div class="bg-muted/50 mt-4 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm">
             <span class="text-muted-foreground inline-flex items-center gap-1.5">
-              <CreditCard class="size-4" aria-hidden="true" /> {methodLabel[payment.method] ?? payment.method}
+              <CreditCard class="size-4" aria-hidden="true" />
+              {methodLabel[payment.method] ?? payment.method}
             </span>
             <span class="flex items-center gap-2">
               <PriceTag cents={payment.amountCents} />
@@ -249,7 +283,13 @@
             </span>
           </div>
           {#if unpaid}
-            <form class="mt-4 grid gap-2" onsubmit={(e: SubmitEvent) => { e.preventDefault(); pay() }}>
+            <form
+              class="mt-4 grid gap-2"
+              onsubmit={(e: SubmitEvent) => {
+                e.preventDefault()
+                pay()
+              }}
+            >
               <Select
                 items={[
                   { value: 'card', label: 'Card' },
@@ -274,7 +314,9 @@
               <span class="font-medium">Refund · {ruleLabel[refund.rule] ?? refund.rule}</span>
               <StatusBadge status={refund.status} size="xs" />
             </p>
-            <p class="text-muted-foreground mt-1"><PriceTag cents={refund.amountCents} class="text-foreground" /> · requested {fmtDateTime(refund.createdAt, tz)}</p>
+            <p class="text-muted-foreground mt-1">
+              <PriceTag cents={refund.amountCents} class="text-foreground" /> · requested {fmtDateTime(refund.createdAt, tz)}
+            </p>
             {#if refund.status === 'requested'}
               <p class="text-muted-foreground mt-1">Refund requested, awaiting review.</p>
             {:else if refund.status === 'rejected'}
@@ -288,11 +330,19 @@
         <h2 class="font-display text-base font-semibold">Receipts</h2>
         <div class="mt-3 grid gap-2">
           <!-- Plain links: the server streams a PDF attachment, which an Inertia visit must not intercept. -->
-          <a href={`/account/bookings/${booking.id}/receipt.pdf`} download class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}>
+          <a
+            href={`/account/bookings/${booking.id}/receipt.pdf`}
+            download
+            class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
+          >
             <Download class="size-4" aria-hidden="true" /> Download receipt
           </a>
           {#if refundDecided}
-            <a href={`/account/bookings/${booking.id}/refund-receipt.pdf`} download class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}>
+            <a
+              href={`/account/bookings/${booking.id}/refund-receipt.pdf`}
+              download
+              class={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
+            >
               <Download class="size-4" aria-hidden="true" /> Download refund receipt
             </a>
           {/if}

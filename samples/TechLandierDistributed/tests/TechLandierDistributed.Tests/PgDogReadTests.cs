@@ -18,13 +18,18 @@ public sealed class PgDogReadTests
     {
         var primary = Environment.GetEnvironmentVariable("PGDOG_TEST_PRIMARY_URL");
         var read = Environment.GetEnvironmentVariable("PGDOG_TEST_READ_URL");
-        if (string.IsNullOrWhiteSpace(primary) || string.IsNullOrWhiteSpace(read)) return;
+        if (string.IsNullOrWhiteSpace(primary) || string.IsNullOrWhiteSpace(read))
+            return;
 
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["DATABASE_URL"] = primary,
-            ["Database:ReadUrl"] = read,
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["DATABASE_URL"] = primary,
+                    ["Database:ReadUrl"] = read,
+                }
+            )
+            .Build();
         var factory = new ReadOnlyDbFactory(config, NullLogger<ReadOnlyDbFactory>.Instance);
 
         await using (var raw = new NpgsqlConnection(read))
@@ -37,13 +42,24 @@ public sealed class PgDogReadTests
 
         await using var readDb = factory.Create();
         Assert.Contains("pgdog.role=replica", readDb.Database.GetConnectionString());
-        Assert.True(await readDb.Database.SqlQueryRaw<bool>("SELECT pg_is_in_recovery() AS \"Value\"").SingleAsync());
+        Assert.True(
+            await readDb
+                .Database.SqlQueryRaw<bool>("SELECT pg_is_in_recovery() AS \"Value\"")
+                .SingleAsync()
+        );
         // A real EF entity query still executes through the replica-role connection.
         var readCount = await readDb.Products.AsNoTracking().CountAsync();
 
-        await using var primaryDb = new AppDb(new DbContextOptionsBuilder<AppDb>()
-            .UseNpgsql(DatabaseConnection.Parse(primary)).Options);
-        Assert.False(await primaryDb.Database.SqlQueryRaw<bool>("SELECT pg_is_in_recovery() AS \"Value\"").SingleAsync());
+        await using var primaryDb = new AppDb(
+            new DbContextOptionsBuilder<AppDb>()
+                .UseNpgsql(DatabaseConnection.Parse(primary))
+                .Options
+        );
+        Assert.False(
+            await primaryDb
+                .Database.SqlQueryRaw<bool>("SELECT pg_is_in_recovery() AS \"Value\"")
+                .SingleAsync()
+        );
         Assert.Equal(await primaryDb.Products.AsNoTracking().CountAsync(), readCount);
     }
 }

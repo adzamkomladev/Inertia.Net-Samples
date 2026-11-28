@@ -21,26 +21,50 @@ public sealed class RequestInput
         _form = form;
     }
 
-    public static async Task<RequestInput> ReadAsync(HttpRequest request, CancellationToken cancellationToken)
+    public static async Task<RequestInput> ReadAsync(
+        HttpRequest request,
+        CancellationToken cancellationToken
+    )
     {
         if (request.HasFormContentType)
         {
-            return new RequestInput(new JsonObject(), await request.ReadFormAsync(cancellationToken));
+            return new RequestInput(
+                new JsonObject(),
+                await request.ReadFormAsync(cancellationToken)
+            );
         }
 
         if (request.ContentLength is 0 or null && !request.Headers.ContainsKey("Content-Type"))
         {
-            return new RequestInput(new JsonObject(), new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()));
+            return new RequestInput(
+                new JsonObject(),
+                new FormCollection(
+                    new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()
+                )
+            );
         }
 
         try
         {
-            var node = await JsonNode.ParseAsync(request.Body, cancellationToken: cancellationToken);
-            return new RequestInput(node as JsonObject ?? new JsonObject(), new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()));
+            var node = await JsonNode.ParseAsync(
+                request.Body,
+                cancellationToken: cancellationToken
+            );
+            return new RequestInput(
+                node as JsonObject ?? new JsonObject(),
+                new FormCollection(
+                    new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()
+                )
+            );
         }
         catch (JsonException)
         {
-            return new RequestInput(new JsonObject(), new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()));
+            return new RequestInput(
+                new JsonObject(),
+                new FormCollection(
+                    new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>()
+                )
+            );
         }
     }
 
@@ -63,9 +87,8 @@ public sealed class RequestInput
             return null;
         }
 
-        var value = node.GetValueKind() == JsonValueKind.String
-            ? node.GetValue<string>()
-            : node.ToString();
+        var value =
+            node.GetValueKind() == JsonValueKind.String ? node.GetValue<string>() : node.ToString();
 
         return string.IsNullOrWhiteSpace(value) ? null : value;
     }
@@ -73,13 +96,25 @@ public sealed class RequestInput
     public int? Int(string name)
     {
         var value = String(name);
-        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+        return int.TryParse(
+            value,
+            NumberStyles.Integer,
+            CultureInfo.InvariantCulture,
+            out var parsed
+        )
+            ? parsed
+            : null;
     }
 
     public bool Bool(string name)
     {
         var value = String(name);
-        return value is not null && (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase) || value.Equals("on", StringComparison.OrdinalIgnoreCase));
+        return value is not null
+            && (
+                value == "1"
+                || value.Equals("true", StringComparison.OrdinalIgnoreCase)
+                || value.Equals("on", StringComparison.OrdinalIgnoreCase)
+            );
     }
 
     public List<string> Strings(string name)
@@ -90,7 +125,10 @@ public sealed class RequestInput
         {
             foreach (var item in array)
             {
-                var text = item?.GetValueKind() == JsonValueKind.String ? item.GetValue<string>() : item?.ToString();
+                var text =
+                    item?.GetValueKind() == JsonValueKind.String
+                        ? item.GetValue<string>()
+                        : item?.ToString();
                 if (!string.IsNullOrWhiteSpace(text))
                 {
                     values.Add(text);
@@ -122,13 +160,17 @@ public static class InertiaForms
     public static string Bag(HttpRequest request) =>
         request.Headers["X-Inertia-Error-Bag"].ToString() is { Length: > 0 } bag ? bag : "default";
 
-    public static IResult BackWithErrors(HttpContext context, Dictionary<string, string[]> errors) =>
-        Inertia.Net.Inertia.Back().WithErrors(errors, Bag(context.Request));
+    public static IResult BackWithErrors(
+        HttpContext context,
+        Dictionary<string, string[]> errors
+    ) => Inertia.Net.Inertia.Back().WithErrors(errors, Bag(context.Request));
 
     public static IResult BackWithErrors(HttpContext context, Dictionary<string, string> errors) =>
         Inertia.Net.Inertia.Back().WithErrors(errors, Bag(context.Request));
 
-    public static Dictionary<string, string[]> Required(params (string Field, string? Value)[] fields)
+    public static Dictionary<string, string[]> Required(
+        params (string Field, string? Value)[] fields
+    )
     {
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var (field, value) in fields)
@@ -180,12 +222,15 @@ public static class Precognition
         request.Headers["Precognition"].ToString() is { Length: > 0 } value && value != "false";
 
     public static string[] ValidateOnly(HttpRequest request) =>
-        request.Headers["Precognition-Validate-Only"].ToString()
+        request
+            .Headers["Precognition-Validate-Only"]
+            .ToString()
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     public static Task<IResult?> TryHandleAsync(
         HttpContext context,
-        Func<Dictionary<string, string[]>> validate)
+        Func<Dictionary<string, string[]>> validate
+    )
     {
         if (!IsPrecognitive(context.Request))
         {
@@ -209,10 +254,16 @@ public static class Precognition
             return Task.FromResult<IResult?>(Results.NoContent());
         }
 
-        return Task.FromResult<IResult?>(Results.Json(new
-        {
-            message = errors.Values.SelectMany(v => v).FirstOrDefault() ?? "The given data was invalid.",
-            errors,
-        }, statusCode: StatusCodes.Status422UnprocessableEntity));
+        return Task.FromResult<IResult?>(
+            Results.Json(
+                new
+                {
+                    message = errors.Values.SelectMany(v => v).FirstOrDefault()
+                        ?? "The given data was invalid.",
+                    errors,
+                },
+                statusCode: StatusCodes.Status422UnprocessableEntity
+            )
+        );
     }
 }

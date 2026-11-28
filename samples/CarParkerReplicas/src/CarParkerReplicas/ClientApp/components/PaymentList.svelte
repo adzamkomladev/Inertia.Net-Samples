@@ -33,8 +33,10 @@
     <ul class="divide-y">
       {#each payments as payment (payment.id)}
         {@const Icon = (methodIcon as Record<string, any>)[payment.method] ?? CreditCard}
-        {@const refund = refunds.find(r => r.reservationId === payment.reservationId)}
-        <li class="bg-card hover:bg-accent/40 flex flex-col gap-2 px-4 py-3.5 transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+        {@const refund = refunds.find((r) => r.reservationId === payment.reservationId)}
+        <li
+          class="bg-card hover:bg-accent/40 flex flex-col gap-2 px-4 py-3.5 transition-colors sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+        >
           <span class="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-xl" aria-hidden="true">
             <Icon class="size-4" strokeWidth={1.75} />
           </span>
@@ -53,7 +55,8 @@
           </div>
           {#if refund}
             <p class="text-muted-foreground text-[12px] sm:w-44 sm:text-right">
-              Refund: <PriceTag cents={refund.amountCents} class="text-foreground" /> {ruleLabel[refund.rule] ?? refund.rule}
+              Refund: <PriceTag cents={refund.amountCents} class="text-foreground" />
+              {ruleLabel[refund.rule] ?? refund.rule}
             </p>
           {/if}
         </li>

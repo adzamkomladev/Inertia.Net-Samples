@@ -104,14 +104,19 @@ public sealed class ContactTests(AppFactory app) : AppTest(app)
     {
         var organization = await App.SeedOrganizationAsync();
 
-        using (var stored = await PostAsync("/contacts", new
-        {
-            first_name = "John",
-            last_name = "Doe",
-            email = "john@example.com",
-            phone = "555-1234",
-            organization_id = organization.Id,
-        }))
+        using (
+            var stored = await PostAsync(
+                "/contacts",
+                new
+                {
+                    first_name = "John",
+                    last_name = "Doe",
+                    email = "john@example.com",
+                    phone = "555-1234",
+                    organization_id = organization.Id,
+                }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.Redirect, stored.StatusCode);
         }
@@ -128,12 +133,18 @@ public sealed class ContactTests(AppFactory app) : AppTest(app)
         Assert.Equal("Contacts/Edit", edit.Component);
         Assert.True(edit.HasProp("organizations"));
 
-        using (var updated = await PostAsync($"/contacts/{contact.Id}", new
-        {
-            first_name = "Updated",
-            last_name = "Name",
-            email = "updated@example.com",
-        }, HttpMethod.Put))
+        using (
+            var updated = await PostAsync(
+                $"/contacts/{contact.Id}",
+                new
+                {
+                    first_name = "Updated",
+                    last_name = "Name",
+                    email = "updated@example.com",
+                },
+                HttpMethod.Put
+            )
+        )
         {
             Assert.True(updated.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther);
         }
@@ -163,20 +174,23 @@ public sealed class ContactTests(AppFactory app) : AppTest(app)
         }
 
         var page = await PageAsync("/contacts/create");
-        new AssertableInertia(page)
-            .HasError("first_name")
-            .HasError("last_name");
+        new AssertableInertia(page).HasError("first_name").HasError("last_name");
     }
 
     [Fact]
     public async Task Invalid_email_is_rejected()
     {
-        using (var response = await PostAsync("/contacts", new
-        {
-            first_name = "John",
-            last_name = "Doe",
-            email = "not-an-email",
-        }))
+        using (
+            var response = await PostAsync(
+                "/contacts",
+                new
+                {
+                    first_name = "John",
+                    last_name = "Doe",
+                    email = "not-an-email",
+                }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         }
@@ -195,14 +209,22 @@ public sealed class ContactTests(AppFactory app) : AppTest(app)
             Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
         }
 
-        Assert.True(await App.DbAsync(db => db.Contacts.Where(c => c.Id == contact.Id).Select(c => c.IsFavorite).SingleAsync()));
+        Assert.True(
+            await App.DbAsync(db =>
+                db.Contacts.Where(c => c.Id == contact.Id).Select(c => c.IsFavorite).SingleAsync()
+            )
+        );
 
         using (var second = await PostAsync($"/contacts/{contact.Id}/favorite"))
         {
             Assert.Equal(HttpStatusCode.Redirect, second.StatusCode);
         }
 
-        Assert.False(await App.DbAsync(db => db.Contacts.Where(c => c.Id == contact.Id).Select(c => c.IsFavorite).SingleAsync()));
+        Assert.False(
+            await App.DbAsync(db =>
+                db.Contacts.Where(c => c.Id == contact.Id).Select(c => c.IsFavorite).SingleAsync()
+            )
+        );
     }
 
     [Fact]
@@ -236,7 +258,12 @@ public sealed class NoteTests(AppFactory app) : AppTest(app)
     {
         var contact = await App.SeedContactAsync();
 
-        using (var response = await PostAsync($"/contacts/{contact.Id}/notes", new { body = "This is a test note." }))
+        using (
+            var response = await PostAsync(
+                $"/contacts/{contact.Id}/notes",
+                new { body = "This is a test note." }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         }
@@ -329,12 +356,25 @@ public sealed class OrganizationTests(AppFactory app) : AppTest(app)
     {
         var organization = await App.SeedOrganizationAsync("Old Name");
 
-        using (var response = await PostAsync($"/organizations/{organization.Id}", new { name = "New Name" }, HttpMethod.Put))
+        using (
+            var response = await PostAsync(
+                $"/organizations/{organization.Id}",
+                new { name = "New Name" },
+                HttpMethod.Put
+            )
+        )
         {
             Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther);
         }
 
-        Assert.Equal("New Name", await App.DbAsync(db => db.Organizations.Where(o => o.Id == organization.Id).Select(o => o.Name).SingleAsync()));
+        Assert.Equal(
+            "New Name",
+            await App.DbAsync(db =>
+                db.Organizations.Where(o => o.Id == organization.Id)
+                    .Select(o => o.Name)
+                    .SingleAsync()
+            )
+        );
     }
 
     [Fact]
@@ -342,7 +382,13 @@ public sealed class OrganizationTests(AppFactory app) : AppTest(app)
     {
         var organization = await App.SeedOrganizationAsync();
 
-        using (var response = await PostAsync($"/organizations/{organization.Id}", new { name = "" }, HttpMethod.Put))
+        using (
+            var response = await PostAsync(
+                $"/organizations/{organization.Id}",
+                new { name = "" },
+                HttpMethod.Put
+            )
+        )
         {
             Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther);
         }

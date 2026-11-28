@@ -60,7 +60,13 @@
         {#if !alert.readAt}
           <span class="bg-cta absolute top-0 bottom-0 left-0 w-0.5" aria-hidden="true"></span>
         {/if}
-        <span class={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg', kindTint[alert.kind] ?? 'bg-muted text-muted-foreground')} aria-hidden="true">
+        <span
+          class={cn(
+            'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg',
+            kindTint[alert.kind] ?? 'bg-muted text-muted-foreground',
+          )}
+          aria-hidden="true"
+        >
           <Icon class="size-4" strokeWidth={1.75} />
         </span>
         <div class="min-w-0 flex-1">
@@ -74,7 +80,10 @@
           </p>
         </div>
         {#if alert.href}
-          <Link href={alert.href} class="text-muted-foreground hover:text-foreground relative z-10 inline-flex min-h-11 shrink-0 items-center self-center rounded-lg px-3 text-sm font-medium hover:underline underline-offset-4">
+          <Link
+            href={alert.href}
+            class="text-muted-foreground hover:text-foreground relative z-10 inline-flex min-h-11 shrink-0 items-center self-center rounded-lg px-3 text-sm font-medium hover:underline underline-offset-4"
+          >
             Open
           </Link>
         {/if}

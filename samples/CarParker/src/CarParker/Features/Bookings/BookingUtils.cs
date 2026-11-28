@@ -8,12 +8,19 @@ public static class RefundRules
     public const string None = "late_none";
     public const string PolicyPayout = "policy_payout";
 
-    public static (string Rule, long Cents) ComputeCents(DateTime? startAtUtc, long totalCents, DateTime now)
+    public static (string Rule, long Cents) ComputeCents(
+        DateTime? startAtUtc,
+        long totalCents,
+        DateTime now
+    )
     {
-        if (startAtUtc is not { } start) return (None, 0);
+        if (startAtUtc is not { } start)
+            return (None, 0);
         var lead = start - now;
-        if (lead >= TimeSpan.FromHours(24)) return (Full, totalCents);
-        if (lead >= TimeSpan.FromHours(4)) return (Half, totalCents / 2);
+        if (lead >= TimeSpan.FromHours(24))
+            return (Full, totalCents);
+        if (lead >= TimeSpan.FromHours(4))
+            return (Half, totalCents / 2);
         return (None, 0);
     }
 }
@@ -28,10 +35,17 @@ public static class PricingRules
     /// <summary>ceil($rate × hours, min 1h) capped by DailyMax per 24h slice from the window start.
     /// Whole minutes are priced, sub-minute tails are dropped — the customer never pays three hours
     /// for a 2h+30µs window.</summary>
-    public static long WindowCents(long ratePerHourCents, long dailyMaxCents, DateTime startUtc, DateTime endUtc)
+    public static long WindowCents(
+        long ratePerHourCents,
+        long dailyMaxCents,
+        DateTime startUtc,
+        DateTime endUtc
+    )
     {
-        if (startUtc.Kind is not DateTimeKind.Utc) startUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc);
-        if (endUtc.Kind is not DateTimeKind.Utc) endUtc = DateTime.SpecifyKind(endUtc, DateTimeKind.Utc);
+        if (startUtc.Kind is not DateTimeKind.Utc)
+            startUtc = DateTime.SpecifyKind(startUtc, DateTimeKind.Utc);
+        if (endUtc.Kind is not DateTimeKind.Utc)
+            endUtc = DateTime.SpecifyKind(endUtc, DateTimeKind.Utc);
         var minutes = Math.Floor(Math.Max(0, (endUtc - startUtc).TotalSeconds) / 60.0);
         var hours = Math.Max(1, (long)Math.Ceiling(minutes / 60.0));
         long total = 0;
@@ -39,7 +53,8 @@ public static class PricingRules
         {
             var slice = Math.Min(24, hours);
             var sliceCents = slice * ratePerHourCents;
-            if (sliceCents > dailyMaxCents && dailyMaxCents > 0) sliceCents = dailyMaxCents;
+            if (sliceCents > dailyMaxCents && dailyMaxCents > 0)
+                sliceCents = dailyMaxCents;
             total += sliceCents;
             hours -= slice;
         }

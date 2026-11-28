@@ -16,7 +16,10 @@ public sealed class AccountDashboardTests(AppFactory app) : IClassFixture<AppFac
 
         using var created = await app.BookAsync(client, lot, spots[1], start, start.AddHours(2));
         // The booking POST renders the customer's booking page inline; a plain post redirects to its url.
-        Assert.Equal($"/account/bookings/{await AppFactory.BookingIdOfAsync(created)}", await AppFactory.LandedOnAsync(created));
+        Assert.Equal(
+            $"/account/bookings/{await AppFactory.BookingIdOfAsync(created)}",
+            await AppFactory.LandedOnAsync(created)
+        );
 
         using var response = await app.InertiaGetAsync(client, "/account");
         var page = await response.GetInertiaPageAsync();
@@ -58,7 +61,10 @@ public sealed class AccountDashboardTests(AppFactory app) : IClassFixture<AppFac
         {
             var page = await console.GetInertiaPageAsync();
             Assert.Equal("guard/Console", page.Component);
-            Assert.Contains(page.Prop("lots")!.AsArray(), l => l!["id"]!.GetValue<Guid>() == lot.Id);
+            Assert.Contains(
+                page.Prop("lots")!.AsArray(),
+                l => l!["id"]!.GetValue<Guid>() == lot.Id
+            );
         }
 
         using (var board = await app.InertiaGetAsync(client, "/guard/board"))

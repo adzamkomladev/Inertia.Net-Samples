@@ -1,8 +1,8 @@
 using System.Net;
-using Microsoft.Extensions.Configuration;
 using System.Text.Json.Nodes;
 using Inertia.Net.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using TechLandier.Data;
 
 namespace TechLandier.Tests;
@@ -23,7 +23,6 @@ static partial class AppAssert
     }
 }
 
-
 /// AppFactory also sets plain APP_NAME="Plain Name"; an explicitly set App:Name must still win.
 public sealed class CanonicalNameFactory : AppFactory
 {
@@ -34,7 +33,8 @@ public sealed class CanonicalNameFactory : AppFactory
     }
 }
 
-public sealed class ConfigPrecedenceTests(CanonicalNameFactory app) : IClassFixture<CanonicalNameFactory>
+public sealed class ConfigPrecedenceTests(CanonicalNameFactory app)
+    : IClassFixture<CanonicalNameFactory>
 {
     [Fact]
     public async Task Explicit_canonical_key_beats_plain_env_name()
@@ -50,12 +50,13 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Guests_can_browse_the_catalog()
     {
         using var response = await app.InertiaGetAsync(app.Client(), "/products");
-        await response.AssertInertiaAsync(page => page
-            .Component("products/Index")
-            .Has("products.data")
-            .Where("filters.q", "")
-            .WhereNull("auth.user")
-            .Etc());
+        await response.AssertInertiaAsync(page =>
+            page.Component("products/Index")
+                .Has("products.data")
+                .Where("filters.q", "")
+                .WhereNull("auth.user")
+                .Etc()
+        );
     }
 
     [Fact]
@@ -69,7 +70,12 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Partial_reload_returns_only_the_requested_prop()
     {
         var client = app.Client();
-        using var response = await app.InertiaPartialAsync(client, "/products", "products/Index", "products");
+        using var response = await app.InertiaPartialAsync(
+            client,
+            "/products",
+            "products/Index",
+            "products"
+        );
         response.EnsureSuccessStatusCode();
         var page = await response.GetInertiaPageAsync();
         Assert.True(page.Prop("products") is not null);
@@ -88,18 +94,32 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     {
         using var response = await app.InertiaGetAsync(app.Client(), "/products/does-not-exist");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        await response.AssertInertiaAsync(page => page.Component("Error").Where("status", 404).Etc());
+        await response.AssertInertiaAsync(page =>
+            page.Component("Error").Where("status", 404).Etc()
+        );
     }
 
     [Fact]
     public async Task Registration_errors_come_back_as_inertia_errors()
     {
         var client = app.Client();
-        using var post = await app.SendAsync(client, "/register", new { name = "X", email = "not-an-email", password = "short", passwordConfirmation = "nope" });
+        using var post = await app.SendAsync(
+            client,
+            "/register",
+            new
+            {
+                name = "X",
+                email = "not-an-email",
+                password = "short",
+                passwordConfirmation = "nope",
+            }
+        );
         // Bad input re-renders the form: Inertia visits answer validation failures in-place (a 200 with
         // the error payload) instead of a redirect-then-flash round trip.
-        Assert.True(post.StatusCode is HttpStatusCode.OK or HttpStatusCode.Redirect,
-            $"expected 200/303; got {(int)post.StatusCode}");
+        Assert.True(
+            post.StatusCode is HttpStatusCode.OK or HttpStatusCode.Redirect,
+            $"expected 200/303; got {(int)post.StatusCode}"
+        );
         var page = await post.Content.ReadAsStringAsync();
         if ((int)post.StatusCode == 200)
         {
@@ -109,7 +129,9 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
         else
         {
             using var reload = await app.InertiaGetAsync(client, "/register");
-            await reload.AssertInertiaAsync(p => p.Component("Auth/Register").Has("errors.email").Has("errors.password"));
+            await reload.AssertInertiaAsync(p =>
+                p.Component("Auth/Register").Has("errors.email").Has("errors.password")
+            );
         }
     }
 
@@ -122,8 +144,10 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
         if (response.StatusCode == HttpStatusCode.OK)
         {
             var body = await response.Content.ReadAsStringAsync();
-            Assert.True(body.Contains("Auth/VerifyEmail") || body.Contains("email/verify"),
-                $"expected verify-email gating; got 200 with {Trunc(body)}");
+            Assert.True(
+                body.Contains("Auth/VerifyEmail") || body.Contains("email/verify"),
+                $"expected verify-email gating; got 200 with {Trunc(body)}"
+            );
         }
         else
         {
@@ -162,7 +186,11 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
         using (await app.SendAsync(registered, "/logout", new { })) { }
         var fresh = app.Client();
         using (await fresh.GetAsync("/products")) { } // page load: the fresh client picks up the antiforgery token
-        using var login = await app.SendAsync(fresh, "/login", new { email, password = "correct-horse-battery" });
+        using var login = await app.SendAsync(
+            fresh,
+            "/login",
+            new { email, password = "correct-horse-battery" }
+        );
         AppAssert.LandsOnStorefront(login);
     }
 
@@ -179,8 +207,14 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
         var before = await app.RunwickJobsAsync("mail.verification", succeededOnly: true);
         await app.SignUpAsync("jobs@example.test", verified: false);
         var deadline = DateTime.UtcNow.AddSeconds(15);
-        while (DateTime.UtcNow < deadline && await app.RunwickJobsAsync("mail.verification", succeededOnly: true) <= before)
+        while (
+            DateTime.UtcNow < deadline
+            && await app.RunwickJobsAsync("mail.verification", succeededOnly: true) <= before
+        )
             await Task.Delay(100);
-        Assert.True(await app.RunwickJobsAsync("mail.verification", succeededOnly: true) > before, "Runwick did not deliver the verification email job.");
+        Assert.True(
+            await app.RunwickJobsAsync("mail.verification", succeededOnly: true) > before,
+            "Runwick did not deliver the verification email job."
+        );
     }
 }

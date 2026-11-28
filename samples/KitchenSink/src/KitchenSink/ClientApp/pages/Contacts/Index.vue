@@ -22,20 +22,14 @@ const props = defineProps<
     Omit<Inertia.Pages.Contacts.Index, 'contacts' | 'filters'> & {
         contacts: CursorPaginated<
             App.Models.Contact & {
-                organization?: Pick<
-                    App.Models.Organization,
-                    'id' | 'name'
-                > | null;
+                organization?: Pick<App.Models.Organization, 'id' | 'name'> | null;
             }
         >;
         filters: { search: string; favorite: boolean };
     }
 >();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'CRM' },
-    { title: 'Contacts', href: contactRoutes.index().url },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: 'Contacts', href: contactRoutes.index().url }];
 
 const search = ref(props.filters.search ?? '');
 const favoriteFilter = ref(props.filters.favorite);
@@ -91,36 +85,17 @@ function toggleFavoriteFilter() {
             <!-- Filters -->
             <div class="flex items-center gap-3">
                 <div class="relative max-w-sm flex-1">
-                    <Search
-                        class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-                    <Input
-                        v-model="search"
-                        placeholder="Search contacts..."
-                        class="pl-9"
-                    />
+                    <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input v-model="search" placeholder="Search contacts..." class="pl-9" />
                 </div>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    :class="{ 'bg-accent': favoriteFilter }"
-                    @click="toggleFavoriteFilter"
-                >
-                    <Heart
-                        class="size-4"
-                        :class="{ 'fill-current text-red-500': favoriteFilter }"
-                    />
+                <Button variant="outline" size="sm" :class="{ 'bg-accent': favoriteFilter }" @click="toggleFavoriteFilter">
+                    <Heart class="size-4" :class="{ 'fill-current text-red-500': favoriteFilter }" />
                     Favorites
                 </Button>
             </div>
 
             <!-- Contact List -->
-            <InfiniteScroll
-                data="contacts"
-                :buffer="300"
-                preserve-url
-                class="space-y-2"
-            >
+            <InfiniteScroll data="contacts" :buffer="300" preserve-url class="space-y-2">
                 <Link
                     v-for="contact in props.contacts.data"
                     :key="contact.id"
@@ -135,14 +110,8 @@ function toggleFavoriteFilter() {
                     </div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <span class="font-medium"
-                                >{{ contact.first_name }}
-                                {{ contact.last_name }}</span
-                            >
-                            <Heart
-                                v-if="contact.is_favorite"
-                                class="size-3 shrink-0 fill-red-500 text-red-500"
-                            />
+                            <span class="font-medium">{{ contact.first_name }} {{ contact.last_name }}</span>
+                            <Heart v-if="contact.is_favorite" class="size-3 shrink-0 fill-red-500 text-red-500" />
                         </div>
                         <div class="truncate text-sm text-muted-foreground">
                             {{ contact.email }}
@@ -155,17 +124,12 @@ function toggleFavoriteFilter() {
 
                 <template #loading>
                     <div class="flex justify-center py-4">
-                        <div class="text-sm text-muted-foreground">
-                            Loading more contacts...
-                        </div>
+                        <div class="text-sm text-muted-foreground">Loading more contacts...</div>
                     </div>
                 </template>
             </InfiniteScroll>
 
-            <div
-                v-if="props.contacts.data.length === 0"
-                class="flex flex-col items-center justify-center py-12 text-center"
-            >
+            <div v-if="props.contacts.data.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
                 <p class="text-muted-foreground">No contacts found.</p>
             </div>
         </div>

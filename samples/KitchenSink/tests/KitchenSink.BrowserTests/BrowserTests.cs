@@ -8,7 +8,8 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Login_reaches_the_dashboard_and_logout_returns_to_login()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
 
         await app.SignInAsync(page);
@@ -22,7 +23,8 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Contact_can_be_created_opened_and_edited()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -46,7 +48,8 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Contacts_list_uses_infinite_scroll_pages()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -58,7 +61,8 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Use_form_shows_validation_and_success_flash()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -75,20 +79,24 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Deferred_props_arrive_after_the_page()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
         await page.GotoAsync("/features/data-loading/deferred-props");
         await page.GetByText("Loaded instantly").WaitForAsync();
         await page.GetByText("Total Contacts", new() { Exact = true }).WaitForAsync();
-        await page.GetByText("Report loaded").Or(page.GetByText("Failed to load report")).First.WaitForAsync();
+        await page.GetByText("Report loaded")
+            .Or(page.GetByText("Failed to load report"))
+            .First.WaitForAsync();
     }
 
     [Fact]
-    public async Task Live_props_vote_over_signalr()
+    public async Task Live_props_vote_over_sse()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -103,13 +111,15 @@ public sealed class BrowserTests(BrowserAppFixture app)
         await page.WaitForFunctionAsync(
             "() => Number(document.querySelector('[data-test=\"tick-events\"]')?.textContent) > 0",
             null,
-            new PageWaitForFunctionOptions { Timeout = 15_000 });
+            new PageWaitForFunctionOptions { Timeout = 15_000 }
+        );
     }
 
     [Fact]
     public async Task Location_event_intercepts_a_new_asset_version()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -122,7 +132,8 @@ public sealed class BrowserTests(BrowserAppFixture app)
     [Fact]
     public async Task Layout_props_add_and_reset_the_subtitle_banner()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
@@ -131,40 +142,56 @@ public sealed class BrowserTests(BrowserAppFixture app)
         await page.GetByRole(AriaRole.Button, new() { Name = "Apply" }).ClickAsync();
         await page.Locator("[data-test=\"layout-subtitle\"]").WaitForAsync();
         await page.GetByRole(AriaRole.Button, new() { Name = "Reset" }).ClickAsync();
-        await page.Locator("[data-test=\"layout-subtitle\"]").WaitForAsync(new() { State = WaitForSelectorState.Hidden });
+        await page.Locator("[data-test=\"layout-subtitle\"]")
+            .WaitForAsync(new() { State = WaitForSelectorState.Hidden });
     }
 
     [Fact]
     public async Task Big_integers_stay_exact_and_can_be_toggled()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         await app.SignInAsync(page);
 
         await page.GotoAsync("/features/data-loading/big-integers");
         await page.Locator("[data-test=\"order-id\"]").WaitForAsync();
-        Assert.Equal("900719925474099988", (await page.Locator("[data-test=\"order-id\"]").InnerTextAsync()).Trim());
-        Assert.Equal("bigint", (await page.Locator("[data-test=\"order-id-type\"]").InnerTextAsync()).Trim());
+        Assert.Equal(
+            "900719925474099988",
+            (await page.Locator("[data-test=\"order-id\"]").InnerTextAsync()).Trim()
+        );
+        Assert.Equal(
+            "bigint",
+            (await page.Locator("[data-test=\"order-id-type\"]").InnerTextAsync()).Trim()
+        );
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Submit Order ID" }).ClickAsync();
         await page.Locator("[data-test=\"received-order-id\"]").WaitForAsync();
-        Assert.Contains("900719925474099988", await page.Locator("[data-test=\"received-order-id\"]").InnerTextAsync());
+        Assert.Contains(
+            "900719925474099988",
+            await page.Locator("[data-test=\"received-order-id\"]").InnerTextAsync()
+        );
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Disabled" }).ClickAsync();
         await page.GetByText("Rounded", new() { Exact = true }).WaitForAsync();
-        Assert.Equal("900719925474100000", (await page.Locator("[data-test=\"order-id\"]").InnerTextAsync()).Trim());
+        Assert.Equal(
+            "900719925474100000",
+            (await page.Locator("[data-test=\"order-id\"]").InnerTextAsync()).Trim()
+        );
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Submit Order ID" }).ClickAsync();
         await page.WaitForFunctionAsync(
             "() => document.querySelector('[data-test=\"received-order-id\"]')?.textContent.includes('900719925474100000')",
             null,
-            new PageWaitForFunctionOptions { Timeout = 10_000 });
+            new PageWaitForFunctionOptions { Timeout = 10_000 }
+        );
     }
 
     [Fact]
     public async Task Unknown_urls_render_the_error_page()
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
 
         await page.GotoAsync("/this-page-does-not-exist");
@@ -172,69 +199,73 @@ public sealed class BrowserTests(BrowserAppFixture app)
         await page.GetByRole(AriaRole.Link, new() { Name = "Go Home" }).WaitForAsync();
     }
 
-    public static TheoryData<string, string> Pages => new()
-    {
-        { "/contacts", "Contacts" },
-        { "/contacts/create", "Create Contact" },
-        { "/organizations", "Organizations" },
-        { "/dashboard", "Recent Activity" },
-        { "/features/forms/use-form", "useForm" },
-        { "/features/forms/form-component", "Form Component" },
-        { "/features/forms/file-uploads", "File Uploads" },
-        { "/features/forms/validation", "Validation" },
-        { "/features/forms/precognition", "Precognition" },
-        { "/features/forms/optimistic-updates", "Optimistic Updates" },
-        { "/features/forms/use-form-context", "useFormContext" },
-        { "/features/forms/dotted-keys", "Dotted Keys" },
-        { "/features/forms/wayfinder", "Wayfinder" },
-        { "/features/navigation/links", "Links & Methods" },
-        { "/features/navigation/preserve-state", "Preserve State" },
-        { "/features/navigation/preserve-scroll", "Preserve Scroll" },
-        { "/features/navigation/view-transitions", "View Transitions" },
-        { "/features/navigation/history-management", "History Management" },
-        { "/features/navigation/async-requests", "Async Requests" },
-        { "/features/navigation/manual-visits", "Client-Side Visits" },
-        { "/features/navigation/instant-visits", "Instant Visits" },
-        { "/features/navigation/redirects", "Redirects" },
-        { "/features/navigation/scroll-management", "Scroll Management" },
-        { "/features/navigation/url-fragments", "URL Fragments" },
-        { "/features/data-loading/deferred-props", "Deferred Props" },
-        { "/features/data-loading/partial-reloads", "Partial Reloads" },
-        { "/features/data-loading/infinite-scroll", "Infinite Scroll" },
-        { "/features/data-loading/when-visible", "When Visible" },
-        { "/features/data-loading/polling", "Polling" },
-        { "/features/data-loading/prop-merging", "Prop Merging" },
-        { "/features/data-loading/once-props/1", "Once Props" },
-        { "/features/data-loading/optional-props", "Optional Props" },
-        { "/features/data-loading/big-integers", "Big Integers" },
-        { "/features/data-loading/live-props", "Live Props" },
-        { "/features/prefetching/link-prefetch", "Link Prefetch" },
-        { "/features/prefetching/stale-while-revalidate", "Stale While Revalidate" },
-        { "/features/prefetching/manual-prefetch", "Manual Prefetch" },
-        { "/features/prefetching/cache-management", "Cache Management" },
-        { "/features/state/remember", "Remember" },
-        { "/features/state/flash-data", "Flash Data" },
-        { "/features/state/shared-props", "Shared Props" },
-        { "/features/layouts/persistent-layouts", "Persistent Layouts" },
-        { "/features/layouts/persistent-layouts/page-2", "Page 2 State" },
-        { "/features/layouts/nested-layouts", "Nested Layouts" },
-        { "/features/layouts/head", "Head Component" },
-        { "/features/layouts/layout-props", "Layout Props" },
-        { "/features/events/global-events", "Global Events" },
-        { "/features/events/once-events", "Inertia.once" },
-        { "/features/events/visit-callbacks", "Visit Callbacks" },
-        { "/features/events/progress", "Progress Bar" },
-        { "/features/events/location-event", "Location Event" },
-        { "/features/errors/http-exceptions", "HTTP Exceptions" },
-        { "/features/errors/network-errors", "Network Errors" },
-        { "/features/http/use-http", "useHttp" },
-    };
+    public static TheoryData<string, string> Pages =>
+        new()
+        {
+            { "/contacts", "Contacts" },
+            { "/contacts/create", "Create Contact" },
+            { "/organizations", "Organizations" },
+            { "/dashboard", "Recent Activity" },
+            { "/features/forms/use-form", "useForm" },
+            { "/features/forms/form-component", "Form Component" },
+            { "/features/forms/file-uploads", "File Uploads" },
+            { "/features/forms/validation", "Validation" },
+            { "/features/forms/precognition", "Precognition" },
+            { "/features/forms/optimistic-updates", "Optimistic Updates" },
+            { "/features/forms/use-form-context", "useFormContext" },
+            { "/features/forms/dotted-keys", "Dotted Keys" },
+            { "/features/forms/wayfinder", "Wayfinder" },
+            { "/features/navigation/links", "Links & Methods" },
+            { "/features/navigation/preserve-state", "Preserve State" },
+            { "/features/navigation/preserve-scroll", "Preserve Scroll" },
+            { "/features/navigation/view-transitions", "View Transitions" },
+            { "/features/navigation/history-management", "History Management" },
+            { "/features/navigation/async-requests", "Async Requests" },
+            { "/features/navigation/manual-visits", "Client-Side Visits" },
+            { "/features/navigation/instant-visits", "Instant Visits" },
+            { "/features/navigation/redirects", "Redirects" },
+            { "/features/navigation/scroll-management", "Scroll Management" },
+            { "/features/navigation/url-fragments", "URL Fragments" },
+            { "/features/data-loading/deferred-props", "Deferred Props" },
+            { "/features/data-loading/partial-reloads", "Partial Reloads" },
+            { "/features/data-loading/infinite-scroll", "Infinite Scroll" },
+            { "/features/data-loading/when-visible", "When Visible" },
+            { "/features/data-loading/polling", "Polling" },
+            { "/features/data-loading/prop-merging", "Prop Merging" },
+            { "/features/data-loading/once-props/1", "Once Props" },
+            { "/features/data-loading/optional-props", "Optional Props" },
+            { "/features/data-loading/timeouts", "Timeouts" },
+            { "/features/data-loading/server-cache", "Server Cache" },
+            { "/features/data-loading/big-integers", "Big Integers" },
+            { "/features/data-loading/live-props", "Live Props" },
+            { "/features/prefetching/link-prefetch", "Link Prefetch" },
+            { "/features/prefetching/stale-while-revalidate", "Stale While Revalidate" },
+            { "/features/prefetching/manual-prefetch", "Manual Prefetch" },
+            { "/features/prefetching/cache-management", "Cache Management" },
+            { "/features/state/remember", "Remember" },
+            { "/features/state/flash-data", "Flash Data" },
+            { "/features/state/shared-props", "Shared Props" },
+            { "/features/layouts/persistent-layouts", "Persistent Layouts" },
+            { "/features/layouts/persistent-layouts/page-2", "Page 2 State" },
+            { "/features/layouts/nested-layouts", "Nested Layouts" },
+            { "/features/layouts/head", "Head Component" },
+            { "/features/layouts/layout-props", "Layout Props" },
+            { "/features/events/global-events", "Global Events" },
+            { "/features/events/once-events", "Inertia.once" },
+            { "/features/events/visit-callbacks", "Visit Callbacks" },
+            { "/features/events/progress", "Progress Bar" },
+            { "/features/events/location-event", "Location Event" },
+            { "/features/errors/http-exceptions", "HTTP Exceptions" },
+            { "/features/errors/network-errors", "Network Errors" },
+            { "/features/http/use-http", "useHttp" },
+        };
 
     [Theory]
     [MemberData(nameof(Pages))]
     public async Task Every_page_renders_without_uncaught_errors(string url, string text)
     {
-        if (!app.Enabled) return;
+        if (!app.Enabled)
+            return;
         await using var page = await app.NewPageAsync();
         var errors = new List<string>();
         page.PageError += (_, error) => errors.Add(error);

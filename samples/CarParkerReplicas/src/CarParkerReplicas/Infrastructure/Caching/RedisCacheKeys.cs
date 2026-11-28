@@ -15,9 +15,14 @@ public static class RedisCacheKeys
         ArgumentException.ThrowIfNullOrWhiteSpace(sampleNamespace);
         ArgumentException.ThrowIfNullOrWhiteSpace(version);
         if (sampleNamespace.Any(char.IsControl) || version.Any(char.IsControl))
-            throw new ArgumentException("Cache namespace and version must not contain control characters.");
+            throw new ArgumentException(
+                "Cache namespace and version must not contain control characters."
+            );
         if (version.IndexOf(':') >= 0 || version.Any(char.IsWhiteSpace))
-            throw new ArgumentException("Cache version must not contain colons or whitespace.", nameof(version));
+            throw new ArgumentException(
+                "Cache version must not contain colons or whitespace.",
+                nameof(version)
+            );
         return $"{sampleNamespace}:cache:{version}:";
     }
 

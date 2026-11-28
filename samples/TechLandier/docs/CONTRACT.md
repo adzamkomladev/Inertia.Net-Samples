@@ -136,7 +136,7 @@ middleware because they are intentionally open. Demo jobs never touch business d
 | OrderTimelineUpdated | owning user | { orderNumber } |
 | StockAlert | `admins` group | { productId, stock } |
 
-The same deliveries also keep the live-props channels (Inertia.Net 1.6) in step, published by the worker after the raw
+The same deliveries also keep the live-props channels (Inertia.Net 1.10) in step, published by the worker after the raw
 sends: the shared `notifications` prop (and the `account/Alerts` page) listens for `Notification` on
 `private:users.{userId}` (200 ms throttle), admin dashboards listen for `AdminPulse` on `private:admins` (authorized by
 the admin role claim; the `admin/Index` KPI strip — `kpis`/`revenueSeries`/`lowStock`/`attention`, the `admin/Analytics`
@@ -144,7 +144,7 @@ deferred props, `admin/Orders` `orders`, `admin/Deliveries` `deliveries`/`delive
 props; all of these are lazy props - `Prop(...).Live(...)` - so an event runs only the affected prop's query), and `orders/Track` / `account/Order` timelines listen for `OrderTimelineUpdated` on the public
 `public:orders.{orderNumber}` channel (a link holder may join; the page reload still authorizes its own data reads and
 publishes carry no values). Publish points remove the NotificationsCache/StoreCache entries before enqueueing, so each
-live reload reads fresh rows. The hub is mapped at `/inertia-live`; pages without these listeners never connect.
+live reload reads fresh rows. The SSE endpoint is mapped at `/inertia-live` and the PostgreSQL backplane forwards publishes from every instance and worker; pages without these listeners never connect.
 
 
 ## Background delivery and feature boundaries
@@ -202,11 +202,11 @@ an offline administrator can read them later. Customer order/care/support alerts
 
 ## Security headers, guest support and rate limits
 
-- Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` and `Cross-Origin-Opener-Policy: same-origin`; HSTS (365 days, includeSubDomains) is added outside Development. HTML responses add a `Content-Security-Policy` built by `Infrastructure/SecurityHeaders.cs`: `script-src 'self' 'nonce-{per request}' 'sha256-{inline theme script of app.html}'` (Inertia.Net stamps the nonce on the page-data script and Vite tags through `InertiaOptions.CspNonce`), `style-src 'self' 'unsafe-inline' fonts.googleapis.com`, `font-src fonts.gstatic.com`, `img-src` / `connect-src` with the object-storage origins from config, same-origin `ws(s)` for `/realtime` and `/inertia-live`, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, plus `upgrade-insecure-requests` outside Development on requests that arrived over HTTPS (directly or via a trusted `X-Forwarded-Proto`). In Development the Vite dev server origin (and its HMR socket) is added. The Runwick dashboard is mapped ahead of this pipeline and is not covered.
+- Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` and `Cross-Origin-Opener-Policy: same-origin`; HSTS (365 days, includeSubDomains) is added outside Development. HTML responses add a `Content-Security-Policy` built by `Infrastructure/SecurityHeaders.cs`: `script-src 'self' 'nonce-{per request}' 'sha256-{inline theme script of app.html}'` (Inertia.Net stamps the nonce on the page-data script and Vite tags through `InertiaOptions.CspNonce`), `style-src 'self' 'unsafe-inline' fonts.googleapis.com`, `font-src fonts.gstatic.com`, `img-src` / `connect-src` with the object-storage origins from config, same-origin `ws(s)` for `/realtime` and `connect-src` for the `/inertia-live` stream, `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, plus `upgrade-insecure-requests` outside Development on requests that arrived over HTTPS (directly or via a trusted `X-Forwarded-Proto`). In Development the Vite dev server origin (and its HMR socket) is added. The Runwick dashboard is mapped ahead of this pipeline and is not covered.
 - `POST /support` (public guest complaint, JSON/Inertia form { name, email, subject, category, message, orderNumber? }): the per-address `guest-support` window is sized for a room behind one shared IP (500 per 10 minutes, playbook), so the reply-to email is the abuse control — five complaints per address per 10 minutes in the service guard, database-backed so it holds across replicas. Name 100, email 254, subject 150, message 4000 and order number 40 characters at most (server validation; also on ticket create and replies). A known order number links the ticket to that order and its customer only when the email matches the order customer's email (case-insensitive); otherwise it stays a guest ticket under the email given, with no order.
 - Account and admin route groups apply the `writes` rate limit (120 per minute per user, mutations only: GET/HEAD are never counted). A rejected Inertia request is answered with `Back()` + the error `rateLimit` + an error toast; other clients get a bare 429.
 - Per-address windows (`auth`, `register`, and the guest fallbacks of `uploads` / `views` / `writes`) are sized for a whole room behind one NAT — ×100 of a single user's budget (playbook: a campus or office shares one public IP). Per-identity limits remain the abuse control; sign-in attempts are also guarded per account (30 attempts per 5 minutes, in-process) in `AuthService`.
-- `RealtimeOriginMiddleware` checks `Origin` against the request origin for both SignalR hubs, `/realtime` and `/inertia-live`.
+- `RealtimeOriginMiddleware` checks `Origin` against the request origin for the raw SignalR hub `/realtime`; the SSE endpoint enforces the same check itself.
 - Signed-in `/account`, `/admin` and `/checkout` pages set `encryptHistory`; `POST /logout` clears the history key.
 
 ## Email, PDFs and unsubscribe

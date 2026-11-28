@@ -1,7 +1,11 @@
 <script lang="ts">
   import { cn } from '@/lib/utils'
 
-  let { value = $bindable<string | number | null | undefined>(), class: className, ...rest }: { value?: string | number | null; class?: string; [key: string]: any } = $props()
+  let {
+    value = $bindable<string | number | null | undefined>(),
+    class: className,
+    ...rest
+  }: { value?: string | number | null; class?: string; [key: string]: any } = $props()
 </script>
 
 <input

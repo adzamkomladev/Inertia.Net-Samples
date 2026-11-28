@@ -6,9 +6,13 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 try {
   const { default: render } = await server.ssrLoadModule('ClientApp/ssr.tsx')
   const result = await render({
-    component: 'Posts/Index', url: '/posts', version: null,
+    component: 'Posts/Index',
+    url: '/posts',
+    version: null,
     props: { appName: 'SSR check', auth: { user: null }, errors: {}, posts: { data: [] }, q: '' },
-    flash: {}, clearHistory: false, encryptHistory: false,
+    flash: {},
+    clearHistory: false,
+    encryptHistory: false,
   })
   assert.ok(result.body.includes('No posts yet'))
   console.log('Development SSR rendered Posts/Index successfully')

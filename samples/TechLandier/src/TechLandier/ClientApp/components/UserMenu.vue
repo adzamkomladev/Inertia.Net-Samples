@@ -4,13 +4,26 @@ import { Link, router, usePage } from '@inertiajs/vue3'
 import { LayoutDashboard, LogOut, ShoppingBag, UserRound } from '@lucide/vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
 const page = usePage()
 const user = computed(() => page.props.auth.user)
 const isAdmin = computed(() => user.value?.role === 'admin')
-const initials = computed(() => user.value?.name?.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase() ?? '')
+const initials = computed(
+  () =>
+    user.value?.name
+      ?.split(/\s+/)
+      .map((p) => p[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ?? '',
+)
 
 const logout = () => {
   router.flushAll()
@@ -34,9 +47,15 @@ const logout = () => {
         <div class="text-muted-foreground truncate text-xs">{{ user.email }}</div>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
-      <DropdownMenuItem as-child><Link href="/account" prefetch><UserRound class="size-4" /> My account</Link></DropdownMenuItem>
-      <DropdownMenuItem as-child><Link href="/account/orders" prefetch><ShoppingBag class="size-4" /> Orders</Link></DropdownMenuItem>
-      <DropdownMenuItem v-if="isAdmin" as-child><Link href="/admin" prefetch><LayoutDashboard class="size-4" /> Admin console</Link></DropdownMenuItem>
+      <DropdownMenuItem as-child
+        ><Link href="/account" prefetch><UserRound class="size-4" /> My account</Link></DropdownMenuItem
+      >
+      <DropdownMenuItem as-child
+        ><Link href="/account/orders" prefetch><ShoppingBag class="size-4" /> Orders</Link></DropdownMenuItem
+      >
+      <DropdownMenuItem v-if="isAdmin" as-child
+        ><Link href="/admin" prefetch><LayoutDashboard class="size-4" /> Admin console</Link></DropdownMenuItem
+      >
       <DropdownMenuSeparator />
       <DropdownMenuItem @select="logout"><LogOut class="size-4" /> Log out</DropdownMenuItem>
     </DropdownMenuContent>

@@ -7,10 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 
-const breadcrumbs = [
-    { title: 'Layouts & Head' },
-    { title: 'Persistent Layouts' },
-];
+const breadcrumbs = [{ title: 'Layouts & Head' }, { title: 'Persistent Layouts' }];
 
 const elapsed = ref(0);
 const counter = ref(0);
@@ -42,9 +39,7 @@ const currentPath = computed(() => page.url);
                 docs="the-basics/layouts#persistent-layouts"
                 controller="app/Http/Controllers/Feature/LayoutController.php#L11"
             >
-                Layout state survives page navigations. The stopwatch and
-                counter below live in the layout and persist as you switch
-                pages.
+                Layout state survives page navigations. The stopwatch and counter below live in the layout and persist as you switch pages.
             </FeatureHeader>
 
             <div
@@ -62,25 +57,11 @@ const currentPath = computed(() => page.url);
                     <div class="flex items-center gap-2">
                         <Hash class="size-4 text-muted-foreground" />
                         <span class="text-sm font-medium">Counter</span>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            class="size-7 p-0"
-                            @click="counter--"
-                        >
-                            -
-                        </Button>
+                        <Button variant="outline" size="sm" class="size-7 p-0" @click="counter--"> - </Button>
                         <Badge variant="secondary" class="font-mono text-base">
                             {{ counter }}
                         </Badge>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            class="size-7 p-0"
-                            @click="counter++"
-                        >
-                            +
-                        </Button>
+                        <Button variant="outline" size="sm" class="size-7 p-0" @click="counter++"> + </Button>
                     </div>
                 </div>
 
@@ -89,8 +70,7 @@ const currentPath = computed(() => page.url);
                         href="/features/layouts/persistent-layouts"
                         class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
                         :class="
-                            currentPath ===
-                            '/features/layouts/persistent-layouts'
+                            currentPath === '/features/layouts/persistent-layouts'
                                 ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
                         "
@@ -101,8 +81,7 @@ const currentPath = computed(() => page.url);
                         href="/features/layouts/persistent-layouts/page-2"
                         class="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
                         :class="
-                            currentPath ===
-                            '/features/layouts/persistent-layouts/page-2'
+                            currentPath === '/features/layouts/persistent-layouts/page-2'
                                 ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground'
                         "

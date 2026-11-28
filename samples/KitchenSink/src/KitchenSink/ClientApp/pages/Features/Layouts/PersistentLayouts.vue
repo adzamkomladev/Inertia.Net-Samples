@@ -16,39 +16,20 @@ const pageCounter = ref(0);
     <Head title="Persistent Layouts" />
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <FeatureCard
-            title="Page 1 State"
-            description="This state belongs to the page component. It resets every time you navigate."
-        >
+        <FeatureCard title="Page 1 State" description="This state belongs to the page component. It resets every time you navigate.">
             <div class="space-y-4">
                 <div class="flex items-center gap-4">
                     <span class="text-sm font-medium">Page counter:</span>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        class="size-7 p-0"
-                        @click="pageCounter--"
-                    >
-                        -
-                    </Button>
+                    <Button variant="outline" size="sm" class="size-7 p-0" @click="pageCounter--"> - </Button>
                     <Badge variant="secondary" class="font-mono text-base">
                         {{ pageCounter }}
                     </Badge>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        class="size-7 p-0"
-                        @click="pageCounter++"
-                    >
-                        +
-                    </Button>
+                    <Button variant="outline" size="sm" class="size-7 p-0" @click="pageCounter++"> + </Button>
                 </div>
 
                 <p class="text-xs text-muted-foreground">
-                    Increment this counter, switch to Page 2, then come back.
-                    This resets to 0 because the page component remounts. The
-                    stopwatch and counter above persist because they live in the
-                    layout.
+                    Increment this counter, switch to Page 2, then come back. This resets to 0 because the page component remounts. The
+                    stopwatch and counter above persist because they live in the layout.
                 </p>
             </div>
         </FeatureCard>
@@ -75,8 +56,7 @@ const pageCounter = ref(0);
                     </textarea>
                 </CodeBlock>
                 <p class="text-xs text-muted-foreground">
-                    With persistent layouts, Inertia keeps the layout instance
-                    mounted and only swaps the page slot content. Layout state,
+                    With persistent layouts, Inertia keeps the layout instance mounted and only swaps the page slot content. Layout state,
                     intervals, and event listeners all survive navigation.
                 </p>
             </div>

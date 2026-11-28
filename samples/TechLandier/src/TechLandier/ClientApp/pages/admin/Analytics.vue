@@ -30,7 +30,15 @@ const rangeModel = computed({
   <div class="flex flex-col gap-8">
     <PageHeader title="Analytics" description="Revenue, financed volume and what actually sells.">
       <template #actions>
-        <SegmentedControl v-model="rangeModel" label="Date range" :options="[{ value: 7, label: '7 days' }, { value: 30, label: '30 days' }, { value: 90, label: '90 days' }]" />
+        <SegmentedControl
+          v-model="rangeModel"
+          label="Date range"
+          :options="[
+            { value: 7, label: '7 days' },
+            { value: 30, label: '30 days' },
+            { value: 90, label: '90 days' },
+          ]"
+        />
       </template>
     </PageHeader>
 
@@ -59,12 +67,22 @@ const rangeModel = computed({
         <div class="grid gap-5 lg:grid-cols-2">
           <section class="surface p-5" aria-labelledby="top-h">
             <h2 id="top-h" class="text-base font-semibold">Top products</h2>
-            <BarList v-if="topProducts?.length" :rows="topProducts.map((p) => ({ label: p.name, value: p.revenue }))" :format="moneyWhole" class="mt-4" />
+            <BarList
+              v-if="topProducts?.length"
+              :rows="topProducts.map((p) => ({ label: p.name, value: p.revenue }))"
+              :format="moneyWhole"
+              class="mt-4"
+            />
             <p v-else class="text-muted-foreground mt-4 text-sm">No sales in this range.</p>
           </section>
           <section class="surface p-5" aria-labelledby="cat-h">
             <h2 id="cat-h" class="text-base font-semibold">Category share</h2>
-            <BarList v-if="categoryShare?.length" :rows="categoryShare.map((c) => ({ label: c.label, value: c.revenue }))" :format="moneyWhole" class="mt-4" />
+            <BarList
+              v-if="categoryShare?.length"
+              :rows="categoryShare.map((c) => ({ label: c.label, value: c.revenue }))"
+              :format="moneyWhole"
+              class="mt-4"
+            />
             <p v-else class="text-muted-foreground mt-4 text-sm">No sales in this range.</p>
           </section>
         </div>

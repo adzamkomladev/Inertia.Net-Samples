@@ -9,7 +9,9 @@ const components: Components = { h1: ({ node: _node, ...props }) => <h2 {...prop
 export default function Markdown({ children, className }: { children: string; className?: string }) {
   return (
     <div className={cn('prose-post max-w-none break-words', className)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{children}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {children}
+      </ReactMarkdown>
     </div>
   )
 }

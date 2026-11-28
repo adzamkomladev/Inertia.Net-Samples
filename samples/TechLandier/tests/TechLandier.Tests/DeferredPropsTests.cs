@@ -28,8 +28,14 @@ public sealed class DeferredPropsTests(AppFactory app) : IClassFixture<AppFactor
             Assert.Contains("unreadAlerts", Group(page, "alerts"));
         }
 
-        using (var accountPartial = await app.InertiaPartialAsync(client, "/account", "account/Index",
-                   "nextInstallment,openDeliveries,unreadAlerts"))
+        using (
+            var accountPartial = await app.InertiaPartialAsync(
+                client,
+                "/account",
+                "account/Index",
+                "nextInstallment,openDeliveries,unreadAlerts"
+            )
+        )
         {
             var page = await accountPartial.GetInertiaPageAsync();
             Assert.True(page.HasProp("nextInstallment"));
@@ -38,7 +44,9 @@ public sealed class DeferredPropsTests(AppFactory app) : IClassFixture<AppFactor
         }
 
         var product = await app.SeedProductAsync("Deferred product");
-        var slug = await app.QueryAsync(async db => await db.Products.Where(p => p.Id == product.ProductId).Select(p => p.Slug).FirstAsync());
+        var slug = await app.QueryAsync(async db =>
+            await db.Products.Where(p => p.Id == product.ProductId).Select(p => p.Slug).FirstAsync()
+        );
 
         using (var detail = await app.InertiaGetAsync(client, $"/products/{slug}"))
         {
@@ -48,7 +56,14 @@ public sealed class DeferredPropsTests(AppFactory app) : IClassFixture<AppFactor
             Assert.Contains("canReview", Group(page, "reviews"));
         }
 
-        using (var detailPartial = await app.InertiaPartialAsync(client, $"/products/{slug}", "products/Show", "reviews,canReview"))
+        using (
+            var detailPartial = await app.InertiaPartialAsync(
+                client,
+                $"/products/{slug}",
+                "products/Show",
+                "reviews,canReview"
+            )
+        )
         {
             var page = await detailPartial.GetInertiaPageAsync();
             Assert.True(page.HasProp("canReview"));
@@ -61,7 +76,14 @@ public sealed class DeferredPropsTests(AppFactory app) : IClassFixture<AppFactor
             Assert.Contains("creditState", Group(page, "credit"));
         }
 
-        using (var buyPartial = await app.InertiaPartialAsync(client, $"/buy/{product.ProductId}", "products/Buy", "creditState"))
+        using (
+            var buyPartial = await app.InertiaPartialAsync(
+                client,
+                $"/buy/{product.ProductId}",
+                "products/Buy",
+                "creditState"
+            )
+        )
         {
             var page = await buyPartial.GetInertiaPageAsync();
             Assert.True(page.HasProp("creditState"));

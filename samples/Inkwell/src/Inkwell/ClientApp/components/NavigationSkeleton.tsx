@@ -25,8 +25,12 @@ export function usePendingVisit(): PendingVisit | null {
   const [pending, setPending] = useState<PendingVisit | null>(null)
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined
-    const clear = () => { clearTimeout(timer); timer = undefined; setPending(null) }
-    const offStart = router.on('start', event => {
+    const clear = () => {
+      clearTimeout(timer)
+      timer = undefined
+      setPending(null)
+    }
+    const offStart = router.on('start', (event) => {
       const visit = event.detail.visit
       if (visit.method !== 'get' || visit.only.length > 0 || visit.prefetch || visit.async) return
       const path = visit.url.pathname.replace(/\/$/, '') || '/'
@@ -46,7 +50,11 @@ export function usePendingVisit(): PendingVisit | null {
       else show()
     })
     const offFinish = router.on('finish', clear)
-    return () => { offStart(); offFinish(); clearTimeout(timer) }
+    return () => {
+      offStart()
+      offFinish()
+      clearTimeout(timer)
+    }
   }, [])
   return pending
 }
@@ -61,7 +69,10 @@ function ArticleSkeleton() {
         </div>
         <div className="flex items-center gap-3">
           <Skeleton className="size-11 shrink-0 rounded-full" />
-          <div className="space-y-2"><Skeleton className="h-3.5 w-32" /><Skeleton className="h-3 w-44" /></div>
+          <div className="space-y-2">
+            <Skeleton className="h-3.5 w-32" />
+            <Skeleton className="h-3 w-44" />
+          </div>
         </div>
       </div>
       <div className="space-y-4">
@@ -76,7 +87,10 @@ function ArticleSkeleton() {
 function ListSkeleton({ kind }: { kind: 'posts' | 'users' }) {
   return (
     <div className="mx-auto max-w-[44rem]">
-      <div className="mb-6 space-y-3"><Skeleton className="h-9 w-48" /><Skeleton className="h-4 w-72 max-w-full" /></div>
+      <div className="mb-6 space-y-3">
+        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-4 w-72 max-w-full" />
+      </div>
       <LoadingRows kind={kind} />
     </div>
   )

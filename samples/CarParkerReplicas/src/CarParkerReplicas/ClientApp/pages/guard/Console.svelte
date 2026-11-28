@@ -48,13 +48,15 @@
 
   let boardQuery = $state('')
   const matchesBoard = (s: SessionRow) => `${s.plateNo} ${s.spotLabel ?? ''}`.toLowerCase().includes(boardQuery.trim().toLowerCase())
-  const visibleQueue = $derived(queue.filter(s => `${s.plateNo ?? ''} ${s.spotLabel ?? ''}`.toLowerCase().includes(boardQuery.trim().toLowerCase())))
+  const visibleQueue = $derived(
+    queue.filter((s) => `${s.plateNo ?? ''} ${s.spotLabel ?? ''}`.toLowerCase().includes(boardQuery.trim().toLowerCase())),
+  )
   const visibleOpen = $derived(openSessions.filter(matchesBoard))
   const visibleExited = $derived(exitedSessions.filter(matchesBoard))
 
   const form = useForm<{ lotId: string; spotId: string; plateNo: string }>({ lotId: '', spotId: '', plateNo: '' })
 
-  const lotName = $derived(lots.find(l => l.id === lotId)?.name ?? 'Lot')
+  const lotName = $derived(lots.find((l) => l.id === lotId)?.name ?? 'Lot')
   // A ticking clock: ready, overstay and held times move on without a reload.
   let now = $state(Date.now())
   $effect(() => {
@@ -64,14 +66,14 @@
   const at = (iso: string) => fmtTime(iso, lotTimeZoneId)
 
   const norm = (value: string | null | undefined) => (value ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase()
-  const spotByLabel = (label: string | null) => spots.find(s => s.label === label) ?? null
+  const spotByLabel = (label: string | null) => spots.find((s) => s.label === label) ?? null
 
   let manualId = $state<string | null>(null)
-  const manual = $derived(manualId ? (spots.find(s => s.id === manualId) ?? null) : null)
+  const manual = $derived(manualId ? (spots.find((s) => s.id === manualId) ?? null) : null)
 
   const plate = $derived(norm(form.plateNo))
-  const openMatch = $derived(plate ? openSessions.find(s => norm(s.plateNo) === plate) : undefined)
-  const queueMatch = $derived(plate && !openMatch ? queue.find(r => norm(r.plateNo) === plate && r.status === 'scheduled') : undefined)
+  const openMatch = $derived(plate ? openSessions.find((s) => norm(s.plateNo) === plate) : undefined)
+  const queueMatch = $derived(plate && !openMatch ? queue.find((r) => norm(r.plateNo) === plate && r.status === 'scheduled') : undefined)
   const matched = $derived(spotByLabel(openMatch?.spotLabel ?? queueMatch?.spotLabel ?? null))
   const target = $derived(manual ?? matched)
 
@@ -86,9 +88,13 @@
   const canCheckOut = $derived(target?.state === 'occupied')
 
   /** Overstaying: still parked past the booked window end plus the grace minutes. Without a window end it is never flagged. */
-  const overdue = (session: SessionRow) => !!session.windowEndUtc && new Date(session.windowEndUtc).getTime() + (grace?.overstay ?? 20) * 60_000 < now
+  const overdue = (session: SessionRow) =>
+    !!session.windowEndUtc && new Date(session.windowEndUtc).getTime() + (grace?.overstay ?? 20) * 60_000 < now
   const held = (session: SessionRow) => {
-    const hours = Math.max(0, ((session.exitedAtUtc ? new Date(session.exitedAtUtc).getTime() : now) - new Date(session.enteredAtUtc).getTime()) / 3_600_000)
+    const hours = Math.max(
+      0,
+      ((session.exitedAtUtc ? new Date(session.exitedAtUtc).getTime() : now) - new Date(session.enteredAtUtc).getTime()) / 3_600_000,
+    )
     return `${hours.toFixed(1)} h`
   }
 
@@ -99,7 +105,17 @@
   let plateShell = $state<HTMLDivElement>()
   const shake = () => {
     if (!plateShell || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    plateShell.animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' })
+    plateShell.animate(
+      [
+        { transform: 'none' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'none' },
+      ],
+      { duration: 360, easing: 'ease-out' },
+    )
   }
 
   const act = (path: '/guard/check-in' | '/guard/check-out') => {
@@ -113,7 +129,10 @@
       onSuccess: (page) => {
         // Refusals come back as an error toast on a normal redirect, not as field errors.
         const toast = (page.flash as { toast?: Toast } | undefined)?.toast
-        if (toast?.type !== 'success') { if (toast?.type === 'error') shake(); return }
+        if (toast?.type !== 'success') {
+          if (toast?.type === 'error') shake()
+          return
+        }
         manualId = null
         form.plateNo = ''
         done = { kind: path === '/guard/check-in' ? 'in' : 'out', plate: plateNo || 'Car', bay }
@@ -144,12 +163,17 @@
     <SearchField bind:value={boardQuery} label="Search session board" placeholder="Search a plate or bay…" />
     <div class="grid gap-6 xl:grid-cols-2">
       <section class="bg-card shadow-card overflow-hidden rounded-xl" aria-labelledby="open-title">
-        <h2 id="open-title" class="px-5 pt-5 pb-3 text-xl font-bold">On site <span class="text-muted-foreground tabular-nums">({openSessions.length})</span></h2>
+        <h2 id="open-title" class="px-5 pt-5 pb-3 text-xl font-bold">
+          On site <span class="text-muted-foreground tabular-nums">({openSessions.length})</span>
+        </h2>
         {#if visibleOpen.length}
           <ul class="divide-y">
             {#each visibleOpen as session (session.id)}
               <li class="flex items-center gap-3 px-5 py-3.5">
-                <span class="bg-gate text-gate-foreground font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold">{session.spotLabel ?? '-'}</span>
+                <span
+                  class="bg-gate text-gate-foreground font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold"
+                  >{session.spotLabel ?? '-'}</span
+                >
                 {@render plateBadge(session.plateNo)}
                 <span class="text-muted-foreground ml-auto text-sm tabular-nums">in {at(session.enteredAtUtc)} · {held(session)}</span>
               </li>
@@ -165,9 +189,13 @@
           <ul class="divide-y">
             {#each visibleExited as session (session.id)}
               <li class="flex items-center gap-3 px-5 py-3.5">
-                <span class="bg-muted font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold">{session.spotLabel ?? '?'}</span>
+                <span class="bg-muted font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold"
+                  >{session.spotLabel ?? '?'}</span
+                >
                 {@render plateBadge(session.plateNo)}
-                <span class="text-muted-foreground ml-auto text-sm tabular-nums">out {session.exitedAtUtc ? at(session.exitedAtUtc) : '-'}</span>
+                <span class="text-muted-foreground ml-auto text-sm tabular-nums"
+                  >out {session.exitedAtUtc ? at(session.exitedAtUtc) : '-'}</span
+                >
               </li>
             {/each}
           </ul>
@@ -189,17 +217,19 @@
       <h2 id="gate-title" class="text-gate-foreground/80 text-sm font-semibold tracking-wider uppercase">{lotName}</h2>
       <div class="mt-3 grid gap-2">
         <Label for="plate" class="text-gate-foreground/80 text-base">Number plate</Label>
-        <div bind:this={plateShell}><input
-          id="plate"
-          bind:value={form.plateNo}
-          oninput={() => (manualId = null)}
-          placeholder="Type plate"
-          maxlength="16"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          class="plate placeholder:font-sans placeholder:text-black/45 placeholder:text-2xl placeholder:font-medium placeholder:normal-case placeholder:tracking-normal h-20 w-full text-center text-4xl outline-none focus-visible:ring-4 focus-visible:ring-white/60"
-        /></div>
+        <div bind:this={plateShell}>
+          <input
+            id="plate"
+            bind:value={form.plateNo}
+            oninput={() => (manualId = null)}
+            placeholder="Type plate"
+            maxlength="16"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            class="plate placeholder:font-sans placeholder:text-black/45 placeholder:text-2xl placeholder:font-medium placeholder:normal-case placeholder:tracking-normal h-20 w-full text-center text-4xl outline-none focus-visible:ring-4 focus-visible:ring-white/60"
+          />
+        </div>
         {#if form.errors.plateNo}<p class="text-cta text-base" role="alert">{form.errors.plateNo}</p>{/if}
       </div>
 
@@ -214,21 +244,28 @@
           </div>
         {:else if openMatch}
           <div class="bg-spot-free text-spot-free-foreground rounded-lg p-4">
-            <p class="flex items-center gap-2 text-lg font-bold"><CircleCheck class="size-6" aria-hidden="true" /> On site, bay {openMatch.spotLabel}</p>
+            <p class="flex items-center gap-2 text-lg font-bold">
+              <CircleCheck class="size-6" aria-hidden="true" /> On site, bay {openMatch.spotLabel}
+            </p>
             <p class="mt-0.5 text-base tabular-nums">In since {at(openMatch.enteredAtUtc)} · {held(openMatch)}</p>
           </div>
         {:else if queueMatch}
           <div class={cn('rounded-lg p-4', ready(queueMatch) ? 'bg-spot-free text-spot-free-foreground' : 'bg-cta text-black')}>
-            <p class="flex items-center gap-2 text-lg font-bold"><CircleCheck class="size-6" aria-hidden="true" /> Booked, bay {queueMatch.spotLabel}</p>
+            <p class="flex items-center gap-2 text-lg font-bold">
+              <CircleCheck class="size-6" aria-hidden="true" /> Booked, bay {queueMatch.spotLabel}
+            </p>
             <p class="mt-0.5 text-base tabular-nums">
               {at(queueMatch.startAtUtc)} to {at(queueMatch.endAtUtc)} <span class="text-sm opacity-80">{zoneLabel(lotTimeZoneId)}</span>
-              {#if !ready(queueMatch)} · check-in opens {opensAt(queueMatch)}{/if}
+              {#if !ready(queueMatch)}
+                · check-in opens {opensAt(queueMatch)}{/if}
             </p>
           </div>
         {:else if manual}
           <div class="bg-white/15 rounded-lg p-4">
             <p class="text-lg font-bold">Bay {manual.label} selected</p>
-            <p class="text-gate-foreground/80 text-base capitalize">{manual.state}{manual.type !== 'standard' ? `, ${spotTypeLabel(manual.type).toLowerCase()}` : ''}</p>
+            <p class="text-gate-foreground/80 text-base capitalize">
+              {manual.state}{manual.type !== 'standard' ? `, ${spotTypeLabel(manual.type).toLowerCase()}` : ''}
+            </p>
           </div>
         {:else if plate}
           <div class="bg-white/15 rounded-lg p-4">
@@ -247,7 +284,10 @@
           onclick={() => act('/guard/check-in')}
           class="bg-spot-free text-spot-free-foreground flex h-20 items-center justify-center gap-2 rounded-xl text-xl font-bold shadow-lg shadow-black/30 transition-[background-color,color,transform,box-shadow] hover:brightness-105 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:bg-white/8 disabled:text-gate-foreground/50 disabled:shadow-none"
         >
-          {#if form.processing && canCheckIn}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogIn class="size-6" aria-hidden="true" />{/if} Check in
+          {#if form.processing && canCheckIn}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogIn
+              class="size-6"
+              aria-hidden="true"
+            />{/if} Check in
         </button>
         <button
           type="button"
@@ -255,7 +295,10 @@
           onclick={() => act('/guard/check-out')}
           class="bg-background text-foreground flex h-20 items-center justify-center gap-2 rounded-xl text-xl font-bold shadow-lg shadow-black/30 transition-[background-color,color,transform,box-shadow] active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:bg-white/8 disabled:text-gate-foreground/50 disabled:shadow-none"
         >
-          {#if form.processing && canCheckOut}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogOut class="size-6" aria-hidden="true" />{/if} Check out
+          {#if form.processing && canCheckOut}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogOut
+              class="size-6"
+              aria-hidden="true"
+            />{/if} Check out
         </button>
       </div>
       {#if form.errors.spotId}<p class="text-cta mt-3 text-base" role="alert">{form.errors.spotId}</p>{/if}
@@ -269,7 +312,13 @@
     <div class="flex min-w-0 flex-col gap-6">
       <section class="bg-card shadow-card rounded-xl p-4 sm:p-5" aria-labelledby="plan-title">
         <h2 id="plan-title" class="mb-4 text-xl font-bold">Floor plan</h2>
-        <SpotGrid {spots} selectable selectableStates={['free', 'booked', 'occupied']} selectedId={manualId ?? matched?.id} onselect={(spot) => (manualId = spot.id)} />
+        <SpotGrid
+          {spots}
+          selectable
+          selectableStates={['free', 'booked', 'occupied']}
+          selectedId={manualId ?? matched?.id}
+          onselect={(spot) => (manualId = spot.id)}
+        />
       </section>
 
       <SearchField bind:value={boardQuery} label="Search gate activity" placeholder="Find an expected or parked plate or bay…" />
@@ -280,12 +329,20 @@
             <ul class="divide-y">
               {#each visibleQueue as row (row.id)}
                 <li>
-                  <button type="button" onclick={() => usePlate(row.plateNo)} class="hover:bg-accent/50 flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-left transition-colors">
+                  <button
+                    type="button"
+                    onclick={() => usePlate(row.plateNo)}
+                    class="hover:bg-accent/50 flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-left transition-colors"
+                  >
                     {@render plateBadge(row.plateNo)}
                     <span class="font-semibold">{row.spotLabel ?? ''}</span>
                     <span class="text-muted-foreground text-sm tabular-nums">{at(row.startAtUtc)} to {at(row.endAtUtc)}</span>
                     <span class="ml-auto">
-                      {#if row.status === 'scheduled' && ready(row)}<StatusBadge status="active" label="Check-in open" size="xs" />{:else}<StatusBadge status={row.status} size="xs" />{/if}
+                      {#if row.status === 'scheduled' && ready(row)}<StatusBadge
+                          status="active"
+                          label="Check-in open"
+                          size="xs"
+                        />{:else}<StatusBadge status={row.status} size="xs" />{/if}
                     </span>
                   </button>
                 </li>
@@ -297,12 +354,18 @@
         </section>
 
         <section class="bg-card shadow-card overflow-hidden rounded-xl" aria-labelledby="site-title">
-          <h2 id="site-title" class="px-5 pt-5 pb-3 text-xl font-bold">On site <span class="text-muted-foreground tabular-nums">({openSessions.length})</span></h2>
+          <h2 id="site-title" class="px-5 pt-5 pb-3 text-xl font-bold">
+            On site <span class="text-muted-foreground tabular-nums">({openSessions.length})</span>
+          </h2>
           {#if visibleOpen.length}
             <ul class="divide-y">
               {#each visibleOpen as session (session.id)}
                 <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
-                  <button type="button" onclick={() => usePlate(session.plateNo)} class="flex min-h-11 items-center gap-3 rounded-lg text-left">
+                  <button
+                    type="button"
+                    onclick={() => usePlate(session.plateNo)}
+                    class="flex min-h-11 items-center gap-3 rounded-lg text-left"
+                  >
                     {@render plateBadge(session.plateNo)}
                     <span class="font-semibold">{session.spotLabel ?? ''}</span>
                   </button>
@@ -310,11 +373,16 @@
                   <span class="ml-auto">
                     <ConfirmDialog
                       title={`End the session on ${session.spotLabel ?? 'this bay'}?`}
-                      description={overdue(session) ? 'This car has stayed past its window. Ending the session frees the bay and records the overstay.' : 'Ends the session and frees the bay for the next booking.'}
+                      description={overdue(session)
+                        ? 'This car has stayed past its window. Ending the session frees the bay and records the overstay.'
+                        : 'Ends the session and frees the bay for the next booking.'}
                       confirmLabel="End session"
                       destructive={overdue(session)}
                       onConfirm={() => resolveOverstay(session.id)}
-                      triggerClass={cn('min-h-11 rounded-lg px-3 text-sm font-semibold', overdue(session) ? 'text-destructive hover:bg-destructive/10' : 'text-muted-foreground hover:bg-accent')}
+                      triggerClass={cn(
+                        'min-h-11 rounded-lg px-3 text-sm font-semibold',
+                        overdue(session) ? 'text-destructive hover:bg-destructive/10' : 'text-muted-foreground hover:bg-accent',
+                      )}
                     >
                       {#snippet trigger()}{overdue(session) ? 'Resolve overstay' : 'End session'}{/snippet}
                     </ConfirmDialog>

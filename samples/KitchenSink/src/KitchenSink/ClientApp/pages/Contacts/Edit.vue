@@ -40,30 +40,17 @@ const breadcrumbs: BreadcrumbItem[] = [
                         method="put"
                         set-defaults-on-success
                         class="space-y-4"
-                        #default="{
-                            errors,
-                            processing,
-                            isDirty,
-                            recentlySuccessful,
-                        }"
+                        #default="{ errors, processing, isDirty, recentlySuccessful }"
                     >
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="first_name">First Name</Label>
-                                <Input
-                                    id="first_name"
-                                    name="first_name"
-                                    :default-value="contact.first_name"
-                                />
+                                <Input id="first_name" name="first_name" :default-value="contact.first_name" />
                                 <InputError :message="errors.first_name" />
                             </div>
                             <div class="space-y-2">
                                 <Label for="last_name">Last Name</Label>
-                                <Input
-                                    id="last_name"
-                                    name="last_name"
-                                    :default-value="contact.last_name"
-                                />
+                                <Input id="last_name" name="last_name" :default-value="contact.last_name" />
                                 <InputError :message="errors.last_name" />
                             </div>
                         </div>
@@ -71,21 +58,12 @@ const breadcrumbs: BreadcrumbItem[] = [
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="email">Email</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    :default-value="contact.email ?? ''"
-                                />
+                                <Input id="email" type="email" name="email" :default-value="contact.email ?? ''" />
                                 <InputError :message="errors.email" />
                             </div>
                             <div class="space-y-2">
                                 <Label for="phone">Phone</Label>
-                                <Input
-                                    id="phone"
-                                    name="phone"
-                                    :default-value="contact.phone ?? ''"
-                                />
+                                <Input id="phone" name="phone" :default-value="contact.phone ?? ''" />
                                 <InputError :message="errors.phone" />
                             </div>
                         </div>
@@ -99,11 +77,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                                 class="flex h-9 w-full rounded-md border border-input/60 bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <option value="">None</option>
-                                <option
-                                    v-for="org in organizations"
-                                    :key="org.id"
-                                    :value="org.id"
-                                >
+                                <option v-for="org in organizations" :key="org.id" :value="org.id">
                                     {{ org.name }}
                                 </option>
                             </select>
@@ -114,16 +88,8 @@ const breadcrumbs: BreadcrumbItem[] = [
                             <Button type="submit" :disabled="processing">
                                 {{ processing ? 'Saving...' : 'Save Changes' }}
                             </Button>
-                            <span
-                                v-if="isDirty"
-                                class="text-sm text-muted-foreground"
-                                >Unsaved changes</span
-                            >
-                            <span
-                                v-if="recentlySuccessful"
-                                class="text-sm text-green-600"
-                                >Saved!</span
-                            >
+                            <span v-if="isDirty" class="text-sm text-muted-foreground">Unsaved changes</span>
+                            <span v-if="recentlySuccessful" class="text-sm text-green-600">Saved!</span>
                         </div>
                     </Form>
                 </CardContent>

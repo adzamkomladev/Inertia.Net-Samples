@@ -37,7 +37,7 @@ heavier publishing stack cannot match on cost.
 ## Operating Context
 
 - Public pages (latest feed, essay pages) are server-rendered and cached; private pages render on the client.
-- Notifications arrive live (SignalR) in a bell panel; email covers verification, responses, batched likes, a weekly
+- Notifications arrive live (Server-Sent Events) in a bell panel; email covers verification, responses, batched likes, a weekly
   writer digest and daily recommendations, each opt-out with one-click unsubscribe.
 - Demo data: 5,000 users and 40,000 posts (`--seed-demo`); demo accounts `inertia.demo42.NNNNN@yopmail.com`.
 - Live demo at inkwell.temtem.dev.

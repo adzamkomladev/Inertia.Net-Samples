@@ -43,7 +43,13 @@
   })
 
   /** Staff get a one-click way back to their console from the public pages. */
-  const staffConsole = $derived(user?.role === 'admin' ? { href: routes.admin.index.url(), label: 'Admin console' } : user?.role === 'guard' ? { href: routes.guard.console.url(), label: 'Guard console' } : null)
+  const staffConsole = $derived(
+    user?.role === 'admin'
+      ? { href: routes.admin.index.url(), label: 'Admin console' }
+      : user?.role === 'guard'
+        ? { href: routes.guard.console.url(), label: 'Guard console' }
+        : null,
+  )
 
   // Typed routes are generated from the named endpoints (ClientApp/types/routes.ts).
   const nav = [
@@ -82,7 +88,7 @@
     { href: routes.account.insurance.url(), label: 'Spot Cover' },
   ]
 
-  const accountEntries = $derived(([
+  const accountEntries = $derived([
     { type: 'label', label: user?.name ?? '', sublabel: user?.email ?? '' },
     { type: 'separator' },
     { type: 'item', label: 'My parking', icon: UserRound, href: routes.account.index.url() },
@@ -93,10 +99,14 @@
     ...(user?.role === 'guard' ? [{ type: 'item', label: 'Guard console', href: routes.guard.console.url() }] : []),
     { type: 'separator' },
     { type: 'item', label: 'Log out', icon: LogOut, onSelect: logout },
-  ] as DropdownEntry[]))
+  ] as DropdownEntry[])
 </script>
 
-<a href="#main" class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+<a
+  href="#main"
+  class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  >Skip to content</a
+>
 
 <div class="bg-background flex min-h-screen flex-col">
   <header class="bg-card pt-safe sticky top-0 z-40 shadow-card">
@@ -112,8 +122,8 @@
             class={cn(
               'rounded-lg px-3 py-2 text-base font-medium transition-colors',
               isActive(item.href) ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >{item.label}</Link>
+            )}>{item.label}</Link
+          >
         {/each}
       </nav>
 
@@ -130,7 +140,8 @@
         </form>
         {#if staffConsole}
           <Button href={staffConsole.href} variant="outline" size="sm" class="hidden sm:inline-flex">
-            <LayoutDashboard class="size-4" aria-hidden="true" /> {staffConsole.label}
+            <LayoutDashboard class="size-4" aria-hidden="true" />
+            {staffConsole.label}
           </Button>
         {/if}
         <NotificationBell /><span class="hidden items-center md:flex"><NotificationSound /><ThemeToggle /></span>
@@ -171,7 +182,9 @@
   </main>
 
   <footer class="bg-card pb-safe mt-16">
-    <div class="text-muted-foreground mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div
+      class="text-muted-foreground mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6"
+    >
       <BrandMark size="sm" />
       <nav class="-mx-3 flex flex-wrap gap-x-1 sm:mx-0" aria-label="Footer">
         {#each nav as item (item.href)}
@@ -181,18 +194,31 @@
       <p>&copy; {new Date().getFullYear()} {appName}</p>
     </div>
   </footer>
-
 </div>
 
 <SidePanel bind:open={menuOpen} side="left" title="Menu" description="Search lots and move around CarParker.">
   <div class="pb-safe grid gap-5">
     <form class="relative" role="search" onsubmit={submitSearch}>
       <Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
-      <input type="search" name="q" enterkeyhint="search" placeholder="Area or lot name" aria-label="Search parking lots" class="bg-muted placeholder:text-muted-foreground focus-visible:ring-ring h-11 w-full rounded-lg pr-3 pl-9 text-base outline-none focus-visible:ring-2" />
+      <input
+        type="search"
+        name="q"
+        enterkeyhint="search"
+        placeholder="Area or lot name"
+        aria-label="Search parking lots"
+        class="bg-muted placeholder:text-muted-foreground focus-visible:ring-ring h-11 w-full rounded-lg pr-3 pl-9 text-base outline-none focus-visible:ring-2"
+      />
     </form>
     <nav class="grid gap-1" aria-label="Mobile">
       {#each nav as item (item.href)}
-        <Link href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} class={cn('flex min-h-11 items-center rounded-lg px-3 text-base', isActive(item.href) ? 'bg-accent text-foreground font-semibold' : 'text-muted-foreground')}>{item.label}</Link>
+        <Link
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class={cn(
+            'flex min-h-11 items-center rounded-lg px-3 text-base',
+            isActive(item.href) ? 'bg-accent text-foreground font-semibold' : 'text-muted-foreground',
+          )}>{item.label}</Link
+        >
       {/each}
       {#if user}
         <p class="text-muted-foreground mt-3 px-3 text-xs font-semibold tracking-wider uppercase">Your account</p>
@@ -201,7 +227,9 @@
         {/each}
       {/if}
       {#if staffConsole}
-        <Link href={staffConsole.href} class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold"><LayoutDashboard class="size-4" aria-hidden="true" /> {staffConsole.label}</Link>
+        <Link href={staffConsole.href} class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold"
+          ><LayoutDashboard class="size-4" aria-hidden="true" /> {staffConsole.label}</Link
+        >
       {/if}
     </nav>
     <div class="flex items-center justify-between gap-3 border-t pt-4">
@@ -209,7 +237,12 @@
       <div class="flex items-center gap-1"><NotificationSound /><ThemeToggle /></div>
     </div>
     {#if user}
-      <button type="button" onclick={logout} class="hover:bg-accent text-destructive flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-medium"><LogOut class="size-4" aria-hidden="true" /> Log out</button>
+      <button
+        type="button"
+        onclick={logout}
+        class="hover:bg-accent text-destructive flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-medium"
+        ><LogOut class="size-4" aria-hidden="true" /> Log out</button
+      >
     {:else}
       <div class="grid grid-cols-2 gap-2">
         <Button href="/login" variant="outline" size="lg">Log in</Button>

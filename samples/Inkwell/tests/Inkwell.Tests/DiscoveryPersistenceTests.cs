@@ -12,25 +12,59 @@ public sealed class DiscoveryPersistenceTests(BlogFactory factory) : IClassFixtu
     {
         var viewer = await factory.CreateUserAsync(BlogFactory.NewEmail("viewer"));
         var followee = await factory.CreateUserAsync(BlogFactory.NewEmail("followee"));
-        var ownSignalAuthor = await factory.CreateUserAsync(BlogFactory.NewEmail("own-signal-author"));
-        var networkSignalAuthor = await factory.CreateUserAsync(BlogFactory.NewEmail("network-signal-author"));
-        var ownCandidateAuthor = await factory.CreateUserAsync(BlogFactory.NewEmail("own-candidate-author"));
-        var networkCandidateAuthor = await factory.CreateUserAsync(BlogFactory.NewEmail("network-candidate-author"));
+        var ownSignalAuthor = await factory.CreateUserAsync(
+            BlogFactory.NewEmail("own-signal-author")
+        );
+        var networkSignalAuthor = await factory.CreateUserAsync(
+            BlogFactory.NewEmail("network-signal-author")
+        );
+        var ownCandidateAuthor = await factory.CreateUserAsync(
+            BlogFactory.NewEmail("own-candidate-author")
+        );
+        var networkCandidateAuthor = await factory.CreateUserAsync(
+            BlogFactory.NewEmail("network-candidate-author")
+        );
         var now = DateTime.UtcNow;
         var ids = factory.WithDb(db =>
         {
             var ownSignal = AddPost(db, ownSignalAuthor, "Own signal", "body", now);
             var networkSignal = AddPost(db, networkSignalAuthor, "Network signal", "body", now);
             var ownCandidate = AddPost(db, ownCandidateAuthor, "Own match", "body", now);
-            var networkCandidate = AddPost(db, networkCandidateAuthor, "Network match", "body", now);
+            var networkCandidate = AddPost(
+                db,
+                networkCandidateAuthor,
+                "Network match",
+                "body",
+                now
+            );
             db.PostTopics.AddRange(
                 new PostTopic { PostId = ownSignal.Id, Topic = "own-topic" },
                 new PostTopic { PostId = networkSignal.Id, Topic = "network-topic" },
                 new PostTopic { PostId = ownCandidate.Id, Topic = "own-topic" },
-                new PostTopic { PostId = networkCandidate.Id, Topic = "network-topic" });
-            db.PostLikes.AddRange(new PostLike { UserId = viewer, PostId = ownSignal.Id, CreatedAt = now },
-                new PostLike { UserId = followee, PostId = networkSignal.Id, CreatedAt = now });
-            db.Follows.Add(new Follow { FollowerId = viewer, FolloweeId = followee, CreatedAt = now });
+                new PostTopic { PostId = networkCandidate.Id, Topic = "network-topic" }
+            );
+            db.PostLikes.AddRange(
+                new PostLike
+                {
+                    UserId = viewer,
+                    PostId = ownSignal.Id,
+                    CreatedAt = now,
+                },
+                new PostLike
+                {
+                    UserId = followee,
+                    PostId = networkSignal.Id,
+                    CreatedAt = now,
+                }
+            );
+            db.Follows.Add(
+                new Follow
+                {
+                    FollowerId = viewer,
+                    FolloweeId = followee,
+                    CreatedAt = now,
+                }
+            );
             db.SaveChanges();
             return (ownCandidate.Id, networkCandidate.Id);
         });
@@ -39,7 +73,12 @@ public sealed class DiscoveryPersistenceTests(BlogFactory factory) : IClassFixtu
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         var discovery = scope.ServiceProvider.GetRequiredService<DiscoveryService>();
         var own = await discovery.GetPageAsync(viewer, DiscoveryFeedMode.ForYou, null, 20);
-        var following = await discovery.GetPageAsync(viewer, DiscoveryFeedMode.FollowingInterests, null, 20);
+        var following = await discovery.GetPageAsync(
+            viewer,
+            DiscoveryFeedMode.FollowingInterests,
+            null,
+            20
+        );
 
         Assert.Contains(own.Items, item => item.PostId == ids.Item1);
         Assert.DoesNotContain(own.Items, item => item.PostId == ids.Item2);
@@ -57,8 +96,18 @@ public sealed class DiscoveryPersistenceTests(BlogFactory factory) : IClassFixtu
         {
             var signal = AddPost(db, author, "Liked post", "body", now);
             var candidate = AddPost(db, author, "Interest match", "body", now);
-            db.PostTopics.AddRange(new PostTopic { PostId = signal.Id, Topic = "interest" }, new PostTopic { PostId = candidate.Id, Topic = "interest" });
-            db.PostLikes.Add(new PostLike { UserId = viewer, PostId = signal.Id, CreatedAt = now });
+            db.PostTopics.AddRange(
+                new PostTopic { PostId = signal.Id, Topic = "interest" },
+                new PostTopic { PostId = candidate.Id, Topic = "interest" }
+            );
+            db.PostLikes.Add(
+                new PostLike
+                {
+                    UserId = viewer,
+                    PostId = signal.Id,
+                    CreatedAt = now,
+                }
+            );
             db.SaveChanges();
             return candidate.Id;
         });
@@ -70,18 +119,37 @@ public sealed class DiscoveryPersistenceTests(BlogFactory factory) : IClassFixtu
 
         await discovery.MarkSeenAsync(viewer, postId, now.AddMinutes(1));
         await discovery.MarkSeenAsync(viewer, postId, now);
-        var seen = await db.SeenPosts.SingleAsync(row => row.UserId == viewer && row.PostId == postId);
+        var seen = await db.SeenPosts.SingleAsync(row =>
+            row.UserId == viewer && row.PostId == postId
+        );
         Assert.Equal(now.AddMinutes(1), seen.LastSeenAt);
-        var next = await discovery.GetPageAsync(viewer, DiscoveryFeedMode.ForYou, page.NextCursor ?? $"{GetSnapshotId(db, viewer)}.1", 10);
+        var next = await discovery.GetPageAsync(
+            viewer,
+            DiscoveryFeedMode.ForYou,
+            page.NextCursor ?? $"{GetSnapshotId(db, viewer)}.1",
+            10
+        );
         Assert.DoesNotContain(next.Items, item => item.PostId == postId);
     }
 
-    static string GetSnapshotId(AppDb db, Guid userId) => db.FeedSnapshots.Where(row => row.UserId == userId && row.Mode == "for-you")
-        .OrderByDescending(row => row.CreatedAt).Select(row => row.Id).First();
+    static string GetSnapshotId(AppDb db, Guid userId) =>
+        db
+            .FeedSnapshots.Where(row => row.UserId == userId && row.Mode == "for-you")
+            .OrderByDescending(row => row.CreatedAt)
+            .Select(row => row.Id)
+            .First();
 
     static Post AddPost(AppDb db, Guid authorId, string title, string body, DateTime now)
     {
-        var post = new Post { AuthorId = authorId, Title = title, Body = body, CreatedAt = now, PublishedAt = now, UpdatedAt = now };
+        var post = new Post
+        {
+            AuthorId = authorId,
+            Title = title,
+            Body = body,
+            CreatedAt = now,
+            PublishedAt = now,
+            UpdatedAt = now,
+        };
         db.Posts.Add(post);
         db.SaveChanges();
         return post;

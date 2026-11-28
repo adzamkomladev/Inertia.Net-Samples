@@ -29,7 +29,7 @@ const progress = computed(() => (props.plan.installmentCount === 0 ? 0 : Math.ro
 const shownOrder = computed(() => props.orderNumber ?? props.plan.orderNumber)
 const total = computed(() => props.plan.amountPerInstallment * props.plan.installmentCount)
 const next = computed(() => nextInstallment(props.plan.installments))
-const payable = computed(() => props.showPay && props.plan.status === 'active' ? next.value : null)
+const payable = computed(() => (props.showPay && props.plan.status === 'active' ? next.value : null))
 
 const confirming = ref(false)
 const confirm = () => {
@@ -48,9 +48,7 @@ const confirm = () => {
           <span v-if="shownOrder" class="text-muted-foreground price font-normal">· order {{ shownOrder }}</span>
         </p>
         <p v-if="plan.productName" class="text-muted-foreground text-xs">{{ plan.productName }}</p>
-        <p class="text-muted-foreground text-xs">
-          {{ money(total) }} in total, including a {{ money(plan.feeTotal) }} plan fee
-        </p>
+        <p class="text-muted-foreground text-xs">{{ money(total) }} in total, including a {{ money(plan.feeTotal) }} plan fee</p>
       </div>
       <div class="flex items-center gap-2">
         <!-- Owner-only PDF: staff views (showPay off) do not get it. -->
@@ -62,8 +60,17 @@ const confirm = () => {
     </header>
 
     <div class="border-b px-5 py-3">
-      <div class="flex items-center justify-between text-xs" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Plan progress">
-        <span class="text-muted-foreground">{{ paidCount }} of {{ plan.installmentCount }} paid<template v-if="waivedCount">, {{ waivedCount }} waived</template></span>
+      <div
+        class="flex items-center justify-between text-xs"
+        role="progressbar"
+        :aria-valuenow="progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-label="Plan progress"
+      >
+        <span class="text-muted-foreground"
+          >{{ paidCount }} of {{ plan.installmentCount }} paid<template v-if="waivedCount">, {{ waivedCount }} waived</template></span
+        >
         <span class="price">{{ progress }}%</span>
       </div>
       <div class="bg-muted mt-1.5 h-2 overflow-hidden rounded-full">
@@ -87,7 +94,9 @@ const confirm = () => {
     <ul class="divide-y">
       <li v-for="row in plan.installments" :key="row.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3">
         <div class="flex items-center gap-3">
-          <span class="bg-muted text-muted-foreground price flex size-8 items-center justify-center rounded-full text-xs">{{ row.number }}</span>
+          <span class="bg-muted text-muted-foreground price flex size-8 items-center justify-center rounded-full text-xs">{{
+            row.number
+          }}</span>
           <div class="text-sm">
             <p class="font-medium">{{ money(row.amount) }}</p>
             <p class="text-muted-foreground text-xs">

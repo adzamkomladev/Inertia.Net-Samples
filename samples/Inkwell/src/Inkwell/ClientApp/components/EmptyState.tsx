@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 import { cn } from 'cn'
 
 /** Quiet empty state used by feeds, people, search results and comments. */
-export function EmptyState({ icon: Icon, title, description, action, className }: {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+}: {
   icon: LucideIcon
   title: string
   description?: string

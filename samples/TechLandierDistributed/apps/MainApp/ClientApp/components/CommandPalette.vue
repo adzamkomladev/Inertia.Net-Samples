@@ -56,15 +56,29 @@ const onKey = (e: KeyboardEvent) => {
       <div class="flex items-center gap-3 border-b px-4">
         <Search class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
         <input
-          ref="input" v-model="query" type="text" placeholder="Jump to…" aria-label="Jump to a page" role="combobox" aria-expanded="true" aria-controls="palette-list"
+          ref="input"
+          v-model="query"
+          type="text"
+          placeholder="Jump to…"
+          aria-label="Jump to a page"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
           :aria-activedescendant="results[active] ? `palette-${active}` : undefined"
-          class="placeholder:text-muted-foreground h-12 w-full bg-transparent text-base outline-none md:text-sm" @keydown="onKey"
+          class="placeholder:text-muted-foreground h-12 w-full bg-transparent text-base outline-none md:text-sm"
+          @keydown="onKey"
         />
       </div>
       <ul id="palette-list" role="listbox" class="max-h-80 overflow-y-auto p-2">
         <li
-          v-for="(item, i) in results" :id="`palette-${i}`" :key="item.href" role="option" :aria-selected="i === active"
-          :class="cn('flex h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm', i === active && 'bg-muted')" @mousemove="active = i" @click="go(item)"
+          v-for="(item, i) in results"
+          :id="`palette-${i}`"
+          :key="item.href"
+          role="option"
+          :aria-selected="i === active"
+          :class="cn('flex h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm', i === active && 'bg-muted')"
+          @mousemove="active = i"
+          @click="go(item)"
         >
           <component :is="item.icon" class="text-muted-foreground size-4" aria-hidden="true" /> {{ item.label }}
         </li>

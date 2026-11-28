@@ -20,7 +20,10 @@ public class AppFactory : WebApplicationFactory<Program>
 {
     public const string Version = "test";
 
-    readonly string _dir = Path.Combine(Path.GetTempPath(), "ks-tests-" + Guid.NewGuid().ToString("N"));
+    readonly string _dir = Path.Combine(
+        Path.GetTempPath(),
+        "ks-tests-" + Guid.NewGuid().ToString("N")
+    );
 
     protected virtual bool GlobalRateLimit => false;
     protected virtual int GlobalRateLimitPerMinute => 120;
@@ -38,6 +41,8 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("Demo:PartialRateLimit", PartialRateLimit.ToString());
         builder.UseSetting("Demo:QueryMethod", QueryMethod ? "true" : "false");
         builder.UseSetting("Demo:DailyReset", "false");
+        builder.UseSetting("Demo:DelayScale", "0.05");
+        builder.UseSetting("Inertia:StartDevServer", "false");
         builder.ConfigureTestServices(services =>
         {
             // A stable version means no test needs to read the Vite manifest first.
@@ -51,7 +56,9 @@ public class AppFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<IInertiaLiveBroadcaster>();
             services.AddSingleton<TestLiveBroadcaster>();
-            services.AddSingleton<IInertiaLiveBroadcaster>(sp => sp.GetRequiredService<TestLiveBroadcaster>());
+            services.AddSingleton<IInertiaLiveBroadcaster>(sp =>
+                sp.GetRequiredService<TestLiveBroadcaster>()
+            );
         });
     }
 
@@ -60,19 +67,24 @@ public class AppFactory : WebApplicationFactory<Program>
     /// <summary>A cookie-keeping client that does not follow redirects, with a page-load bootstrapped antiforgery token.</summary>
     public HttpClient Client()
     {
-        var client = CreateClient(new WebApplicationFactoryClientOptions
-        {
-            AllowAutoRedirect = false,
-            HandleCookies = true,
-            BaseAddress = new Uri("http://localhost"),
-        });
+        var client = CreateClient(
+            new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+                HandleCookies = true,
+                BaseAddress = new Uri("http://localhost"),
+            }
+        );
         client.DefaultRequestHeaders.TryAddWithoutValidation("Accept", "text/html");
 
         using var page = client.GetAsync("/login").GetAwaiter().GetResult();
         return client;
     }
 
-    public async Task<HttpClient> SignInAsync(string email = DemoSeeder.DemoEmail, string password = DemoSeeder.DemoPassword)
+    public async Task<HttpClient> SignInAsync(
+        string email = DemoSeeder.DemoEmail,
+        string password = DemoSeeder.DemoPassword
+    )
     {
         var client = Client();
         using var login = await client.GetAsync("/login");
@@ -81,22 +93,34 @@ public class AppFactory : WebApplicationFactory<Program>
             "/login",
             JsonContent.Create(new { email, password }),
             Version,
-            request => request.WithXsrfToken(login));
+            request => request.WithXsrfToken(login)
+        );
 
-        if (response.StatusCode is not (HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.OK))
+        if (
+            response.StatusCode
+            is not (HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.OK)
+        )
         {
             throw new InvalidOperationException(
-                $"Sign in failed with {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+                $"Sign in failed with {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}"
+            );
         }
 
         return client;
     }
 
-    public async Task<InertiaPage> PageAsync(HttpClient client, string url, Action<HttpRequestMessage>? configure = null)
+    public async Task<InertiaPage> PageAsync(
+        HttpClient client,
+        string url,
+        Action<HttpRequestMessage>? configure = null
+    )
     {
         using var response = await client.InertiaGetAsync(url, Version, configure);
         var page = await response.GetInertiaPageAsync();
-        Assert.True((int)response.StatusCode is >= 200 and < 400, $"GET {url} returned {(int)response.StatusCode}");
+        Assert.True(
+            (int)response.StatusCode is >= 200 and < 400,
+            $"GET {url} returned {(int)response.StatusCode}"
+        );
         return page;
     }
 
@@ -108,7 +132,8 @@ public class AppFactory : WebApplicationFactory<Program>
         HttpMethod? method = null,
         string? errorBag = null,
         string? tokenPage = null,
-        Action<HttpRequestMessage>? configure = null)
+        Action<HttpRequestMessage>? configure = null
+    )
     {
         using var page = await client.GetAsync(tokenPage ?? "/dashboard");
         var request = new HttpRequestMessage(method ?? HttpMethod.Post, url);
@@ -141,60 +166,69 @@ public class AppFactory : WebApplicationFactory<Program>
         await action(scope.ServiceProvider.GetRequiredService<AppDb>());
     }
 
-    public Task ResetCrmAsync() => DbAsync(async db =>
-    {
-        await db.Notes.ExecuteDeleteAsync();
-        await db.Contacts.ExecuteDeleteAsync();
-        await db.Organizations.ExecuteDeleteAsync();
-        await db.LiveVotes.ExecuteDeleteAsync();
-        await db.LiveReactions.ExecuteDeleteAsync();
-        await db.LiveTicks.ExecuteDeleteAsync();
-    });
+    public Task ResetCrmAsync() =>
+        DbAsync(async db =>
+        {
+            await db.Notes.ExecuteDeleteAsync();
+            await db.Contacts.ExecuteDeleteAsync();
+            await db.Organizations.ExecuteDeleteAsync();
+            await db.LiveVotes.ExecuteDeleteAsync();
+            await db.LiveReactions.ExecuteDeleteAsync();
+            await db.LiveTicks.ExecuteDeleteAsync();
+        });
 
-    public Task<Organization> SeedOrganizationAsync(string name = "Acme Corp") => DbAsync(async db =>
-    {
-        var organization = new Organization { Name = name, CreatedAt = DateTime.UtcNow };
-        db.Organizations.Add(organization);
-        await db.SaveChangesAsync();
-        return organization;
-    });
+    public Task<Organization> SeedOrganizationAsync(string name = "Acme Corp") =>
+        DbAsync(async db =>
+        {
+            var organization = new Organization { Name = name, CreatedAt = DateTime.UtcNow };
+            db.Organizations.Add(organization);
+            await db.SaveChangesAsync();
+            return organization;
+        });
 
     public Task<Contact> SeedContactAsync(
         string firstName = "Alice",
         string lastName = "Wonder",
         string? email = "alice@example.com",
         int? organizationId = null,
-        bool favorite = false) => DbAsync(async db =>
-    {
-        var contact = new Contact
+        bool favorite = false
+    ) =>
+        DbAsync(async db =>
         {
-            FirstName = firstName,
-            LastName = lastName,
-            Email = email,
-            Phone = "555-1234",
-            OrganizationId = organizationId,
-            IsFavorite = favorite,
-            CreatedAt = DateTime.UtcNow,
-        };
-        db.Contacts.Add(contact);
-        await db.SaveChangesAsync();
-        return contact;
-    });
+            var contact = new Contact
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                Phone = "555-1234",
+                OrganizationId = organizationId,
+                IsFavorite = favorite,
+                CreatedAt = DateTime.UtcNow,
+            };
+            db.Contacts.Add(contact);
+            await db.SaveChangesAsync();
+            return contact;
+        });
 
-    public Task<Note> SeedNoteAsync(int contactId, string body = "A test note.", int? userId = null) => DbAsync(async db =>
-    {
-        var user = userId ?? await db.Users.Select(u => u.Id).FirstAsync();
-        var note = new Note
+    public Task<Note> SeedNoteAsync(
+        int contactId,
+        string body = "A test note.",
+        int? userId = null
+    ) =>
+        DbAsync(async db =>
         {
-            Body = body,
-            ContactId = contactId,
-            UserId = user,
-            CreatedAt = DateTime.UtcNow,
-        };
-        db.Notes.Add(note);
-        await db.SaveChangesAsync();
-        return note;
-    });
+            var user = userId ?? await db.Users.Select(u => u.Id).FirstAsync();
+            var note = new Note
+            {
+                Body = body,
+                ContactId = contactId,
+                UserId = user,
+                CreatedAt = DateTime.UtcNow,
+            };
+            db.Notes.Add(note);
+            await db.SaveChangesAsync();
+            return note;
+        });
 
     public override async ValueTask DisposeAsync()
     {
@@ -202,18 +236,19 @@ public class AppFactory : WebApplicationFactory<Program>
         {
             await base.DisposeAsync();
         }
-        catch (Exception ex) when (ex is ObjectDisposedException
-            || (ex is AggregateException aggregate && aggregate.Flatten().InnerExceptions.All(e => e is ObjectDisposedException)))
-        {
-        }
+        catch (Exception ex)
+            when (ex is ObjectDisposedException
+                || (
+                    ex is AggregateException aggregate
+                    && aggregate.Flatten().InnerExceptions.All(e => e is ObjectDisposedException)
+                )
+            ) { }
 
         try
         {
             Directory.Delete(_dir, recursive: true);
         }
-        catch (IOException)
-        {
-        }
+        catch (IOException) { }
     }
 }
 
@@ -223,7 +258,10 @@ public sealed class TestLiveBroadcaster : IInertiaLiveBroadcaster
 
     public IReadOnlyCollection<LiveMessage> Messages => _messages.ToArray();
 
-    public ValueTask PublishAsync(LiveMessage message, CancellationToken cancellationToken = default)
+    public ValueTask PublishAsync(
+        LiveMessage message,
+        CancellationToken cancellationToken = default
+    )
     {
         _messages.Enqueue(message);
         return ValueTask.CompletedTask;
@@ -231,9 +269,7 @@ public sealed class TestLiveBroadcaster : IInertiaLiveBroadcaster
 
     public void Clear()
     {
-        while (_messages.TryDequeue(out _))
-        {
-        }
+        while (_messages.TryDequeue(out _)) { }
     }
 
     public JsonElement Payloads(string eventName) =>

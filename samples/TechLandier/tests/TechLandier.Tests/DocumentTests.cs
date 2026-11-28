@@ -15,14 +15,28 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
 {
     const string Probe = "<script>alert('x')</script>";
 
-    static object Checkout(AppFactory.SeededProduct p, int? bnpl = null, string method = "card") => new
-    {
-        productId = p.ProductId, qty = 1, zoneId = p.ZoneId, paymentMethod = method, recipientName = "Ama Mensah", phone = "+233 24 000 0001",
-        streetLabel = "GA-183-5287 Nyaneba Avenue", insurance = false, bnplCount = bnpl, checkoutAttemptId = Guid.NewGuid().ToString(),
-    };
+    static object Checkout(AppFactory.SeededProduct p, int? bnpl = null, string method = "card") =>
+        new
+        {
+            productId = p.ProductId,
+            qty = 1,
+            zoneId = p.ZoneId,
+            paymentMethod = method,
+            recipientName = "Ama Mensah",
+            phone = "+233 24 000 0001",
+            streetLabel = "GA-183-5287 Nyaneba Avenue",
+            insurance = false,
+            bnplCount = bnpl,
+            checkoutAttemptId = Guid.NewGuid().ToString(),
+        };
 
     async Task<Order> OrderOfAsync(Guid uid) =>
-        await app.QueryAsync(async db => await db.Orders.AsNoTracking().OrderByDescending(o => o.CreatedAt).FirstAsync(o => o.UserId == uid));
+        await app.QueryAsync(async db =>
+            await db
+                .Orders.AsNoTracking()
+                .OrderByDescending(o => o.CreatedAt)
+                .FirstAsync(o => o.UserId == uid)
+        );
 
     static async Task AssertPdfAsync(HttpResponseMessage response)
     {
@@ -43,18 +57,34 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
         var order = await OrderOfAsync(uid);
         Assert.Equal(PaymentStatuses.Paid, order.PaymentStatus); // Development settles card payments at once
 
-        using (var ok = await owner.GetAsync($"/account/orders/{order.Number}/receipt.pdf")) await AssertPdfAsync(ok);
-        using (var stranger = await other.GetAsync($"/account/orders/{order.Number}/receipt.pdf")) Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
+        using (var ok = await owner.GetAsync($"/account/orders/{order.Number}/receipt.pdf"))
+            await AssertPdfAsync(ok);
+        using (var stranger = await other.GetAsync($"/account/orders/{order.Number}/receipt.pdf"))
+            Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
 
         // Guests hold the order's access token, exactly like the tracking page.
         using var guest = app.Client();
-        using (var withToken = await guest.GetAsync($"/orders/{order.Number}/receipt.pdf?t={Uri.EscapeDataString(order.AccessToken)}")) await AssertPdfAsync(withToken);
-        using (var noToken = await guest.GetAsync($"/orders/{order.Number}/receipt.pdf")) Assert.Equal(HttpStatusCode.NotFound, noToken.StatusCode);
-        using (var wrongToken = await guest.GetAsync($"/orders/{order.Number}/receipt.pdf?t=nope")) Assert.Equal(HttpStatusCode.NotFound, wrongToken.StatusCode);
+        using (
+            var withToken = await guest.GetAsync(
+                $"/orders/{order.Number}/receipt.pdf?t={Uri.EscapeDataString(order.AccessToken)}"
+            )
+        )
+            await AssertPdfAsync(withToken);
+        using (var noToken = await guest.GetAsync($"/orders/{order.Number}/receipt.pdf"))
+            Assert.Equal(HttpStatusCode.NotFound, noToken.StatusCode);
+        using (var wrongToken = await guest.GetAsync($"/orders/{order.Number}/receipt.pdf?t=nope"))
+            Assert.Equal(HttpStatusCode.NotFound, wrongToken.StatusCode);
 
         var (admin, _) = await app.AdminAsync("receipt-admin@example.test");
-        using (var adminPdf = await admin.GetAsync($"/admin/orders/{order.Number}/receipt.pdf")) await AssertPdfAsync(adminPdf);
-        using (var customerOnAdmin = await owner.GetAsync($"/admin/orders/{order.Number}/receipt.pdf")) Assert.NotEqual("application/pdf", customerOnAdmin.Content.Headers.ContentType?.MediaType);
+        using (var adminPdf = await admin.GetAsync($"/admin/orders/{order.Number}/receipt.pdf"))
+            await AssertPdfAsync(adminPdf);
+        using (
+            var customerOnAdmin = await owner.GetAsync($"/admin/orders/{order.Number}/receipt.pdf")
+        )
+            Assert.NotEqual(
+                "application/pdf",
+                customerOnAdmin.Content.Headers.ContentType?.MediaType
+            );
     }
 
     [Fact]
@@ -64,12 +94,21 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
         var (client, uid) = await app.SignUpAsync("receipt-unpaid@example.test");
         using (await app.SendAsync(client, "/checkout", Checkout(p))) { }
         var order = await OrderOfAsync(uid);
-        await app.QueryAsync(async db => await db.Orders.Where(o => o.Id == order.Id)
-            .ExecuteUpdateAsync(s => s.SetProperty(o => o.PaymentStatus, PaymentStatuses.Unpaid).SetProperty(o => o.Status, OrderStatuses.Pending)));
+        await app.QueryAsync(async db =>
+            await db
+                .Orders.Where(o => o.Id == order.Id)
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(o => o.PaymentStatus, PaymentStatuses.Unpaid)
+                        .SetProperty(o => o.Status, OrderStatuses.Pending)
+                )
+        );
 
         using var response = await client.GetAsync($"/account/orders/{order.Number}/receipt.pdf");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        using var guest = await app.Client().GetAsync($"/orders/{order.Number}/receipt.pdf?t={Uri.EscapeDataString(order.AccessToken)}");
+        using var guest = await app.Client()
+            .GetAsync(
+                $"/orders/{order.Number}/receipt.pdf?t={Uri.EscapeDataString(order.AccessToken)}"
+            );
         Assert.Equal(HttpStatusCode.NotFound, guest.StatusCode);
     }
 
@@ -80,25 +119,49 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
         var (owner, uid) = await app.SignUpAsync("statement-owner@example.test");
         var (other, _) = await app.SignUpAsync("statement-other@example.test");
         using (await app.SendAsync(owner, "/checkout", Checkout(p, bnpl: 3))) { }
-        var planId = await app.QueryAsync(async db => await db.PayPlans.Where(x => x.UserId == uid).Select(x => x.Id).SingleAsync());
+        var planId = await app.QueryAsync(async db =>
+            await db.PayPlans.Where(x => x.UserId == uid).Select(x => x.Id).SingleAsync()
+        );
 
-        using (var ok = await owner.GetAsync($"/account/installments/{planId}/statement.pdf")) await AssertPdfAsync(ok);
-        using (var stranger = await other.GetAsync($"/account/installments/{planId}/statement.pdf")) Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
-        using (var missing = await owner.GetAsync($"/account/installments/{Guid.NewGuid()}/statement.pdf")) Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        using (var ok = await owner.GetAsync($"/account/installments/{planId}/statement.pdf"))
+            await AssertPdfAsync(ok);
+        using (var stranger = await other.GetAsync($"/account/installments/{planId}/statement.pdf"))
+            Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
+        using (
+            var missing = await owner.GetAsync(
+                $"/account/installments/{Guid.NewGuid()}/statement.pdf"
+            )
+        )
+            Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]
     public async Task Statement_totals_leave_waived_installments_out()
     {
         var due = DateOnly.FromDateTime(DateTime.UtcNow);
-        var data = new StatementData(StoreInfo.Sample, Guid.NewGuid(), "TL-1", "Ama", "ama@example.test", PayPlanStatuses.Active, DateTime.UtcNow, null, 4, 100m, 10m,
-        [
-            new(1, 100m, due, InstallmentStatuses.Paid, DateTime.UtcNow),
-            new(2, 100m, due, InstallmentStatuses.Waived, null),
-            new(3, 100m, due, InstallmentStatuses.Overdue, null),
-            new(4, 100m, due, InstallmentStatuses.Due, null),
-        ]);
-        Assert.Equal((300m, 100m, 200m, 100m, 100m), (data.PlanTotal, data.Paid, data.Remaining, data.Waived, data.Overdue));
+        var data = new StatementData(
+            StoreInfo.Sample,
+            Guid.NewGuid(),
+            "TL-1",
+            "Ama",
+            "ama@example.test",
+            PayPlanStatuses.Active,
+            DateTime.UtcNow,
+            null,
+            4,
+            100m,
+            10m,
+            [
+                new(1, 100m, due, InstallmentStatuses.Paid, DateTime.UtcNow),
+                new(2, 100m, due, InstallmentStatuses.Waived, null),
+                new(3, 100m, due, InstallmentStatuses.Overdue, null),
+                new(4, 100m, due, InstallmentStatuses.Due, null),
+            ]
+        );
+        Assert.Equal(
+            (300m, 100m, 200m, 100m, 100m),
+            (data.PlanTotal, data.Paid, data.Remaining, data.Waived, data.Overdue)
+        );
         Assert.Equal(3, data.Next!.Number);
     }
 
@@ -119,7 +182,15 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
         // Verify and receipts are transactional; installment notices carry the one-click unsubscribe link.
         Assert.Null(all["verify"].UnsubscribeUrl);
         Assert.Null(all["order-paid"].UnsubscribeUrl);
-        foreach (var name in new[] { "installment-paid", "installment-reminder", "installment-overdue", "installment-statement" })
+        foreach (
+            var name in new[]
+            {
+                "installment-paid",
+                "installment-reminder",
+                "installment-overdue",
+                "installment-statement",
+            }
+        )
         {
             Assert.NotNull(all[name].UnsubscribeUrl);
             Assert.Contains("Unsubscribe", all[name].Html);
@@ -146,7 +217,9 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
     [Fact]
     public async Task Dev_email_gallery_does_not_exist_outside_development()
     {
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
+        var builder = WebApplication.CreateBuilder(
+            new WebApplicationOptions { EnvironmentName = "Production" }
+        );
         builder.WebHost.UseTestServer();
         await using var production = builder.Build();
         production.MapEmailEndpoints();
@@ -165,20 +238,35 @@ public sealed class DocumentTests(AppFactory app) : IClassFixture<AppFactory>
         var (_, uid) = await app.SignUpAsync("unsub@example.test");
         string url;
         await using (var scope = app.Services.CreateAsyncScope())
-            url = scope.ServiceProvider.GetRequiredService<EmailUnsubscribe>().Url(uid, EmailKind.InstallmentReminders);
+            url = scope
+                .ServiceProvider.GetRequiredService<EmailUnsubscribe>()
+                .Url(uid, EmailKind.InstallmentReminders);
         using var client = app.Client();
 
-        using (var page = await client.GetAsync(url)) Assert.Contains("Unsubscribe", await page.Content.ReadAsStringAsync());
+        using (var page = await client.GetAsync(url))
+            Assert.Contains("Unsubscribe", await page.Content.ReadAsStringAsync());
         Assert.True(await Prefs(uid)); // GET alone changes nothing: link scanners prefetch
 
-        using (var oneClick = await client.PostAsync(url, new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")])))
+        using (
+            var oneClick = await client.PostAsync(
+                url,
+                new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")])
+            )
+        )
             Assert.Equal(HttpStatusCode.OK, oneClick.StatusCode);
         Assert.False(await Prefs(uid));
 
-        using var forged = await client.PostAsync("/email/unsubscribe?token=forged", new FormUrlEncodedContent([]));
+        using var forged = await client.PostAsync(
+            "/email/unsubscribe?token=forged",
+            new FormUrlEncodedContent([])
+        );
         Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
 
-        async Task<bool> Prefs(Guid id) => await app.QueryAsync(async db =>
-            (await db.Users.AsNoTracking().SingleAsync(u => u.Id == id)).Preferences.EmailInstallmentReminders);
+        async Task<bool> Prefs(Guid id) =>
+            await app.QueryAsync(async db =>
+                (await db.Users.AsNoTracking().SingleAsync(u => u.Id == id))
+                    .Preferences
+                    .EmailInstallmentReminders
+            );
     }
 }

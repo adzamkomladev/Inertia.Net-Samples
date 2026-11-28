@@ -15,10 +15,7 @@ import {
     httpExceptionUnhandled,
 } from '@/wayfinder/App/Http/Controllers/Feature/NetworkErrorController';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Error Handling' },
-    { title: 'HTTP Exceptions' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Error Handling' }, { title: 'HTTP Exceptions' }];
 
 const eventLog = ref<string[]>([]);
 const interceptEnabled = ref(false);
@@ -38,9 +35,7 @@ function toggleIntercept() {
     } else {
         removeListener = router.on('httpException', (event) => {
             event.preventDefault();
-            log(
-                `Intercepted HTTP ${event.detail.response.status}. Default error modal suppressed.`,
-            );
+            log(`Intercepted HTTP ${event.detail.response.status}. Default error modal suppressed.`);
         });
         interceptEnabled.value = true;
         log('Global httpException listener registered');
@@ -80,8 +75,7 @@ onUnmounted(() => {
                 controller="app/Http/Controllers/Feature/NetworkErrorController.php#L10"
             >
                 Errors handled by
-                <code class="text-xs">handleExceptionsUsing()</code> render as
-                full Inertia pages. Unhandled errors can be intercepted
+                <code class="text-xs">handleExceptionsUsing()</code> render as full Inertia pages. Unhandled errors can be intercepted
                 client-side with <code class="text-xs">onHttpException</code>.
             </FeatureHeader>
 
@@ -92,19 +86,13 @@ onUnmounted(() => {
                 >
                     <div class="flex flex-wrap gap-2">
                         <Button as-child variant="outline" size="sm">
-                            <Link :href="httpException403.url()">
-                                403 Forbidden
-                            </Link>
+                            <Link :href="httpException403.url()"> 403 Forbidden </Link>
                         </Button>
                         <Button as-child variant="outline" size="sm">
-                            <Link :href="httpException404.url()">
-                                404 Not Found
-                            </Link>
+                            <Link :href="httpException404.url()"> 404 Not Found </Link>
                         </Button>
                         <Button as-child variant="destructive" size="sm">
-                            <Link :href="httpException500.url()">
-                                500 Server Error
-                            </Link>
+                            <Link :href="httpException500.url()"> 500 Server Error </Link>
                         </Button>
                     </div>
                 </FeatureCard>
@@ -115,34 +103,17 @@ onUnmounted(() => {
                 >
                     <div class="space-y-4">
                         <div class="flex items-center gap-3">
-                            <Button
-                                :variant="
-                                    interceptEnabled ? 'default' : 'outline'
-                                "
-                                size="sm"
-                                @click="toggleIntercept"
-                            >
+                            <Button :variant="interceptEnabled ? 'default' : 'outline'" size="sm" @click="toggleIntercept">
                                 {{ interceptEnabled ? 'Disable' : 'Enable' }}
                                 Interception
                             </Button>
-                            <Badge
-                                :variant="
-                                    interceptEnabled ? 'default' : 'secondary'
-                                "
-                            >
+                            <Badge :variant="interceptEnabled ? 'default' : 'secondary'">
                                 {{ interceptEnabled ? 'Active' : 'Inactive' }}
                             </Badge>
                         </div>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            @click="triggerUnhandledError"
-                        >
-                            418 I'm a Teapot
-                        </Button>
+                        <Button variant="outline" size="sm" @click="triggerUnhandledError"> 418 I'm a Teapot </Button>
                         <p class="text-xs text-muted-foreground">
-                            Without interception, this shows the default error
-                            modal. With interception enabled,
+                            Without interception, this shows the default error modal. With interception enabled,
                             <code>event.preventDefault()</code> suppresses it.
                         </p>
                     </div>
@@ -150,32 +121,17 @@ onUnmounted(() => {
 
                 <FeatureCard info-card class="lg:col-span-2" title="Event Log">
                     <template #header-action>
-                        <Button variant="ghost" size="sm" @click="eventLog = []"
-                            >Clear</Button
-                        >
+                        <Button variant="ghost" size="sm" @click="eventLog = []">Clear</Button>
                     </template>
-                    <div
-                        v-if="eventLog.length"
-                        class="max-h-48 space-y-1 overflow-y-auto"
-                    >
-                        <div
-                            v-for="(entry, i) in eventLog"
-                            :key="i"
-                            class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                        >
+                    <div v-if="eventLog.length" class="max-h-48 space-y-1 overflow-y-auto">
+                        <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                             {{ entry }}
                         </div>
                     </div>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Enable interception and trigger an error to see events.
-                    </p>
+                    <p v-else class="text-xs text-muted-foreground">Enable interception and trigger an error to see events.</p>
                 </FeatureCard>
 
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="API Reference"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="API Reference">
                     <div class="grid gap-3 sm:grid-cols-2">
                         <CodeBlock
                             title="Server-side (handled):"

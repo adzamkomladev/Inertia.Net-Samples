@@ -27,10 +27,7 @@ const props = defineProps<
     }
 >();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'CRM' },
-    { title: 'Organizations', href: organizationRoutes.index().url },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: 'Organizations', href: organizationRoutes.index().url }];
 
 const search = ref(props.filters.search ?? '');
 let searchTimeout: ReturnType<typeof setTimeout>;
@@ -56,14 +53,8 @@ watch(search, (value) => {
 
             <!-- Search -->
             <div class="relative max-w-sm">
-                <Search
-                    class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                    v-model="search"
-                    placeholder="Search organizations..."
-                    class="pl-9"
-                />
+                <Search class="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input v-model="search" placeholder="Search organizations..." class="pl-9" />
             </div>
 
             <!-- Organization List -->
@@ -74,9 +65,7 @@ watch(search, (value) => {
                     :href="organizationRoutes.show(org.id).url"
                     class="flex items-center gap-4 rounded-lg bg-muted/30 p-4 hover:bg-muted/50"
                 >
-                    <div
-                        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10"
-                    >
+                    <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                         <Building2 class="size-5 shrink-0 text-primary" />
                     </div>
                     <div class="flex-1">
@@ -89,39 +78,26 @@ watch(search, (value) => {
                 </Link>
             </div>
 
-            <div
-                v-if="props.organizations.data.length === 0"
-                class="flex flex-col items-center justify-center py-12 text-center"
-            >
+            <div v-if="props.organizations.data.length === 0" class="flex flex-col items-center justify-center py-12 text-center">
                 <p class="text-muted-foreground">No organizations found.</p>
             </div>
 
             <!-- Pagination Links -->
-            <div
-                v-if="props.organizations.meta.links.length > 3"
-                class="flex items-center justify-center gap-1"
-            >
-                <template
-                    v-for="link in props.organizations.meta.links"
-                    :key="link.label"
-                >
+            <div v-if="props.organizations.meta.links.length > 3" class="flex items-center justify-center gap-1">
+                <template v-for="link in props.organizations.meta.links" :key="link.label">
                     <Link
                         v-if="link.url"
                         :href="link.url"
                         class="rounded-md px-3 py-1 text-sm hover:bg-accent"
                         :class="{
-                            'bg-primary text-primary-foreground hover:bg-primary/90':
-                                link.active,
+                            'bg-primary text-primary-foreground hover:bg-primary/90': link.active,
                         }"
                         preserve-state
                     >
                         <!-- eslint-disable-next-line vue/no-v-html -->
                         <span v-html="link.label" />
                     </Link>
-                    <span
-                        v-else
-                        class="rounded-md px-3 py-1 text-sm text-muted-foreground"
-                    >
+                    <span v-else class="rounded-md px-3 py-1 text-sm text-muted-foreground">
                         <!-- eslint-disable-next-line vue/no-v-html -->
                         <span v-html="link.label" />
                     </span>

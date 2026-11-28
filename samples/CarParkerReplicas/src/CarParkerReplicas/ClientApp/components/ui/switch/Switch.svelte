@@ -14,5 +14,7 @@
   )}
   {...rest}
 >
-  <Switch.Thumb class="bg-white shadow-xs pointer-events-none block size-5 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0" />
+  <Switch.Thumb
+    class="bg-white shadow-xs pointer-events-none block size-5 rounded-full ring-0 transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+  />
 </Switch.Root>

@@ -13,9 +13,9 @@
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.1" />
     <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.9.5" />
-    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.9.5" />
-    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.9.5" />
+    <PackageReference Include="Inertia.Net" Version="1.10.1" />
+    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.10.1" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.10.1" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

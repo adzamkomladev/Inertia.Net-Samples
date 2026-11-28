@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": { "browser": true, "node": true },
+  "plugins": ["vue", "typescript", "import", "unicorn", "promise"],
+  "ignorePatterns": ["ClientApp/types/**", "wwwroot/**", "ssr/**", "node_modules/**"]
+}

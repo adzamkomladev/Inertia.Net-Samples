@@ -17,7 +17,10 @@ public sealed class SsrConfigurationTests
 
         var options = app.Services.GetRequiredService<IOptions<InertiaOptions>>().Value;
         Assert.Equal(SsrMode.Preferred, options.Ssr.Mode);
-        Assert.Equal(new[] { "http://ssr-1:13714", "http://ssr-2:13714", "http://ssr-3:13714" }, options.Ssr.Urls);
+        Assert.Equal(
+            new[] { "http://ssr-1:13714", "http://ssr-2:13714", "http://ssr-3:13714" },
+            options.Ssr.Urls
+        );
         Assert.Null(options.Ssr.NodeProcess); // no UseNodeProcess
         Assert.Equal(TimeSpan.FromSeconds(2), options.Ssr.Timeout);
         Assert.Equal(2, options.Ssr.Concurrency.MaxActive);

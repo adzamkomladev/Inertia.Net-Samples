@@ -2,7 +2,7 @@
 
 A .NET 10 port of [inertiajs/demo-v3](https://github.com/inertiajs/demo-v3), the Inertia.js v3 kitchen-sink demo:
 a mini CRM and a feature showcase with the same Vue 3 + TypeScript, Tailwind CSS 4 and shadcn-vue UI.
-Built with Inertia.Net 1.9.5, ASP.NET Core Minimal APIs and SQLite.
+Built with Inertia.Net 1.10.1, ASP.NET Core Minimal APIs and SQLite.
 
 ## What is inside
 
@@ -12,15 +12,16 @@ Built with Inertia.Net 1.9.5, ASP.NET Core Minimal APIs and SQLite.
   optimistic updates, useFormContext, dotted keys, a Wayfinder-style route playground; links and HTTP methods,
   preserve state/scroll, view transitions, history, async requests, instant visits, manual visits, redirects,
   scroll management, URL fragments and QUERY visits; deferred/optional/once/merged/scroll props, polling,
-  when-visible, big integers and live props; prefetching; remember, flash data and shared props; persistent,
-  nested and layout-prop layouts; head management; global/once/visit/progress/location events; HTTP exceptions
-  and network errors; and `useHttp`.
-- **Live props**: the poll, reactions, ticks and the demo-reset banner refresh over Inertia.Net's SignalR
-  transport (`/inertia-live`), using the same public `demo` channel the upstream demo uses for Reverb.
+  when-visible, timeouts, server caching, big integers and live props; prefetching; remember, flash data and shared
+  props; persistent, nested and layout-prop layouts; head management; global/once/visit/progress/location events;
+  HTTP exceptions and network errors; and `useHttp`.
+- **Live props**: the poll, reactions, ticks and the demo-reset banner refresh over Inertia.Net live props. SSE is
+  the default transport at `/inertia-live`; build with `VITE_LIVE_TRANSPORT=signalr` to use the hub at
+  `/inertia-live/signalr`. Both use the public `demo` channel the upstream demo uses for Reverb.
 - **Authentication**: the shared demo login, cookie auth with Inertia redirects, session-backed flash/errors
   and a login throttle.
 
-## How it uses Inertia.Net 1.9.5
+## How it uses Inertia.Net 1.10.1
 
 | Feature | Where |
 |---|---|
@@ -29,8 +30,13 @@ Built with Inertia.Net 1.9.5, ASP.NET Core Minimal APIs and SQLite.
 | `Merge` / `Prepend` / `MatchOn` | Prop merging demo |
 | `Scroll` + infinite-scroll metadata | Contacts, organization members, infinite-scroll demo, cursor pagination |
 | `Once` / `Fresh` / `Until` / `As` | Once props demo |
-| **Live props** + `IInertiaLive` + SignalR | Poll votes, reactions, ticks, shared `demoResetAt` |
-| `PreserveBigIntegers` | Big integers demo (per-request through a JSON element vs. a raw number) |
+| **Live props** + `IInertiaLive` + SSE/SignalR | Poll votes, reactions, ticks, shared `demoResetAt` |
+| `BroadcastPropsAsync` | Reaction counts published with the page's own loader |
+| `Timeout()` + `Rescue()` + `Parallel()` | Timeouts demo |
+| `Cache()` + `IInertiaCache` | Server cache demo |
+| `PreserveBigIntegers(bool)` | Big integers demo, overridden per response |
+| `Vite.PageModule` / `StartDevServer` | Current-page preload and one-command development |
+| `Props.CacheMaxBytes` / `Pagination.MaxPage` | Bounded caches and numbered pages |
 | `VersionResolver` | Simulated deployment on the location-event page |
 | `UseInertiaRedirects()` | Cookie auth sends Inertia visits to login |
 | `UseInertiaAntiforgery()` | XSRF cookie + header on every mutation |

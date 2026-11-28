@@ -28,6 +28,9 @@
     <p class="text-muted-foreground text-sm">{words[level]}</p>
   </div>
   <div class="bg-foreground/10 mt-1.5 h-2 overflow-hidden rounded-full" role="img" aria-label={`${free} of ${total} spots free`}>
-    <div class={cn('h-full rounded-full transition-[width] duration-500', bar[level])} style={`width:${Math.max(free ? 4 : 0, Math.round(ratio * 100))}%`}></div>
+    <div
+      class={cn('h-full rounded-full transition-[width] duration-500', bar[level])}
+      style={`width:${Math.max(free ? 4 : 0, Math.round(ratio * 100))}%`}
+    ></div>
   </div>
 </div>

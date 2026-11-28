@@ -22,22 +22,43 @@
   let open = $state(false)
   let q = $state('')
   let status = $state('all')
-  const filtered = $derived(lots.filter(lot => `${lot.name} ${lot.area} ${lot.address}`.toLowerCase().includes(q.trim().toLowerCase()) && (status === 'all' || lot.isActive === (status === 'open'))))
+  const filtered = $derived(
+    lots.filter(
+      (lot) =>
+        `${lot.name} ${lot.area} ${lot.address}`.toLowerCase().includes(q.trim().toLowerCase()) &&
+        (status === 'all' || lot.isActive === (status === 'open')),
+    ),
+  )
 
   const form = useForm(lotFields())
 
-  const create = () => form.post('/admin/lots', { onSuccess: () => { form.reset(); open = false } })
+  const create = () =>
+    form.post('/admin/lots', {
+      onSuccess: () => {
+        form.reset()
+        open = false
+      },
+    })
 </script>
 
 <PageTitle title="Lots & spots" />
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Lots & spots" description="Manage availability, pricing and the places people park.">
-    {#snippet actions()}<Button onclick={() => open = true}><Plus class="size-4" />Create lot</Button>{/snippet}
+    {#snippet actions()}<Button onclick={() => (open = true)}><Plus class="size-4" />Create lot</Button>{/snippet}
   </PageHeader>
   <div class="bg-card flex flex-col gap-3 rounded-xl border p-4 sm:flex-row">
     <SearchField bind:value={q} label="Search lots" placeholder="Search lots, areas or addresses…" />
-    <Select bind:value={status} items={[{ value: 'all', label: 'All lots' }, { value: 'open', label: 'Open for bookings' }, { value: 'closed', label: 'Closed' }]} ariaLabel="Filter lots" class="sm:w-48" />
+    <Select
+      bind:value={status}
+      items={[
+        { value: 'all', label: 'All lots' },
+        { value: 'open', label: 'Open for bookings' },
+        { value: 'closed', label: 'Closed' },
+      ]}
+      ariaLabel="Filter lots"
+      class="sm:w-48"
+    />
   </div>
   <p class="text-muted-foreground text-sm" role="status">{filtered.length} of {lots.length} lots</p>
 
@@ -48,7 +69,9 @@
         {#if !lot.isActive || !lot.insuranceCovered}
           <span class="pointer-events-none absolute right-4 bottom-4 flex items-center gap-1.5">
             {#if !lot.isActive}<StatusBadge status="blocked" label="Closed" size="xs" />{/if}
-            {#if !lot.insuranceCovered}<span class="bg-muted rounded-full p-1" title="Spot Cover disabled"><ShieldOff class="text-muted-foreground size-3.5" aria-hidden="true" /></span>{/if}
+            {#if !lot.insuranceCovered}<span class="bg-muted rounded-full p-1" title="Spot Cover disabled"
+                ><ShieldOff class="text-muted-foreground size-3.5" aria-hidden="true" /></span
+              >{/if}
           </span>
         {/if}
       </div>
@@ -62,7 +85,11 @@
   </div>
 
   <!-- Create lot -->
-  <SidePanel bind:open title="Create lot" description="Set up a location, its pricing and opening hours. A fresh bay grid is created automatically.">
+  <SidePanel
+    bind:open
+    title="Create lot"
+    description="Set up a location, its pricing and opening hours. A fresh bay grid is created automatically."
+  >
     <LotForm {form} creating id="create-lot" onsubmit={create} />
     {#snippet footer()}
       <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>

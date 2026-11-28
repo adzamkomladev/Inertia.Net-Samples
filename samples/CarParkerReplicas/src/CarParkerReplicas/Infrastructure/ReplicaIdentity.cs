@@ -11,8 +11,12 @@ public static class ReplicaIdentity
     public static string FromConfiguration(IConfiguration configuration)
     {
         var configured = configuration["INSTANCE_ID"];
-        var value = string.IsNullOrWhiteSpace(configured) ? Environment.MachineName : configured.Trim();
-        var safe = new string(value.Where(character => !char.IsControl(character)).ToArray()).Trim();
+        var value = string.IsNullOrWhiteSpace(configured)
+            ? Environment.MachineName
+            : configured.Trim();
+        var safe = new string(
+            value.Where(character => !char.IsControl(character)).ToArray()
+        ).Trim();
         return safe.Length == 0 ? "unknown" : safe;
     }
 }

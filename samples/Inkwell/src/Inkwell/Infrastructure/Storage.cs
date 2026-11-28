@@ -13,8 +13,10 @@ public sealed class StorageOptions
     public string Region { get; set; } = "us-east-1";
     public string AccessKey { get; set; } = "";
     public string SecretKey { get; set; } = "";
+
     /// <summary>Public-read bucket for images.</summary>
     public string MediaBucket { get; set; } = "media";
+
     /// <summary>Public base URL of the media bucket, e.g. https://s3.example.com/media (no trailing slash).</summary>
     public string PublicBaseUrl { get; set; } = "";
     public bool ForcePathStyle { get; set; } = true;
@@ -35,7 +37,8 @@ public sealed class Storage(IOptions<StorageOptions> options) : IDisposable
             // SDK v4 adds CRC checksums by default, which S3-compatible servers often reject.
             RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
             ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
-        });
+        }
+    );
 
     /// <summary>Public URL of an object in the media bucket.</summary>
     public string MediaUrl(string key)
@@ -54,54 +57,81 @@ public sealed class Storage(IOptions<StorageOptions> options) : IDisposable
     }
 
     /// <summary>Uploads to the media bucket (public read).</summary>
-    public async Task UploadMediaAsync(string key, Stream content, string contentType, CancellationToken ct) =>
-        await PutAsync(o.MediaBucket, key, content, contentType, ct);
+    public async Task UploadMediaAsync(
+        string key,
+        Stream content,
+        string contentType,
+        CancellationToken ct
+    ) => await PutAsync(o.MediaBucket, key, content, contentType, ct);
 
-    public async Task DeleteMediaAsync(string key, CancellationToken ct) => await s3.DeleteObjectAsync(o.MediaBucket, key, ct);
+    public async Task DeleteMediaAsync(string key, CancellationToken ct) =>
+        await s3.DeleteObjectAsync(o.MediaBucket, key, ct);
 
     /// <summary>Creates the media bucket when missing and applies the public-read policy to the media bucket.</summary>
     public async Task EnsureBucketsAsync(CancellationToken ct)
     {
-        var existing = (await s3.ListBucketsAsync(ct)).Buckets?.Select(b => b.BucketName).ToHashSet() ?? [];
+        var existing =
+            (await s3.ListBucketsAsync(ct)).Buckets?.Select(b => b.BucketName).ToHashSet() ?? [];
         foreach (var bucket in new[] { o.MediaBucket }.Where(b => !existing.Contains(b)))
         {
-            try { await s3.PutBucketAsync(bucket, ct); }
-            catch (AmazonS3Exception e) when (e.ErrorCode is "BucketAlreadyOwnedByYou" or "BucketAlreadyExists") { }
+            try
+            {
+                await s3.PutBucketAsync(bucket, ct);
+            }
+            catch (AmazonS3Exception e)
+                when (e.ErrorCode is "BucketAlreadyOwnedByYou" or "BucketAlreadyExists") { }
         }
 
-        var policy = JsonSerializer.Serialize(new
-        {
-            Version = "2012-10-17",
-            Statement = new[]
+        var policy = JsonSerializer.Serialize(
+            new
             {
-                new
+                Version = "2012-10-17",
+                Statement = new[]
                 {
-                    Effect = "Allow",
-                    Principal = new { AWS = new[] { "*" } },
-                    Action = new[] { "s3:GetObject" },
-                    Resource = new[] { $"arn:aws:s3:::{o.MediaBucket}/*" },
+                    new
+                    {
+                        Effect = "Allow",
+                        Principal = new { AWS = new[] { "*" } },
+                        Action = new[] { "s3:GetObject" },
+                        Resource = new[] { $"arn:aws:s3:::{o.MediaBucket}/*" },
+                    },
                 },
-            },
-        });
-        await s3.PutBucketPolicyAsync(new PutBucketPolicyRequest { BucketName = o.MediaBucket, Policy = policy }, ct);
+            }
+        );
+        await s3.PutBucketPolicyAsync(
+            new PutBucketPolicyRequest { BucketName = o.MediaBucket, Policy = policy },
+            ct
+        );
     }
 
-    private async Task PutAsync(string bucket, string key, Stream content, string contentType, CancellationToken ct) =>
-        await s3.PutObjectAsync(new PutObjectRequest
-        {
-            BucketName = bucket,
-            Key = key,
-            InputStream = content,
-            ContentType = contentType,
-            UseChunkEncoding = false,
-        }, ct);
+    private async Task PutAsync(
+        string bucket,
+        string key,
+        Stream content,
+        string contentType,
+        CancellationToken ct
+    ) =>
+        await s3.PutObjectAsync(
+            new PutObjectRequest
+            {
+                BucketName = bucket,
+                Key = key,
+                InputStream = content,
+                ContentType = contentType,
+                UseChunkEncoding = false,
+            },
+            ct
+        );
 
     public void Dispose() => s3.Dispose();
 }
 
 public static class StorageServiceCollectionExtensions
 {
-    public static IServiceCollection AddStorage(this IServiceCollection services, IConfiguration config)
+    public static IServiceCollection AddStorage(
+        this IServiceCollection services,
+        IConfiguration config
+    )
     {
         services.Configure<StorageOptions>(config.GetSection("Storage"));
         services.Configure<StorageOptions>(o =>
@@ -112,13 +142,18 @@ public static class StorageServiceCollectionExtensions
             o.Region = config["S3_REGION"] ?? o.Region;
             // Images are public: with a separate public bucket (S3_PUBLIC_BUCKET) they go there, so the object lands in the
             // same bucket S3_PUBLIC_URL serves. Otherwise S3_BUCKET is the (public-read) media bucket.
-            o.MediaBucket = NonEmpty(config["S3_PUBLIC_BUCKET"]) ?? NonEmpty(config["S3_BUCKET"]) ?? o.MediaBucket;
+            o.MediaBucket =
+                NonEmpty(config["S3_PUBLIC_BUCKET"])
+                ?? NonEmpty(config["S3_BUCKET"])
+                ?? o.MediaBucket;
             o.PublicBaseUrl = config["S3_PUBLIC_URL"] ?? o.PublicBaseUrl;
-            o.ForcePathStyle = config.GetValue<bool?>("STORAGE_FORCED_PATH_STYLE") ?? o.ForcePathStyle;
+            o.ForcePathStyle =
+                config.GetValue<bool?>("STORAGE_FORCED_PATH_STYLE") ?? o.ForcePathStyle;
         });
         services.AddSingleton<Storage>();
         return services;
     }
 
-    static string? NonEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    static string? NonEmpty(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

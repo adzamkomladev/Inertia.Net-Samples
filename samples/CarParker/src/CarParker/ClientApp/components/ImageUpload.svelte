@@ -33,7 +33,7 @@
   let removed = $state(false)
   let dragging = $state(false)
 
-  const shown = $derived(localUrl ?? uploadedUrl ?? (removed || value === null || value === undefined ? null : previewUrl ?? null))
+  const shown = $derived(localUrl ?? uploadedUrl ?? (removed || value === null || value === undefined ? null : (previewUrl ?? null)))
 
   function revoke() {
     if (localUrl) URL.revokeObjectURL(localUrl)
@@ -85,19 +85,34 @@
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
-    ondragover={(event: DragEvent) => { event.preventDefault(); dragging = true }}
+    ondragover={(event: DragEvent) => {
+      event.preventDefault()
+      dragging = true
+    }}
     ondragleave={() => (dragging = false)}
     ondrop={onDrop}
   >
     {#if shown}
       <div class="relative">
-        <img src={shown} alt="" class={cn('bg-muted mx-auto rounded-xl border transition-opacity', previewClass ?? 'max-h-48 object-contain', uploader.uploading && 'opacity-60')} />
+        <img
+          src={shown}
+          alt=""
+          class={cn(
+            'bg-muted mx-auto rounded-xl border transition-opacity',
+            previewClass ?? 'max-h-48 object-contain',
+            uploader.uploading && 'opacity-60',
+          )}
+        />
         {#if uploader.uploading}
           <Loader2 class="absolute inset-0 m-auto size-6 animate-spin" aria-hidden="true" />
         {:else}
           <Button
-            type="button" size="icon-sm" variant="secondary" class="absolute top-2 right-2 rounded-full"
-            aria-label={`Remove ${label?.toLowerCase() ?? 'image'}`} onclick={remove}
+            type="button"
+            size="icon-sm"
+            variant="secondary"
+            class="absolute top-2 right-2 rounded-full"
+            aria-label={`Remove ${label?.toLowerCase() ?? 'image'}`}
+            onclick={remove}
           >
             <X />
           </Button>
@@ -110,9 +125,20 @@
           dragging ? 'border-brand bg-brand/5 text-foreground' : 'border-input bg-muted/30',
         )}
       >
-        {#if uploader.uploading}<Loader2 class="size-5 animate-spin" aria-hidden="true" />{:else}<ImagePlus class="size-5" strokeWidth={1.75} aria-hidden="true" />{/if}
+        {#if uploader.uploading}<Loader2 class="size-5 animate-spin" aria-hidden="true" />{:else}<ImagePlus
+            class="size-5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />{/if}
         <span>{uploader.uploading ? 'Uploading…' : dragging ? 'Drop to upload' : 'Drag an image here'}</span>
-        <Button type="button" variant="outline" size="sm" class="mt-1 rounded-full" disabled={uploader.uploading} onclick={() => input?.click()}>Choose image</Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          class="mt-1 rounded-full"
+          disabled={uploader.uploading}
+          onclick={() => input?.click()}>Choose image</Button
+        >
       </div>
     {/if}
   </div>
@@ -133,7 +159,13 @@
   {/if}
 
   {#if uploader.uploading}
-    <div class="bg-muted h-1.5 w-full overflow-hidden rounded-full" role="progressbar" aria-valuenow={uploader.progress} aria-valuemin="0" aria-valuemax="100">
+    <div
+      class="bg-muted h-1.5 w-full overflow-hidden rounded-full"
+      role="progressbar"
+      aria-valuenow={uploader.progress}
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
       <div class="bg-primary h-full transition-all" style={`width:${uploader.progress}%`}></div>
     </div>
   {/if}

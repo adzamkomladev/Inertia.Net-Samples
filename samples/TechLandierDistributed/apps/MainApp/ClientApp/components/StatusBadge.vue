@@ -3,10 +3,7 @@ import { computed } from 'vue'
 import { statusLook, type Tone } from '@/lib/status'
 import { cn } from '@/lib/utils'
 
-const props = withDefaults(
-  defineProps<{ status: string; kind?: string; class?: string; label?: string }>(),
-  { kind: 'order' },
-)
+const props = withDefaults(defineProps<{ status: string; kind?: string; class?: string; label?: string }>(), { kind: 'order' })
 
 // Soft tinted pill plus a dot: state is never colour-only (the label always renders).
 const tones: Record<Tone, { pill: string; dot: string }> = {
@@ -25,7 +22,15 @@ const t = computed(() => tones[look.value.tone])
 
 <!-- One badge for every status-ish value; the tone map keeps colours consistent app-wide. -->
 <template>
-  <span :class="cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap', t.pill, props.class)">
+  <span
+    :class="
+      cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap',
+        t.pill,
+        props.class,
+      )
+    "
+  >
     <span :class="cn('size-1.5 rounded-full', t.dot)" aria-hidden="true" />
     {{ label ?? look.label }}
   </span>

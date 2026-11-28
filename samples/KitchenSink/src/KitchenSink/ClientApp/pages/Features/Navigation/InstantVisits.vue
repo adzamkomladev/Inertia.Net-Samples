@@ -13,10 +13,7 @@ defineProps<{
     message: string;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'Instant Visits' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'Instant Visits' }];
 
 const targetUrl = '/features/navigation/instant-visit-target?delay=2';
 
@@ -60,32 +57,21 @@ function visitWithCallbackProps() {
                 docs="the-basics/manual-visits#client-side-visits"
                 controller="app/Http/Controllers/Feature/NavigationController.php#L79"
             >
-                Navigate to a component instantly before the server responds
-                using <code class="text-xs">component</code> and
+                Navigate to a component instantly before the server responds using <code class="text-xs">component</code> and
                 <code class="text-xs">pageProps</code> options.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Current state -->
-                <FeatureCard
-                    info-card
-                    title="Current Page State"
-                    description="Props on this page (used by the callback demo)."
-                >
+                <FeatureCard info-card title="Current Page State" description="Props on this page (used by the callback demo).">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">message</span>
                             <Badge variant="outline">{{ message }}</Badge>
                         </div>
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium"
-                                >sourceTimestamp</span
-                            >
-                            <Badge
-                                variant="outline"
-                                class="font-mono text-xs"
-                                >{{ sourceTimestamp }}</Badge
-                            >
+                            <span class="text-sm font-medium">sourceTimestamp</span>
+                            <Badge variant="outline" class="font-mono text-xs">{{ sourceTimestamp }}</Badge>
                         </div>
                     </div>
                 </FeatureCard>
@@ -93,31 +79,18 @@ function visitWithCallbackProps() {
                 <!-- How it works -->
                 <FeatureCard info-card title="How It Works">
                     <div class="space-y-3 text-xs">
-                        <div
-                            class="rounded-md border border-black/10 p-2 dark:border-white/10"
-                        >
+                        <div class="rounded-md border border-black/10 p-2 dark:border-white/10">
                             <p class="font-semibold">1. Instant swap</p>
-                            <p class="text-muted-foreground">
-                                The target component renders immediately with
-                                placeholder or shared props.
-                            </p>
+                            <p class="text-muted-foreground">The target component renders immediately with placeholder or shared props.</p>
                         </div>
-                        <div
-                            class="rounded-md border border-black/10 p-2 dark:border-white/10"
-                        >
+                        <div class="rounded-md border border-black/10 p-2 dark:border-white/10">
                             <p class="font-semibold">2. Server request</p>
-                            <p class="text-muted-foreground">
-                                The actual HTTP request fires in the background.
-                            </p>
+                            <p class="text-muted-foreground">The actual HTTP request fires in the background.</p>
                         </div>
-                        <div
-                            class="rounded-md border border-black/10 p-2 dark:border-white/10"
-                        >
+                        <div class="rounded-md border border-black/10 p-2 dark:border-white/10">
                             <p class="font-semibold">3. Props update</p>
                             <p class="text-muted-foreground">
-                                When the server responds, real props silently
-                                replace the placeholders. Redirects also work
-                                correctly.
+                                When the server responds, real props silently replace the placeholders. Redirects also work correctly.
                             </p>
                         </div>
                     </div>
@@ -126,16 +99,12 @@ function visitWithCallbackProps() {
                 <!-- Basic instant visit -->
                 <FeatureCard title="Basic Instant Visit">
                     <template #description>
-                        Provide a <code class="text-xs">component</code> name.
-                        The page swaps immediately with shared props. The target
-                        component should handle missing page-specific props
-                        gracefully (e.g. optional chaining). Server response
-                        replaces props when ready.
+                        Provide a <code class="text-xs">component</code> name. The page swaps immediately with shared props. The target
+                        component should handle missing page-specific props gracefully (e.g. optional chaining). Server response replaces
+                        props when ready.
                     </template>
                     <div class="space-y-4">
-                        <Button @click="visitBasic">
-                            Visit Target (2s delay)
-                        </Button>
+                        <Button @click="visitBasic"> Visit Target (2s delay) </Button>
                         <CodeBlock
                             code="
                             router.visit(targetUrl, {
@@ -149,16 +118,12 @@ function visitWithCallbackProps() {
                 <!-- With placeholder props -->
                 <FeatureCard title="With Placeholder Props">
                     <template #description>
-                        Use <code class="text-xs">pageProps</code> callback to
-                        provide placeholder props. When
-                        <code class="text-xs">pageProps</code> is provided,
-                        shared props are not automatically carried over, so
-                        spread them yourself.
+                        Use <code class="text-xs">pageProps</code> callback to provide placeholder props. When
+                        <code class="text-xs">pageProps</code> is provided, shared props are not automatically carried over, so spread them
+                        yourself.
                     </template>
                     <div class="space-y-4">
-                        <Button @click="visitWithPlaceholderProps">
-                            Visit with Placeholders
-                        </Button>
+                        <Button @click="visitWithPlaceholderProps"> Visit with Placeholders </Button>
                         <CodeBlock
                             code="
                             router.visit(targetUrl, {
@@ -177,14 +142,11 @@ function visitWithCallbackProps() {
                 <!-- With callback props -->
                 <FeatureCard title="Callback Props">
                     <template #description>
-                        Pass <code class="text-xs">pageProps</code> as a
-                        function. Receives current page props and shared props
-                        as arguments.
+                        Pass <code class="text-xs">pageProps</code> as a function. Receives current page props and shared props as
+                        arguments.
                     </template>
                     <div class="space-y-4">
-                        <Button @click="visitWithCallbackProps">
-                            Visit with Callback
-                        </Button>
+                        <Button @click="visitWithCallbackProps"> Visit with Callback </Button>
                         <CodeBlock>
                             <textarea>
                             router.visit(targetUrl, {
@@ -202,9 +164,8 @@ function visitWithCallbackProps() {
                 <!-- Link component -->
                 <FeatureCard title="Link Component">
                     <template #description>
-                        Use the <code class="text-xs">component</code> prop on
-                        <code class="text-xs">&lt;Link&gt;</code> for
-                        declarative instant visits.
+                        Use the <code class="text-xs">component</code> prop on <code class="text-xs">&lt;Link&gt;</code> for declarative
+                        instant visits.
                     </template>
                     <div class="space-y-4">
                         <Link
@@ -228,11 +189,7 @@ function visitWithCallbackProps() {
                 </FeatureCard>
 
                 <!-- API Reference -->
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="API Reference"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="API Reference">
                     <div class="grid gap-3 sm:grid-cols-3">
                         <CodeBlock
                             title="router.visit()"

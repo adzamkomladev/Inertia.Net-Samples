@@ -30,9 +30,13 @@ const open = computed(() => props.plans.flatMap((p) => p.installments.filter((i)
 const overdue = computed(() => open.value.filter((i) => i.status === 'overdue'))
 const outstanding = computed(() => open.value.reduce((sum, i) => sum + i.amount, 0))
 // The soonest unpaid installment across active plans, so the one payment that matters is named first.
-const next = computed(() =>
-  activePlans.value.flatMap((p) => nextInstallment(p.installments) ?? []).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null)
-const nextHint = computed(() => (next.value ? `Next payment ${fmtDate(next.value.dueDate, true)} · ${money(next.value.amount)}` : 'Nothing to pay right now'))
+const next = computed(
+  () =>
+    activePlans.value.flatMap((p) => nextInstallment(p.installments) ?? []).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0] ?? null,
+)
+const nextHint = computed(() =>
+  next.value ? `Next payment ${fmtDate(next.value.dueDate, true)} · ${money(next.value.amount)}` : 'Nothing to pay right now',
+)
 </script>
 
 <template>
@@ -45,13 +49,21 @@ const nextHint = computed(() => (next.value ? `Next payment ${fmtDate(next.value
       <Lock class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <p class="text-sm leading-6">
         <strong>New installment plans are paused.</strong>{{ ' ' }}
-        <template v-if="overdue.length">Pay the {{ overdue.length === 1 ? 'overdue installment' : 'overdue installments' }} below and they unlock again at checkout.</template>
+        <template v-if="overdue.length"
+          >Pay the {{ overdue.length === 1 ? 'overdue installment' : 'overdue installments' }} below and they unlock again at
+          checkout.</template
+        >
         <template v-else>You have two active plans. Finish one to start another.</template>
       </p>
     </div>
 
     <div class="grid gap-4 sm:grid-cols-3">
-      <StatCard label="Remaining on plans" :value="money(outstanding)" :tone="overdue.length ? 'warning' : 'default'" :hint="overdue.length ? `${overdue.length} overdue · ${nextHint}` : nextHint" />
+      <StatCard
+        label="Remaining on plans"
+        :value="money(outstanding)"
+        :tone="overdue.length ? 'warning' : 'default'"
+        :hint="overdue.length ? `${overdue.length} overdue · ${nextHint}` : nextHint"
+      />
       <StatCard label="Active plans" :value="activePlans.length" :icon="CreditCard" hint="Up to two at a time" />
       <StatCard label="New plans" :value="blocked ? 'Paused' : 'Available'" hint="At checkout" />
     </div>
@@ -59,7 +71,9 @@ const nextHint = computed(() => (next.value ? `Next payment ${fmtDate(next.value
     <div v-if="plans.length" class="flex flex-col gap-5">
       <InstallmentPlanCard v-for="plan in currentPlans" :key="plan.id" :plan="plan" :busy-id="busy" @pay="pay" />
       <details v-if="pastPlans.length" class="group flex flex-col gap-5" :open="!currentPlans.length">
-        <summary class="text-muted-foreground hover:text-foreground flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium">
+        <summary
+          class="text-muted-foreground hover:text-foreground flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium"
+        >
           <ChevronRight class="size-4 transition-transform group-open:rotate-90" aria-hidden="true" />
           Past plans ({{ pastPlans.length }})
         </summary>
@@ -69,7 +83,12 @@ const nextHint = computed(() => (next.value ? `Next payment ${fmtDate(next.value
       </details>
     </div>
 
-    <EmptyState v-else :icon="CreditCard" title="No installment plans yet" description="Choose 3, 6 or 12 installments when you buy and the schedule shows up here.">
+    <EmptyState
+      v-else
+      :icon="CreditCard"
+      title="No installment plans yet"
+      description="Choose 3, 6 or 12 installments when you buy and the schedule shows up here."
+    >
       <Button as-child variant="outline"><Link href="/products" prefetch>Browse products</Link></Button>
     </EmptyState>
   </div>

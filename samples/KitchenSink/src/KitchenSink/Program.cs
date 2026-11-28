@@ -23,9 +23,18 @@ if (await Cli.TryRunAsync(app, args))
 app.UseKitchenSinkPipeline();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
-app.MapGet("/error", () => Inertia.Net.Inertia.Render("ErrorPage", new { status = 500 })
-    .WithStatusCode(StatusCodes.Status500InternalServerError)).AllowAnonymous();
-app.MapInertiaLiveHub();
+app.MapGet(
+        "/error",
+        () =>
+            Inertia
+                .Net.Inertia.Render("ErrorPage", new { status = 500 })
+                .WithStatusCode(StatusCodes.Status500InternalServerError)
+    )
+    .AllowAnonymous();
+
+// The client chooses SSE (default) or SignalR at build time; both endpoints stay available.
+app.MapInertiaLiveSse();
+app.MapInertiaLiveHub("/inertia-live/signalr");
 app.MapInertiaDevTools();
 
 app.MapAuth();

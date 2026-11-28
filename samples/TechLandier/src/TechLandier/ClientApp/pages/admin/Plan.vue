@@ -15,22 +15,9 @@ defineProps<{
 <template>
   <Head title="Installment details" />
   <div class="space-y-6">
-    <Link href="/admin/credit" class="text-primary hover:underline"
-      >&larr; All installment plans</Link
-    >
-    <PageHeader
-      title="Installment details"
-      :description="`${detail.customer} · ${detail.email}`"
-    />
-    <Link
-      :href="`/admin/orders/${detail.orderNumber}`"
-      class="text-primary underline"
-      >View order {{ detail.orderNumber }}</Link
-    >
-    <InstallmentPlanCard
-      :plan="detail.plan"
-      :order-number="detail.orderNumber"
-      :show-pay="false"
-    />
+    <Link href="/admin/credit" class="text-primary hover:underline">&larr; All installment plans</Link>
+    <PageHeader title="Installment details" :description="`${detail.customer} · ${detail.email}`" />
+    <Link :href="`/admin/orders/${detail.orderNumber}`" class="text-primary underline">View order {{ detail.orderNumber }}</Link>
+    <InstallmentPlanCard :plan="detail.plan" :order-number="detail.orderNumber" :show-pay="false" />
   </div>
 </template>

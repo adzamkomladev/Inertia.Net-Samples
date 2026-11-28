@@ -18,7 +18,6 @@ import { fmtDate } from '@/lib/time'
 import { money } from '@/lib/money'
 import type { DeliveryView, OrderEventRow, OrderView, PlanView, WarrantyView, InsuranceView } from '@/types'
 
-
 const props = defineProps<{
   order: OrderView
   events: OrderEventRow[]
@@ -60,13 +59,23 @@ const submitReview = (slug: string) => {
       </template>
     </PageHeader>
 
-    <div v-if="order.status !== 'cancelled'" class="surface px-3 py-6 sm:px-8"><OrderProgress :status="order.status" :on-plan="!!order.plan" /></div>
-    <p v-else class="bg-destructive/10 text-destructive rounded-xl p-4 text-sm">This order was cancelled<template v-if="order.cancelReason">: {{ order.cancelReason }}</template>.</p>
+    <div v-if="order.status !== 'cancelled'" class="surface px-3 py-6 sm:px-8">
+      <OrderProgress :status="order.status" :on-plan="!!order.plan" />
+    </div>
+    <p v-else class="bg-destructive/10 text-destructive rounded-xl p-4 text-sm">
+      This order was cancelled<template v-if="order.cancelReason">: {{ order.cancelReason }}</template>.
+    </p>
 
     <div class="grid gap-5 lg:grid-cols-[1fr_22rem]">
       <div class="flex flex-col gap-5">
         <!-- Installment orders: plan, total with fee and schedule come first -->
-        <InstallmentPlanCard v-if="plan && order.status !== 'cancelled'" :plan="plan" :order-number="order.number" :busy-id="busy" @pay="payInstallment" />
+        <InstallmentPlanCard
+          v-if="plan && order.status !== 'cancelled'"
+          :plan="plan"
+          :order-number="order.number"
+          :busy-id="busy"
+          @pay="payInstallment"
+        />
         <OrderItems :order="order" />
         <section class="surface p-5">
           <h2 class="text-base font-semibold">Updates</h2>
@@ -79,21 +88,30 @@ const submitReview = (slug: string) => {
           <div v-for="w in warranties" :key="w.id" class="grid gap-1 rounded-lg border p-3 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
               <p class="text-sm font-medium">{{ w.itemName }}</p>
-              <p class="text-muted-foreground tabular-nums text-xs">{{ w.serialNumber || 'Serial not set' }} · {{ fmtDate(w.startOn, true) }} to {{ fmtDate(w.endOn, true) }}</p>
+              <p class="text-muted-foreground tabular-nums text-xs">
+                {{ w.serialNumber || 'Serial not set' }} · {{ fmtDate(w.startOn, true) }} to {{ fmtDate(w.endOn, true) }}
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <StatusBadge :status="w.status" kind="warranty" />
-              <Button as-child v-if="delivered && w.status === 'active'" size="xs" variant="outline" class="rounded-full"><Link :href="`/account/care/warranties`" prefetch>Claim</Link></Button>
+              <Button as-child v-if="delivered && w.status === 'active'" size="xs" variant="outline" class="rounded-full"
+                ><Link :href="`/account/care/warranties`" prefetch>Claim</Link></Button
+              >
             </div>
           </div>
           <div v-for="i in insurances" :key="i.id" class="grid gap-1 rounded-lg border p-3 sm:grid-cols-[1fr_auto] sm:items-center">
             <div>
               <p class="text-sm font-medium">Insurance · {{ i.deviceName }}</p>
-              <p class="text-muted-foreground tabular-nums text-xs">{{ money(i.premium) }}/yr · covers {{ money(i.coverageAmount) }} · {{ fmtDate(i.startOn, true) }} to {{ fmtDate(i.endOn, true) }}</p>
+              <p class="text-muted-foreground tabular-nums text-xs">
+                {{ money(i.premium) }}/yr · covers {{ money(i.coverageAmount) }} · {{ fmtDate(i.startOn, true) }} to
+                {{ fmtDate(i.endOn, true) }}
+              </p>
             </div>
             <div class="flex items-center gap-2">
               <StatusBadge :status="i.status" kind="insurance" />
-              <Button as-child v-if="delivered && i.status === 'active'" size="xs" variant="outline" class="rounded-full"><Link :href="`/account/care/insurance`" prefetch>Claim</Link></Button>
+              <Button as-child v-if="delivered && i.status === 'active'" size="xs" variant="outline" class="rounded-full"
+                ><Link :href="`/account/care/insurance`" prefetch>Claim</Link></Button
+              >
             </div>
           </div>
         </section>
@@ -112,7 +130,14 @@ const submitReview = (slug: string) => {
               <form v-if="reviewing === r.slug" class="mt-3 flex flex-col gap-3" @submit.prevent="submitReview(r.slug)">
                 <RatingStars v-model:rating="reviewForm.rating" interactive size="md" />
                 <Input v-model="reviewForm.title" placeholder="Headline (optional)" maxlength="80" aria-label="Headline" />
-                <Textarea v-model="reviewForm.body" rows="3" required maxlength="1200" aria-label="Your review" placeholder="What worked, what did not." />
+                <Textarea
+                  v-model="reviewForm.body"
+                  rows="3"
+                  required
+                  maxlength="1200"
+                  aria-label="Your review"
+                  placeholder="What worked, what did not."
+                />
                 <div class="flex items-center gap-2">
                   <Button type="submit" size="sm" :disabled="reviewForm.processing">Publish</Button>
                   <span v-if="reviewForm.errors.body" class="text-destructive text-xs">{{ reviewForm.errors.body }}</span>

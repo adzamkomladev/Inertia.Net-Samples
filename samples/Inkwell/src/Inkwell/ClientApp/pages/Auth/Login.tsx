@@ -61,7 +61,9 @@ export default function Login() {
         </div>
         <div className="flex items-center gap-2">
           <Switch id="remember" checked={form.data.remember} onCheckedChange={(v) => form.setData('remember', v)} />
-          <Label htmlFor="remember" className="font-normal">Remember me</Label>
+          <Label htmlFor="remember" className="font-normal">
+            Remember me
+          </Label>
         </div>
         <Button type="submit" className="h-11 w-full rounded-full active:scale-[0.98]" disabled={form.processing}>
           {form.processing && <Loader2 className="animate-spin" aria-hidden />}

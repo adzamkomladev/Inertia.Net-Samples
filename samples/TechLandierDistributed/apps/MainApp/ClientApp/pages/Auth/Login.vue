@@ -10,8 +10,7 @@ const props = defineProps<{ returnUrl: string | null }>()
 
 const form = useForm({ email: '', password: '', remember: false, returnUrl: props.returnUrl })
 
-const submit = () =>
-  form.post('/login', { onError: () => form.reset('password') })
+const submit = () => form.post('/login', { onError: () => form.reset('password') })
 </script>
 
 <template>

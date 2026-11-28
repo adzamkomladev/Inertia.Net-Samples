@@ -15,13 +15,27 @@ public static class CoreSetup
         services.AddSingleton<RealtimeEvents>();
         services.AddSingleton<StockAlerts>();
 
-        services.AddScoped<ManagementService>().AddScoped<DocumentsService>()
-            .AddScoped<EmailUnsubscribe>().AddScoped<EmailContexts>();
-        services.AddScoped<StoreService>().AddScoped<CheckoutService>().AddScoped<OrderService>()
-            .AddScoped<CareService>().AddScoped<CreditService>().AddScoped<DeliveriesService>()
-            .AddScoped<SupportService>().AddScoped<ReviewsService>().AddScoped<AccountService>()
-            .AddScoped<AlertsService>().AddScoped<AdminService>().AddScoped<SalesService>()
-            .AddScoped<AuthService>().AddScoped<UploadsService>().AddScoped<CronTasks>();
+        services
+            .AddScoped<ManagementService>()
+            .AddScoped<DocumentsService>()
+            .AddScoped<EmailUnsubscribe>()
+            .AddScoped<EmailContexts>();
+        services
+            .AddScoped<StoreService>()
+            .AddScoped<CheckoutService>()
+            .AddScoped<OrderService>()
+            .AddScoped<CareService>()
+            .AddScoped<CreditService>()
+            .AddScoped<DeliveriesService>()
+            .AddScoped<SupportService>()
+            .AddScoped<ReviewsService>()
+            .AddScoped<AccountService>()
+            .AddScoped<AlertsService>()
+            .AddScoped<AdminService>()
+            .AddScoped<SalesService>()
+            .AddScoped<AuthService>()
+            .AddScoped<UploadsService>()
+            .AddScoped<CronTasks>();
 
         // Background work runs on Runwick; the host's AddRunwick supplies the dispatchers this outbox wraps.
         services.AddSingleton<IJobOutbox, RunwickJobOutbox>();

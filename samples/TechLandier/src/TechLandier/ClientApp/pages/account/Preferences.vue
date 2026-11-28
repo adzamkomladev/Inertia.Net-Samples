@@ -19,7 +19,7 @@ const prefsForm = useForm({
   emailOrderUpdates: props.preferences.emailOrderUpdates,
   emailInstallmentReminders: props.preferences.emailInstallmentReminders,
   emailSupportReplies: props.preferences.emailSupportReplies,
- timeZoneId: props.preferences.timeZoneId,
+  timeZoneId: props.preferences.timeZoneId,
 })
 
 const saveProfile = () => profileForm.put('/account/profile')
@@ -27,7 +27,11 @@ const savePrefs = () => prefsForm.put('/account/preferences')
 
 const prefRows = [
   { key: 'emailOrderUpdates' as const, label: 'Order updates', hint: 'Receipts, dispatch, delivery — every timeline hop.' },
-  { key: 'emailInstallmentReminders' as const, label: 'Installment reminders', hint: 'Due-soon notices three days ahead, and the weekly statement.' },
+  {
+    key: 'emailInstallmentReminders' as const,
+    label: 'Installment reminders',
+    hint: 'Due-soon notices three days ahead, and the weekly statement.',
+  },
   { key: 'emailSupportReplies' as const, label: 'Support replies', hint: 'When staff answers a ticket.' },
 ]
 </script>

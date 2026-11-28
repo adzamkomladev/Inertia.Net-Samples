@@ -8,6 +8,7 @@ namespace Inkwell.Infrastructure;
 public sealed class AppOptions
 {
     public string Name { get; set; } = "Inkwell";
+
     /// <summary>Public origin used in e-mail links, e.g. https://blog.example.com (no trailing slash).</summary>
     public string BaseUrl { get; set; } = "http://localhost:5100";
 }
@@ -16,6 +17,7 @@ public static class AuthPolicies
 {
     /// <summary>Signed in with a confirmed e-mail. Required to post, comment, like and upload.</summary>
     public const string Verified = "verified";
+
     /// <summary>Claim added by the app's UserClaimsPrincipalFactory ("true" or "false").</summary>
     public const string EmailVerifiedClaim = "email_verified";
 }
@@ -24,8 +26,10 @@ public static class RateLimits
 {
     /// <summary>5/min per IP: login, register, resend verification.</summary>
     public const string Auth = "auth";
+
     /// <summary>Registration: 5/min per IP for submits, 60/min for its Precognition field checks.</summary>
     public const string Register = "register";
+
     /// <summary>30/min per user: comments, likes, uploads.</summary>
     public const string Writes = "writes";
 }
@@ -42,7 +46,15 @@ public static class ClaimsPrincipalExtensions
         user.FindFirstValue(AuthPolicies.EmailVerifiedClaim) == "true";
 }
 
-public sealed record AuthUserDto(Guid Id, string Name, string Email, bool Verified, string? AvatarUrl, string Theme, bool IsAdmin = false);
+public sealed record AuthUserDto(
+    Guid Id,
+    string Name,
+    string Email,
+    bool Verified,
+    string? AvatarUrl,
+    string Theme,
+    bool IsAdmin = false
+);
 
 public sealed record SharedAuthDto(AuthUserDto? User);
 
@@ -52,9 +64,18 @@ public static class SharedAuth
     /// <summary>Loads the user through a caller-provided context, so request and background prop loaders share one query.</summary>
     public static async Task<SharedAuthDto> LoadAsync(AppDb db, Guid id, CancellationToken ct)
     {
-        var user = await db.Users.AsNoTracking()
+        var user = await db
+            .Users.AsNoTracking()
             .Where(u => u.Id == id)
-            .Select(u => new AuthUserDto(u.Id, u.DisplayName, u.Email!, u.EmailConfirmed, u.AvatarUrl, u.Preferences.Theme, u.IsAdmin))
+            .Select(u => new AuthUserDto(
+                u.Id,
+                u.DisplayName,
+                u.Email!,
+                u.EmailConfirmed,
+                u.AvatarUrl,
+                u.Preferences.Theme,
+                u.IsAdmin
+            ))
             .FirstOrDefaultAsync(ct);
         return new SharedAuthDto(user);
     }
@@ -64,7 +85,11 @@ public static class SharedAuth
 public sealed record Flash(string? Success, string? Error, string? Info);
 
 /// <summary>The props shared on every page, used by the generated TypeScript declarations.</summary>
-public sealed record SharedPageProps(string AppName, SharedAuthDto Auth, NotificationSummary? Notifications);
+public sealed record SharedPageProps(
+    string AppName,
+    SharedAuthDto Auth,
+    NotificationSummary? Notifications
+);
 
 public sealed record ErrorPageProps(int Status);
 
@@ -75,21 +100,28 @@ public static class ErrorPage
         Inertia.Net.Inertia.Render("Error", new ErrorPageProps(status)).WithStatusCode(status);
 
     public static IResult NotFound() => Render(StatusCodes.Status404NotFound);
+
     public static IResult Forbidden() => Render(StatusCodes.Status403Forbidden);
 
     public static async Task HandleStatusCodeAsync(HttpContext ctx)
     {
         var status = ctx.Response.StatusCode;
-        var wantsPage = ctx.Request.Headers.ContainsKey("X-Inertia")
-            || ctx.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase);
-        if (!wantsPage || status is not (403 or 404 or 500 or 503)) return;
+        var wantsPage =
+            ctx.Request.Headers.ContainsKey("X-Inertia")
+            || ctx.Request.Headers.Accept.ToString()
+                .Contains("text/html", StringComparison.OrdinalIgnoreCase);
+        if (!wantsPage || status is not (403 or 404 or 500 or 503))
+            return;
         await Render(status).ExecuteAsync(ctx);
     }
 }
 
 public static class Startup
 {
-    public static async Task InitializeAsync(IServiceProvider services, bool initializeStorage = true)
+    public static async Task InitializeAsync(
+        IServiceProvider services,
+        bool initializeStorage = true
+    )
     {
         await using var scope = services.CreateAsyncScope();
         var sp = scope.ServiceProvider;
@@ -101,7 +133,8 @@ public static class Startup
         await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
         await Setup.RunwickBootstrap.PrepareAsync(sp.GetRequiredService<IConfiguration>(), logger);
 
-        if (!initializeStorage) return;
+        if (!initializeStorage)
+            return;
         try
         {
             await sp.GetRequiredService<Storage>().EnsureBucketsAsync(CancellationToken.None);

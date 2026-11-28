@@ -10,8 +10,11 @@ export default function PasswordInput({ className, ...props }: Omit<ComponentPro
     <div className="relative">
       <Input {...props} type={visible ? 'text' : 'password'} className={cn('pr-11', className)} />
       <button
-        type="button" aria-label={visible ? 'Hide password' : 'Show password'} aria-pressed={visible}
-        onMouseDown={e => e.preventDefault()} onClick={() => setVisible(v => !v)}
+        type="button"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => setVisible((v) => !v)}
         className="absolute top-1/2 right-0.5 flex size-10 -translate-y-1/2 after:absolute after:-inset-0.5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         {visible ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
@@ -39,7 +42,7 @@ export function StrengthMeter({ password }: { password: string }) {
   return (
     <div className="flex animate-rise items-center gap-3" aria-live="polite">
       <div className="grid flex-1 grid-cols-4 gap-1" aria-hidden>
-        {[1, 2, 3, 4].map(i => (
+        {[1, 2, 3, 4].map((i) => (
           <span key={i} className={cn('h-1 rounded-full transition-colors duration-300', i <= score ? tones[score] : 'bg-muted')} />
         ))}
       </div>

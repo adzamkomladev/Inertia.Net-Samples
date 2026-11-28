@@ -42,8 +42,16 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(c => c.LastName).HasMaxLength(255);
             e.Property(c => c.Email).HasMaxLength(255);
             e.Property(c => c.Phone).HasMaxLength(255);
-            e.HasIndex(c => new { c.FirstName, c.LastName, c.Id });
-            e.HasOne(c => c.Organization).WithMany(o => o.Contacts).HasForeignKey(c => c.OrganizationId).OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(c => new
+            {
+                c.FirstName,
+                c.LastName,
+                c.Id,
+            });
+            e.HasOne(c => c.Organization)
+                .WithMany(o => o.Contacts)
+                .HasForeignKey(c => c.OrganizationId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Note>(e =>
@@ -51,8 +59,14 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.ToTable("notes");
             e.HasIndex(n => new { n.CreatedAt, n.Id });
             e.HasIndex(n => new { n.ContactId, n.CreatedAt });
-            e.HasOne(n => n.Contact).WithMany(c => c.Notes).HasForeignKey(n => n.ContactId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne(n => n.User).WithMany(u => u.Notes).HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(n => n.Contact)
+                .WithMany(c => c.Notes)
+                .HasForeignKey(n => n.ContactId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(n => n.User)
+                .WithMany(u => u.Notes)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<LiveVote>(e =>
@@ -70,7 +84,9 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
         b.Entity<LiveTick>(e => e.ToTable("live_ticks"));
     }
 
-    private sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
-        v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
-        v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+    private sealed class UtcDateTimeConverter()
+        : ValueConverter<DateTime, DateTime>(
+            v => v.Kind == DateTimeKind.Utc ? v : v.ToUniversalTime(),
+            v => DateTime.SpecifyKind(v, DateTimeKind.Utc)
+        );
 }

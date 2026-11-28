@@ -9,10 +9,16 @@ export const refused = (page: { flash?: unknown }) => !!(page.flash as { error?:
 
 const same = (a: unknown, b: unknown) => String(a) === String(b)
 const patchList = (list: unknown, id: string, patch: Patch) =>
-  Array.isArray(list) ? list.map((item: Entity) => same(item.id, id) ? patch(item) : item) : list
+  Array.isArray(list) ? list.map((item: Entity) => (same(item.id, id) ? patch(item) : item)) : list
 
 /** Rewrites one post or user wherever the current page holds it, without asking the server for the list again. */
-export function patchEntity(kind: 'post' | 'user', id: string, patch: Patch, extra?: Record<string, unknown>, drop?: (props: Record<string, any>) => boolean) {
+export function patchEntity(
+  kind: 'post' | 'user',
+  id: string,
+  patch: Patch,
+  extra?: Record<string, unknown>,
+  drop?: (props: Record<string, any>) => boolean,
+) {
   const list = `${kind}s`
   router.replace({
     preserveState: true,
@@ -39,7 +45,15 @@ export function patchEntity(kind: 'post' | 'user', id: string, patch: Patch, ext
  * or cancelled visit drops the local value, so the server props remain the only source of truth.
  * Live counter events that arrive during the visit are applied after it finishes and win over the local count.
  */
-export function useSocialToggle({ url, kind = 'post', id, field, active, count = 0, countField }: {
+export function useSocialToggle({
+  url,
+  kind = 'post',
+  id,
+  field,
+  active,
+  count = 0,
+  countField,
+}: {
   url: string
   kind?: 'post' | 'user'
   id: string
@@ -77,11 +91,17 @@ export function useSocialToggle({ url, kind = 'post', id, field, active, count =
         if (refused(page)) return
         confirmed = true
         // A live counter event may already have counted this change; only adjust a count that is still the baseline.
-        patchEntity(kind, id, entity => ({
-          ...entity,
-          [field]: next,
-          ...(countField && Number(entity[countField] ?? 0) === base ? { [countField]: Math.max(0, base + (next ? 1 : -1)) } : {}),
-        }), field === 'liked' ? { liked: next } : undefined, props => field === 'bookmarked' && !next && props.mode === 'bookmarks')
+        patchEntity(
+          kind,
+          id,
+          (entity) => ({
+            ...entity,
+            [field]: next,
+            ...(countField && Number(entity[countField] ?? 0) === base ? { [countField]: Math.max(0, base + (next ? 1 : -1)) } : {}),
+          }),
+          field === 'liked' ? { liked: next } : undefined,
+          (props) => field === 'bookmarked' && !next && props.mode === 'bookmarks',
+        )
         // Prefetched pages still hold the old relationship.
         router.flushAll()
       },

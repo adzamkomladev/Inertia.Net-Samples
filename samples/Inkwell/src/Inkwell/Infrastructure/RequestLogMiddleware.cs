@@ -10,18 +10,31 @@ public sealed class RequestLogMiddleware(RequestDelegate next, ILogger<RequestLo
     {
         var start = Stopwatch.GetTimestamp();
         Exception? failure = null;
-        try { await next(context); }
-        catch (Exception error) { failure = error; throw; }
+        try
+        {
+            await next(context);
+        }
+        catch (Exception error)
+        {
+            failure = error;
+            throw;
+        }
         finally
         {
             logger.LogInformation(
                 "HTTP {Method} {Path} => {StatusCode} in {ElapsedMs:F1} ms | Process {WorkingSetMiB:F1} MiB | Managed heap {ManagedHeapMiB:F1} MiB | Prefetch {Prefetch} | Trace {TraceId}",
-                context.Request.Method, context.Request.Path.Value,
-                failure is null ? context.Response.StatusCode : StatusCodes.Status500InternalServerError,
+                context.Request.Method,
+                context.Request.Path.Value,
+                failure is null
+                    ? context.Response.StatusCode
+                    : StatusCodes.Status500InternalServerError,
                 Stopwatch.GetElapsedTime(start).TotalMilliseconds,
-                Environment.WorkingSet / 1048576d, GC.GetTotalMemory(false) / 1048576d,
-                context.Request.Headers.ContainsKey("X-Inertia-Prefetch") || context.Request.Headers["Purpose"] == "prefetch",
-                context.TraceIdentifier);
+                Environment.WorkingSet / 1048576d,
+                GC.GetTotalMemory(false) / 1048576d,
+                context.Request.Headers.ContainsKey("X-Inertia-Prefetch")
+                    || context.Request.Headers["Purpose"] == "prefetch",
+                context.TraceIdentifier
+            );
         }
     }
 }

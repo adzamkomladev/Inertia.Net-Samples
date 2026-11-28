@@ -1,1 +1,1 @@
-{"maxParallelThreads": 1, "parallelizeTestCollections": false, "diagnosticMessages": false}
+{"maxParallelThreads": 4, "parallelizeTestCollections": true, "diagnosticMessages": false}

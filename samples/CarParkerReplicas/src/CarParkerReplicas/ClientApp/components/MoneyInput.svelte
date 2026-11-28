@@ -2,7 +2,14 @@
   import { cn } from '@/lib/utils'
 
   /** Dollar entry over a cents-long value: the API stays in cents, people type "6.50". */
-  let { cents = $bindable(0), id, min = 0, max, invalid = false, class: className }: {
+  let {
+    cents = $bindable(0),
+    id,
+    min = 0,
+    max,
+    invalid = false,
+    class: className,
+  }: {
     cents?: number
     id: string
     min?: number
@@ -20,7 +27,13 @@
   }
 </script>
 
-<div class={cn('ring-input bg-card focus-within:ring-ring flex h-11 items-center rounded-lg ring-1 ring-inset transition-shadow focus-within:ring-2 md:h-10', invalid && 'ring-destructive ring-2', className)}>
+<div
+  class={cn(
+    'ring-input bg-card focus-within:ring-ring flex h-11 items-center rounded-lg ring-1 ring-inset transition-shadow focus-within:ring-2 md:h-10',
+    invalid && 'ring-destructive ring-2',
+    className,
+  )}
+>
   <span class="text-muted-foreground pl-3 text-sm" aria-hidden="true">$</span>
   <input
     {id}

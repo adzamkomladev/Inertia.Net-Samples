@@ -22,8 +22,23 @@ const used = computed(() => Math.min(1, 1 - left.value / total.value))
         {{ active ? (left === 1 ? '1 day left' : `${left} days left`) : 'Ended' }}
       </span>
     </div>
-    <div class="bg-muted h-1.5 overflow-hidden rounded-full" role="meter" :aria-valuenow="Math.round(used * 100)" aria-valuemin="0" aria-valuemax="100" aria-label="Coverage used">
-      <div :class="cn('h-full rounded-full transition-[width] duration-700 ease-(--ease-out-soft)', !active ? 'bg-muted-foreground/40' : left <= 30 ? 'bg-warning' : 'bg-success')" :style="{ width: `${used * 100}%` }" />
+    <div
+      class="bg-muted h-1.5 overflow-hidden rounded-full"
+      role="meter"
+      :aria-valuenow="Math.round(used * 100)"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Coverage used"
+    >
+      <div
+        :class="
+          cn(
+            'h-full rounded-full transition-[width] duration-700 ease-(--ease-out-soft)',
+            !active ? 'bg-muted-foreground/40' : left <= 30 ? 'bg-warning' : 'bg-success',
+          )
+        "
+        :style="{ width: `${used * 100}%` }"
+      />
     </div>
   </div>
 </template>

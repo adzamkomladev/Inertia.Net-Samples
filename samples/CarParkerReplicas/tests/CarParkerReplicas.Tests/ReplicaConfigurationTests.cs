@@ -9,7 +9,9 @@ public class ReplicaConfigurationTests
     [Fact]
     public void Redis_url_parses_credentials_database_and_tls_without_leaking_them_in_text()
     {
-        var settings = RedisUrlSettings.Parse("rediss://cache-user:p%40ssword@redis.example.com:6380/2?ssl=true");
+        var settings = RedisUrlSettings.Parse(
+            "rediss://cache-user:p%40ssword@redis.example.com:6380/2?ssl=true"
+        );
 
         Assert.Equal("redis.example.com", settings.Host);
         Assert.Equal(6380, settings.Port);
@@ -45,32 +47,41 @@ public class ReplicaConfigurationTests
     [Fact]
     public void Namespace_is_sample_specific_and_configurable()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Replicas:Namespace"] = "cpr:staging",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Replicas:Namespace"] = "cpr:staging" }
+            )
+            .Build();
 
         Assert.Equal("cpr:staging", ReplicaSetup.Namespace(config, "Production"));
-        Assert.Equal("CarParkerReplicas:staging", ReplicaSetup.Namespace(
-            new ConfigurationBuilder().Build(), "Staging"));
+        Assert.Equal(
+            "CarParkerReplicas:staging",
+            ReplicaSetup.Namespace(new ConfigurationBuilder().Build(), "Staging")
+        );
     }
 
     [Fact]
     public void Replicas_enabled_requires_redis_but_the_initializer_may_disable_replicas()
     {
-        var enabled = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Replicas:Enabled"] = "true",
-        }).Build();
-        var disabled = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Replicas:Enabled"] = "false",
-        }).Build();
-        var withRedis = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Replicas:Enabled"] = "true",
-            ["REDIS_URL"] = "redis://localhost:6388/0",
-        }).Build();
+        var enabled = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Replicas:Enabled"] = "true" }
+            )
+            .Build();
+        var disabled = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Replicas:Enabled"] = "false" }
+            )
+            .Build();
+        var withRedis = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Replicas:Enabled"] = "true",
+                    ["REDIS_URL"] = "redis://localhost:6388/0",
+                }
+            )
+            .Build();
 
         var error = Assert.Throws<InvalidOperationException>(() => ReplicaSetup.Validate(enabled));
         Assert.Contains("REDIS_URL", error.Message);
@@ -86,56 +97,82 @@ public class ReplicaConfigurationTests
         var defaultConfig = new ConfigurationBuilder().Build();
         Assert.Equal("v1", RedisInertiaCacheOptions.VersionFrom(defaultConfig));
 
-        var plain = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["CACHE_VERSION"] = "release-42",
-        }).Build();
+        var plain = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["CACHE_VERSION"] = "release-42" }
+            )
+            .Build();
         Assert.Equal("release-42", RedisInertiaCacheOptions.VersionFrom(plain));
 
-        var canonical = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Cache:Version"] = "release-43",
-            ["CACHE_VERSION"] = "release-42",
-        }).Build();
+        var canonical = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Cache:Version"] = "release-43",
+                    ["CACHE_VERSION"] = "release-42",
+                }
+            )
+            .Build();
         Assert.Equal("release-43", RedisInertiaCacheOptions.VersionFrom(canonical));
     }
 
     [Fact]
     public void Cache_options_build_the_namespaced_versioned_prefix_and_validate_limits()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Cache:Version"] = "2026.10",
-            ["Cache:MaxEntryBytes"] = "1048576",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Cache:Version"] = "2026.10",
+                    ["Cache:MaxEntryBytes"] = "1048576",
+                }
+            )
+            .Build();
 
-        var options = RedisInertiaCacheOptions.FromConfiguration(config, "CarParkerReplicas:production");
+        var options = RedisInertiaCacheOptions.FromConfiguration(
+            config,
+            "CarParkerReplicas:production"
+        );
 
         Assert.Equal("CarParkerReplicas:production:cache:2026.10:", options.Prefix);
         Assert.Equal("2026.10", options.Version);
         Assert.Equal(1_048_576, options.MaxEntryBytes);
         Assert.Equal(TimeSpan.FromSeconds(60), options.TagTtlPadding);
 
-        var negative = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Cache:MaxEntryBytes"] = "-1",
-        }).Build();
-        Assert.Throws<InvalidOperationException>(() =>
-            RedisInertiaCacheOptions.FromConfiguration(negative, "ns"));
+        var negative = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Cache:MaxEntryBytes"] = "-1" }
+            )
+            .Build();
+        Assert.Throws<InvalidOperationException>(
+            () => RedisInertiaCacheOptions.FromConfiguration(negative, "ns")
+        );
     }
 
     [Fact]
     public void Cache_keys_use_the_inertia_flat_form()
     {
         var prefix = RedisCacheKeys.Prefix("CarParkerReplicas:test", "v1");
-        var prop = new Inertia.Net.InertiaCacheKey(Inertia.Net.InertiaCacheEntryKind.Prop, "notifications:42");
+        var prop = new Inertia.Net.InertiaCacheKey(
+            Inertia.Net.InertiaCacheEntryKind.Prop,
+            "notifications:42"
+        );
         var ssr = new Inertia.Net.InertiaCacheKey(Inertia.Net.InertiaCacheEntryKind.Ssr, "abc123");
         var tag = RedisCacheKeys.Tag(prefix, "analytics");
 
-        Assert.Equal("CarParkerReplicas:test:cache:v1:inertia:prop:notifications:42", RedisCacheKeys.Entry(prefix, prop));
-        Assert.Equal("CarParkerReplicas:test:cache:v1:inertia:ssr:abc123", RedisCacheKeys.Entry(prefix, ssr));
+        Assert.Equal(
+            "CarParkerReplicas:test:cache:v1:inertia:prop:notifications:42",
+            RedisCacheKeys.Entry(prefix, prop)
+        );
+        Assert.Equal(
+            "CarParkerReplicas:test:cache:v1:inertia:ssr:abc123",
+            RedisCacheKeys.Entry(prefix, ssr)
+        );
         Assert.Equal("CarParkerReplicas:test:cache:v1:tag:analytics", tag);
-        Assert.StartsWith(prefix + "tags:", RedisCacheKeys.Tags(prefix, RedisCacheKeys.Entry(prefix, prop)));
+        Assert.StartsWith(
+            prefix + "tags:",
+            RedisCacheKeys.Tags(prefix, RedisCacheKeys.Entry(prefix, prop))
+        );
     }
 
     [Fact]

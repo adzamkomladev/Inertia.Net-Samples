@@ -11,7 +11,10 @@ public static class LiveEvents
 {
     /// <summary>The notification bell and the alerts page: each user's own private channel.</summary>
     public static LiveEvent Notification(Guid userId) =>
-        new(RealtimeNames.NotificationEvent, LiveChannel.Private(RealtimeNames.UserChannelPrefix + userId));
+        new(
+            RealtimeNames.NotificationEvent,
+            LiveChannel.Private(RealtimeNames.UserChannelPrefix + userId)
+        );
 
     /// <summary>Admin dashboards, order boards and the delivery board: one private admins channel.</summary>
     public static LiveEvent AdminPulse() =>
@@ -19,5 +22,8 @@ public static class LiveEvents
 
     /// <summary>Open tracking/account-order pages: the order's public channel, keyed by its number.</summary>
     public static LiveEvent Timeline(string orderNumber) =>
-        new(RealtimeNames.TimelineEvent, LiveChannel.Public(RealtimeNames.OrderChannelPrefix + orderNumber));
+        new(
+            RealtimeNames.TimelineEvent,
+            LiveChannel.Public(RealtimeNames.OrderChannelPrefix + orderNumber)
+        );
 }

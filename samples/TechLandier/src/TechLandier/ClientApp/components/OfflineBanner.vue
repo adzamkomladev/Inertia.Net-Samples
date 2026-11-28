@@ -8,7 +8,10 @@ import { computed } from 'vue'
 // changes. Playbook: surface failed background calls — "Offline" from the browser's online state and the last
 // heartbeat ping result.
 const { offline } = useOffline()
-const shown = useTransition(computed(() => (offline.value ? 1 : 0)), { duration: 200 })
+const shown = useTransition(
+  computed(() => (offline.value ? 1 : 0)),
+  { duration: 200 },
+)
 </script>
 
 <template>

@@ -46,9 +46,14 @@ follow the upstream page list. Notable protocol behavior:
   middleware answers a current client with `409`, `X-Inertia-Location` and the new version.
 - `POST /features/forms/precognition` answers Precognition requests with `204` + `Precognition-Success: true`
   or `422` + `Precognition: true`, limited to `Precognition-Validate-Only`.
-- `GET /features/data-loading/big-integers` uses `$bigint` when `preserve` is not `0`; with
-  `?preserve=0` it sends a JSON number so the browser rounds it.
+- `GET /features/data-loading/big-integers` calls `.PreserveBigIntegers(preserve)`; when `preserve` is not `0`
+  the long is written as `$bigint`, with `?preserve=0` as a JSON number so the browser rounds it.
+- `GET /features/data-loading/timeouts` defers `fast`, `withinLimit`, `tooSlow`, `parallelA` and `parallelB`;
+  `tooSlow` has a 200 ms deadline and is rescued, and `X-Force-Success` makes its retry succeed.
+- `GET /features/data-loading/server-cache` caches `cached` for 5 minutes fresh / 5 minutes stale under tag
+  `demo-server-cache`; `POST /features/data-loading/server-cache/invalidate` evicts it.
 - `POST /features/data-loading/live-props/votes|reactions|ticks` return `204`; ticks run on a background queue.
+  Reactions resolve `reactions` through `BroadcastPropsAsync` before publishing.
 
 ## Live props
 
@@ -63,3 +68,6 @@ All listeners are on the public `demo` channel:
 
 `demo:reset` is `dotnet run --project src/KitchenSink -- --reset-demo`. It replaces contacts, organizations,
 notes and live data in one transaction, keeps the shared user, then publishes `DemoDataReset`.
+
+The client chooses the live transport at build time: SSE by default (`VITE_LIVE_TRANSPORT` unset), or
+`VITE_LIVE_TRANSPORT=signalr` for the hub mounted at `/inertia-live/signalr`. The server maps both endpoints.

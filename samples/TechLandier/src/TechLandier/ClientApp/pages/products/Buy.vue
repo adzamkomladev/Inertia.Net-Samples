@@ -59,26 +59,46 @@ const methods = computed(() => [
   { value: 'card', label: 'Card', icon: CreditCard, hint: 'Confirmed instantly', off: false },
   { value: 'mobile_money', label: 'Mobile money', icon: Smartphone, hint: 'Approve the prompt on your phone', off: false },
   {
-    value: 'pay_on_delivery', label: 'Pay on delivery', icon: Wallet, off: podDisabled.value,
-    hint: financing.value ? 'Not available with installments' : !zone.value ? 'Pick a delivery zone first' : zone.value.allowPayOnDelivery ? 'Pay the rider in cash' : 'Not offered in this zone',
+    value: 'pay_on_delivery',
+    label: 'Pay on delivery',
+    icon: Wallet,
+    off: podDisabled.value,
+    hint: financing.value
+      ? 'Not available with installments'
+      : !zone.value
+        ? 'Pick a delivery zone first'
+        : zone.value.allowPayOnDelivery
+          ? 'Pay the rider in cash'
+          : 'Not offered in this zone',
   },
 ])
 watch(podDisabled, (off) => {
   if (off && form.paymentMethod === 'pay_on_delivery') form.paymentMethod = 'card'
 })
-watch(() => form.paymentMethod, (m) => {
-  if (m === 'pay_on_delivery') form.bnplCount = null
-})
+watch(
+  () => form.paymentMethod,
+  (m) => {
+    if (m === 'pay_on_delivery') form.bnplCount = null
+  },
+)
 // A plan preselected by the URL must not survive a blocked/at-limit credit state, and the customer is told why it went.
 const droppedPlan = ref<number | null>(null)
 const blockedReason = computed(() =>
-  props.creditState?.blocked ? 'you have an overdue installment' : (props.creditState?.planCount ?? 0) >= 2 ? 'you already have two active plans' : '')
-watch(() => props.creditState, (state) => {
-  if (state !== undefined && (state?.blocked === true || (state?.planCount ?? 0) >= 2)) {
-    if (form.bnplCount) droppedPlan.value = form.bnplCount
-    form.bnplCount = null
-  }
-})
+  props.creditState?.blocked
+    ? 'you have an overdue installment'
+    : (props.creditState?.planCount ?? 0) >= 2
+      ? 'you already have two active plans'
+      : '',
+)
+watch(
+  () => props.creditState,
+  (state) => {
+    if (state !== undefined && (state?.blocked === true || (state?.planCount ?? 0) >= 2)) {
+      if (form.bnplCount) droppedPlan.value = form.bnplCount
+      form.bnplCount = null
+    }
+  },
+)
 
 // Totals mirror the server: goods at display price + zone fee + 15% premium on the price paid, then the 5% plan fee.
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -93,7 +113,11 @@ const planFee = computed(() => round2(planTotal.value - total.value))
 const perInstallment = computed(() => (form.bnplCount ? round2(planTotal.value / form.bnplCount) : 0))
 const grandTotal = computed(() => (form.bnplCount ? planTotal.value : total.value))
 // Due dates count 14 days per installment from the order day, like the server.
-const schedule = computed(() => (form.bnplCount ? Array.from({ length: form.bnplCount }, (_, i) => ({ number: i + 1, due: dueDateOf(i + 1), amount: perInstallment.value })) : []))
+const schedule = computed(() =>
+  form.bnplCount
+    ? Array.from({ length: form.bnplCount }, (_, i) => ({ number: i + 1, due: dueDateOf(i + 1), amount: perInstallment.value }))
+    : [],
+)
 
 // ---- step gating: required fields per step, plus jump to the step a server error belongs to
 const missing = computed(() => ({
@@ -130,11 +154,25 @@ const goTo = (i: number) => {
   step.value = i
   window.scrollTo({ top: 0 })
 }
-const stepOf: Record<string, number> = { zoneId: 0, recipientName: 0, phone: 0, streetLabel: 0, notes: 0, paymentMethod: 1, bnplCount: 1, insurance: 1 }
-watch(() => form.errors, (errs) => {
-  const first = Object.keys(errs).map((k) => stepOf[k] ?? 2).sort()[0]
-  if (first !== undefined) step.value = first
-})
+const stepOf: Record<string, number> = {
+  zoneId: 0,
+  recipientName: 0,
+  phone: 0,
+  streetLabel: 0,
+  notes: 0,
+  paymentMethod: 1,
+  bnplCount: 1,
+  insurance: 1,
+}
+watch(
+  () => form.errors,
+  (errs) => {
+    const first = Object.keys(errs)
+      .map((k) => stepOf[k] ?? 2)
+      .sort()[0]
+    if (first !== undefined) step.value = first
+  },
+)
 
 const err = (k: keyof typeof missing.value) => form.errors[k] || (touched.value && missing.value[k] ? 'This field is required.' : '')
 const submit = () => {
@@ -154,7 +192,12 @@ const submit = () => {
 
     <form ref="formEl" class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]" novalidate @submit.prevent="submit">
       <div class="min-w-0 space-y-8">
-        <button v-if="step > 0" type="button" class="text-primary -mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:underline" @click="goTo(step - 1)">
+        <button
+          v-if="step > 0"
+          type="button"
+          class="text-primary -mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium hover:underline"
+          @click="goTo(step - 1)"
+        >
           <ArrowLeft class="size-4" aria-hidden="true" /> Back to {{ steps[step - 1]!.toLowerCase() }}
         </button>
 
@@ -166,16 +209,32 @@ const submit = () => {
             <!-- Compact radio rows: eight zones stay scannable on a phone. -->
             <div class="divide-y overflow-hidden rounded-lg border">
               <label
-                v-for="z in zones" :key="z.id"
-                :class="cn('has-[:focus-visible]:ring-ring flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset', form.zoneId === z.id ? 'bg-accent/60' : 'hover:bg-muted/60')"
+                v-for="z in zones"
+                :key="z.id"
+                :class="
+                  cn(
+                    'has-[:focus-visible]:ring-ring flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset',
+                    form.zoneId === z.id ? 'bg-accent/60' : 'hover:bg-muted/60',
+                  )
+                "
               >
                 <input v-model="form.zoneId" type="radio" name="zoneId" :value="z.id" class="sr-only" />
-                <span :class="cn('flex size-5 shrink-0 items-center justify-center rounded-full border', form.zoneId === z.id ? 'border-primary bg-primary text-primary-foreground' : 'border-input')" aria-hidden="true">
+                <span
+                  :class="
+                    cn(
+                      'flex size-5 shrink-0 items-center justify-center rounded-full border',
+                      form.zoneId === z.id ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                    )
+                  "
+                  aria-hidden="true"
+                >
                   <Check v-if="form.zoneId === z.id" class="size-3" :stroke-width="3" />
                 </span>
                 <span class="min-w-0 flex-1">
                   <span class="block font-medium">{{ z.name }}</span>
-                  <span class="text-muted-foreground block text-xs">{{ z.etaText }}<template v-if="z.allowPayOnDelivery"> · pay on delivery</template></span>
+                  <span class="text-muted-foreground block text-xs"
+                    >{{ z.etaText }}<template v-if="z.allowPayOnDelivery"> · pay on delivery</template></span
+                  >
                 </span>
                 <span class="price shrink-0 font-medium">{{ z.fee === 0 ? 'Free' : money(z.fee) }}</span>
               </label>
@@ -189,17 +248,41 @@ const submit = () => {
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="space-y-1.5">
                 <Label for="recipientName">Full name</Label>
-                <Input id="recipientName" v-model="form.recipientName" class="scroll-mt-28" autocomplete="name" required :aria-invalid="!!err('recipientName')" />
+                <Input
+                  id="recipientName"
+                  v-model="form.recipientName"
+                  class="scroll-mt-28"
+                  autocomplete="name"
+                  required
+                  :aria-invalid="!!err('recipientName')"
+                />
                 <p v-if="err('recipientName')" role="alert" class="text-destructive text-sm">{{ err('recipientName') }}</p>
               </div>
               <div class="space-y-1.5">
                 <Label for="phone">Phone number</Label>
-                <Input id="phone" v-model="form.phone" class="scroll-mt-28" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required :aria-invalid="!!err('phone')" />
+                <Input
+                  id="phone"
+                  v-model="form.phone"
+                  class="scroll-mt-28"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  maxlength="24"
+                  required
+                  :aria-invalid="!!err('phone')"
+                />
                 <p v-if="err('phone')" role="alert" class="text-destructive text-sm">{{ err('phone') }}</p>
               </div>
               <div class="space-y-1.5 sm:col-span-2">
                 <Label for="streetLabel">Digital address (GhanaPost GPS)</Label>
-                <Input id="streetLabel" v-model="form.streetLabel" class="scroll-mt-28" placeholder="GA-183-5287 Nyaneba Avenue" required :aria-invalid="!!err('streetLabel')" />
+                <Input
+                  id="streetLabel"
+                  v-model="form.streetLabel"
+                  class="scroll-mt-28"
+                  placeholder="GA-183-5287 Nyaneba Avenue"
+                  required
+                  :aria-invalid="!!err('streetLabel')"
+                />
                 <p v-if="err('streetLabel')" role="alert" class="text-destructive text-sm">{{ err('streetLabel') }}</p>
               </div>
               <div class="space-y-1.5 sm:col-span-2">
@@ -218,7 +301,9 @@ const submit = () => {
             <div class="grid gap-3 sm:grid-cols-3">
               <OptionCard v-for="m in methods" :key="m.value" :selected="form.paymentMethod === m.value" :disabled="m.off">
                 <input v-model="form.paymentMethod" type="radio" name="paymentMethod" :value="m.value" :disabled="m.off" class="sr-only" />
-                <span class="flex items-center gap-2 font-medium"><component :is="m.icon" class="size-4" aria-hidden="true" /> {{ m.label }}</span>
+                <span class="flex items-center gap-2 font-medium"
+                  ><component :is="m.icon" class="size-4" aria-hidden="true" /> {{ m.label }}</span
+                >
                 <span class="text-muted-foreground mt-0.5 block text-xs">{{ m.hint }}</span>
               </OptionCard>
             </div>
@@ -230,7 +315,8 @@ const submit = () => {
             <div>
               <h2 class="text-lg font-semibold">Pay in full or in installments</h2>
               <p class="text-muted-foreground mt-1 text-sm">
-                Installments add a flat 5% plan fee ({{ money(planFee) }} on this order) and are due every {{ PLAN_INTERVAL_DAYS }} days, with no down payment.
+                Installments add a flat 5% plan fee ({{ money(planFee) }} on this order) and are due every {{ PLAN_INTERVAL_DAYS }} days,
+                with no down payment.
               </p>
             </div>
             <div class="grid gap-3 sm:grid-cols-4">
@@ -243,26 +329,47 @@ const submit = () => {
                 <template #fallback>
                   <Skeleton v-for="i in 3" :key="i" class="h-20 rounded-xl" />
                 </template>
-                <OptionCard v-for="n in PLAN_COUNTS" :key="n" :selected="form.bnplCount === n" :disabled="bnplBlocked || form.paymentMethod === 'pay_on_delivery'">
-                  <input v-model="form.bnplCount" type="radio" name="bnplCount" :value="n" :disabled="bnplBlocked || form.paymentMethod === 'pay_on_delivery'" class="sr-only" />
+                <OptionCard
+                  v-for="n in PLAN_COUNTS"
+                  :key="n"
+                  :selected="form.bnplCount === n"
+                  :disabled="bnplBlocked || form.paymentMethod === 'pay_on_delivery'"
+                >
+                  <input
+                    v-model="form.bnplCount"
+                    type="radio"
+                    name="bnplCount"
+                    :value="n"
+                    :disabled="bnplBlocked || form.paymentMethod === 'pay_on_delivery'"
+                    class="sr-only"
+                  />
                   <span class="block font-medium">{{ n }} payments</span>
                   <span class="price text-muted-foreground block text-xs">{{ money(planTotal / n) }} each</span>
                   <span class="price text-muted-foreground block text-xs">{{ money(planTotal) }} total</span>
                 </OptionCard>
               </Deferred>
             </div>
-            <p v-if="creditReady && bnplBlocked" class="bg-accent text-accent-foreground rounded-lg px-3 py-2.5 text-sm leading-5" role="status">
+            <p
+              v-if="creditReady && bnplBlocked"
+              class="bg-accent text-accent-foreground rounded-lg px-3 py-2.5 text-sm leading-5"
+              role="status"
+            >
               <template v-if="droppedPlan">We removed the {{ droppedPlan }} installments you picked because {{ blockedReason }}. </template>
               <template v-else>Installments are paused{{ blockedReason ? ` because ${blockedReason}` : '' }}. </template>
-              You can still pay in full, or manage your plans in <Link href="/account/credit" class="underline underline-offset-2">your installment plans</Link>.
+              You can still pay in full, or manage your plans in
+              <Link href="/account/credit" class="underline underline-offset-2">your installment plans</Link>.
             </p>
             <p v-if="form.errors.bnplCount" role="alert" class="text-destructive text-sm">{{ form.errors.bnplCount }}</p>
           </fieldset>
 
           <section v-if="product.isInsurable" class="surface flex items-start gap-4 p-5 sm:p-6">
             <div class="min-w-0 flex-1">
-              <h2 id="ins-h" class="font-semibold">Add device insurance <span class="price text-muted-foreground font-normal">+{{ money(premiumPrice) }}</span></h2>
-              <p class="text-muted-foreground mt-1 text-sm leading-5">12 months against damage, theft or malfunction. An approved claim pays out {{ money(payout) }}.</p>
+              <h2 id="ins-h" class="font-semibold">
+                Add device insurance <span class="price text-muted-foreground font-normal">+{{ money(premiumPrice) }}</span>
+              </h2>
+              <p class="text-muted-foreground mt-1 text-sm leading-5">
+                12 months against damage, theft or malfunction. An approved claim pays out {{ money(payout) }}.
+              </p>
             </div>
             <Switch v-model="form.insurance" aria-labelledby="ins-h" />
           </section>
@@ -274,13 +381,19 @@ const submit = () => {
           <dl class="divide-y text-sm">
             <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
               <dt class="text-muted-foreground">Deliver to</dt>
-              <dd>{{ form.recipientName }}, {{ form.phone }}<br />{{ form.streetLabel }}<br /><span class="text-muted-foreground">{{ zone?.name }} · {{ zone?.etaText }}</span></dd>
+              <dd>
+                {{ form.recipientName }}, {{ form.phone }}<br />{{ form.streetLabel }}<br /><span class="text-muted-foreground"
+                  >{{ zone?.name }} · {{ zone?.etaText }}</span
+                >
+              </dd>
             </div>
             <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
               <dt class="text-muted-foreground">Payment</dt>
               <dd>
                 {{ methods.find((m) => m.value === form.paymentMethod)?.label }}
-                <span class="text-muted-foreground">· {{ form.bnplCount ? `${form.bnplCount} installments of ${money(perInstallment)}` : 'paid in full' }}</span>
+                <span class="text-muted-foreground"
+                  >· {{ form.bnplCount ? `${form.bnplCount} installments of ${money(perInstallment)}` : 'paid in full' }}</span
+                >
               </dd>
             </div>
             <div v-if="form.bnplCount" class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
@@ -288,15 +401,21 @@ const submit = () => {
               <dd>
                 <span class="price font-semibold">{{ money(planTotal) }}</span>
                 <span class="text-muted-foreground"> including a {{ money(planFee) }} plan fee</span>
-                <span class="mt-1 block">First payment {{ money(perInstallment) }} on {{ fmtDate(schedule[0]!.due, true) }}, then every {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}.</span>
+                <span class="mt-1 block"
+                  >First payment {{ money(perInstallment) }} on {{ fmtDate(schedule[0]!.due, true) }}, then every
+                  {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}.</span
+                >
               </dd>
             </div>
             <div v-if="form.insurance && product.isInsurable" class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
-              <dt class="text-muted-foreground">Insurance</dt><dd>12 months, {{ money(premium) }}</dd>
+              <dt class="text-muted-foreground">Insurance</dt>
+              <dd>12 months, {{ money(premium) }}</dd>
             </div>
             <div class="grid gap-1 py-3 sm:grid-cols-[10rem_1fr]">
               <dt class="text-muted-foreground">{{ form.bnplCount ? 'Order total' : 'Total today' }}</dt>
-              <dd class="price font-semibold">{{ money(total) }}<span v-if="form.bnplCount" class="text-muted-foreground font-normal"> before the plan fee</span></dd>
+              <dd class="price font-semibold">
+                {{ money(total) }}<span v-if="form.bnplCount" class="text-muted-foreground font-normal"> before the plan fee</span>
+              </dd>
             </div>
           </dl>
           <div class="flex flex-wrap gap-2">
@@ -306,7 +425,9 @@ const submit = () => {
         </section>
 
         <!-- Phones: the running total and the primary action stay pinned above the home bar on every step. -->
-        <div class="flex items-center justify-between gap-3 max-lg:bg-background/95 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:px-4 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:backdrop-blur lg:justify-end">
+        <div
+          class="flex items-center justify-between gap-3 max-lg:bg-background/95 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:px-4 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-lg:backdrop-blur lg:justify-end"
+        >
           <div class="min-w-0 lg:hidden" aria-live="polite">
             <p class="text-muted-foreground truncate text-xs">
               {{ form.bnplCount ? `Plan total · ${form.bnplCount} × ${money(perInstallment)}` : zone ? 'Total' : 'Total before delivery' }}
@@ -324,8 +445,16 @@ const submit = () => {
 
       <aside class="lg:sticky lg:top-24 lg:self-start">
         <OrderSummary
-          v-model:qty="form.qty" :product="product" :shipping="zone ? shipping : null" :premium="premium" :total="total"
-          :readonly="step === steps.length - 1" :installments="form.bnplCount" :per-installment="perInstallment" :plan-fee="planFee" :schedule="schedule"
+          v-model:qty="form.qty"
+          :product="product"
+          :shipping="zone ? shipping : null"
+          :premium="premium"
+          :total="total"
+          :readonly="step === steps.length - 1"
+          :installments="form.bnplCount"
+          :per-installment="perInstallment"
+          :plan-fee="planFee"
+          :schedule="schedule"
         />
       </aside>
     </form>

@@ -33,7 +33,11 @@ public static class DigestSchedule
             return false;
         }
         var today = DateOnly.FromDateTime(local);
-        window = new DigestWindow(today.AddDays(-1), MidnightUtc(today.AddDays(-1), zoneId), MidnightUtc(today, zoneId));
+        window = new DigestWindow(
+            today.AddDays(-1),
+            MidnightUtc(today.AddDays(-1), zoneId),
+            MidnightUtc(today, zoneId)
+        );
         return true;
     }
 
@@ -43,7 +47,8 @@ public static class DigestSchedule
         var zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
         var local = TimeZoneInfo.ConvertTimeFromUtc(nowUtc, zone);
         var day = DateOnly.FromDateTime(local);
-        if (TimeOnly.FromDateTime(local) >= SendTime) day = day.AddDays(1);
+        if (TimeOnly.FromDateTime(local) >= SendTime)
+            day = day.AddDays(1);
         return ToUtc(day.ToDateTime(SendTime), zone);
     }
 
@@ -53,9 +58,13 @@ public static class DigestSchedule
 
     static DateTime ToUtc(DateTime local, TimeZoneInfo zone)
     {
-        if (zone.IsInvalidTime(local)) local = local.AddHours(1); // inside a DST gap: the clock skipped forward
+        if (zone.IsInvalidTime(local))
+            local = local.AddHours(1); // inside a DST gap: the clock skipped forward
         if (zone.IsAmbiguousTime(local)) // repeated hour: take the first occurrence
-            return DateTime.SpecifyKind(local - zone.GetAmbiguousTimeOffsets(local).Max(), DateTimeKind.Utc);
+            return DateTime.SpecifyKind(
+                local - zone.GetAmbiguousTimeOffsets(local).Max(),
+                DateTimeKind.Utc
+            );
         return TimeZoneInfo.ConvertTimeToUtc(local, zone);
     }
 }
@@ -68,7 +77,8 @@ public sealed class DigestService(
     EmailSender email,
     TimeProvider time,
     EmailUnsubscribe unsubscribe,
-    IOptions<AppOptions> app)
+    IOptions<AppOptions> app
+)
 {
     const int MaximumDueUsers = 500;
     const int MaximumPosts = 10;
@@ -83,9 +93,15 @@ public sealed class DigestService(
     public async Task<int> EnqueueDueAsync(CancellationToken ct)
     {
         var now = Now;
-        var users = await db.Users
-            .Where(u => u.EmailConfirmed && u.Preferences.DailyRecommendationDigest && u.NextDigestAtUtc != null && u.NextDigestAtUtc <= now)
-            .OrderBy(u => u.NextDigestAtUtc).ThenBy(u => u.Id)
+        var users = await db
+            .Users.Where(u =>
+                u.EmailConfirmed
+                && u.Preferences.DailyRecommendationDigest
+                && u.NextDigestAtUtc != null
+                && u.NextDigestAtUtc <= now
+            )
+            .OrderBy(u => u.NextDigestAtUtc)
+            .ThenBy(u => u.Id)
             .Take(MaximumDueUsers)
             .ToListAsync(ct);
         var queued = new List<Runwick.IQueueJob>();
@@ -98,11 +114,25 @@ public sealed class DigestService(
                 continue;
             }
             user.NextDigestAtUtc = DigestSchedule.NextDueUtc(zoneId, now);
-            if (!DigestSchedule.TryGetDueWindow(now, zoneId, out var window)) continue;
+            if (!DigestSchedule.TryGetDueWindow(now, zoneId, out var window))
+                continue;
             var sendDate = window.LocalDate.AddDays(1);
-            if (await db.DigestDeliveries.AnyAsync(d => d.UserId == user.Id && d.LocalDate == sendDate, ct)) continue;
-            var posts = await discovery.GetDigestCandidatesAsync(user.Id, window.StartUtc, window.EndUtc, MaximumPosts, ct);
-            if (posts.Count == 0) continue;
+            if (
+                await db.DigestDeliveries.AnyAsync(
+                    d => d.UserId == user.Id && d.LocalDate == sendDate,
+                    ct
+                )
+            )
+                continue;
+            var posts = await discovery.GetDigestCandidatesAsync(
+                user.Id,
+                window.StartUtc,
+                window.EndUtc,
+                MaximumPosts,
+                ct
+            );
+            if (posts.Count == 0)
+                continue;
 
             var delivery = new DigestDelivery
             {
@@ -127,80 +157,208 @@ public sealed class DigestService(
 
     public async Task SendAsync(Guid deliveryId, CancellationToken ct)
     {
-        var delivery = await db.DigestDeliveries.AsNoTracking().SingleOrDefaultAsync(d => d.Id == deliveryId, ct);
-        if (delivery is null || delivery.Status is "Sent" or "Failed" or "Unknown" or "Skipped") return;
+        var delivery = await db
+            .DigestDeliveries.AsNoTracking()
+            .SingleOrDefaultAsync(d => d.Id == deliveryId, ct);
+        if (delivery is null || delivery.Status is "Sent" or "Failed" or "Unknown" or "Skipped")
+            return;
         if (delivery.Status == "Sending" || delivery.ExpiresAtUtc <= Now)
         {
             // A "Sending" row means an earlier attempt may or may not have reached the provider: never resend blindly.
-            if (delivery.Status == "Sending") await SetUnknownAsync(deliveryId, "Previous send outcome is unknown; reconcile manually before resending.");
-            else await SetStatusAsync(deliveryId, "Skipped", "The intended local send day has ended.");
+            if (delivery.Status == "Sending")
+                await SetUnknownAsync(
+                    deliveryId,
+                    "Previous send outcome is unknown; reconcile manually before resending."
+                );
+            else
+                await SetStatusAsync(
+                    deliveryId,
+                    "Skipped",
+                    "The intended local send day has ended."
+                );
             return;
         }
 
-        var recipient = await db.Users.AsNoTracking().Where(u => u.Id == delivery.UserId)
-            .Select(u => new { u.IsDemo, u.Email, u.DisplayName, u.EmailConfirmed, u.Preferences.TimeZoneId, u.Preferences.DailyRecommendationDigest })
+        var recipient = await db
+            .Users.AsNoTracking()
+            .Where(u => u.Id == delivery.UserId)
+            .Select(u => new
+            {
+                u.IsDemo,
+                u.Email,
+                u.DisplayName,
+                u.EmailConfirmed,
+                u.Preferences.TimeZoneId,
+                u.Preferences.DailyRecommendationDigest,
+            })
             .SingleOrDefaultAsync(ct);
-        string? skip = recipient is null || !recipient.EmailConfirmed || !recipient.DailyRecommendationDigest ? "Recipient is no longer verified or opted in."
+        string? skip =
+            recipient is null || !recipient.EmailConfirmed || !recipient.DailyRecommendationDigest
+                ? "Recipient is no longer verified or opted in."
             : recipient.TimeZoneId != delivery.TimeZoneId ? "The recipient changed their time zone."
             : null;
-        if (skip is not null) { await SetStatusAsync(deliveryId, "Skipped", skip); return; }
-        if (recipient!.IsDemo && !(recipient.Email!.StartsWith("inertia.demo42.", StringComparison.OrdinalIgnoreCase)
-                && recipient.Email.EndsWith("@yopmail.com", StringComparison.OrdinalIgnoreCase)))
+        if (skip is not null)
         {
-            await SetStatusAsync(deliveryId, "Failed", "Demo delivery was blocked from the external mail provider.");
+            await SetStatusAsync(deliveryId, "Skipped", skip);
+            return;
+        }
+        if (
+            recipient!.IsDemo
+            && !(
+                recipient.Email!.StartsWith("inertia.demo42.", StringComparison.OrdinalIgnoreCase)
+                && recipient.Email.EndsWith("@yopmail.com", StringComparison.OrdinalIgnoreCase)
+            )
+        )
+        {
+            await SetStatusAsync(
+                deliveryId,
+                "Failed",
+                "Demo delivery was blocked from the external mail provider."
+            );
             return;
         }
 
         // Re-rank at send time: keep only stored posts that still match and have not been seen since.
         var stored = JsonSerializer.Deserialize<Guid[]>(delivery.PostIdsJson, Json) ?? [];
-        var matching = (await discovery.GetDigestCandidatesAsync(delivery.UserId, delivery.WindowStartUtc, delivery.WindowEndUtc, 20, ct))
-            .Select(i => i.PostId).ToHashSet();
+        var matching = (
+            await discovery.GetDigestCandidatesAsync(
+                delivery.UserId,
+                delivery.WindowStartUtc,
+                delivery.WindowEndUtc,
+                20,
+                ct
+            )
+        )
+            .Select(i => i.PostId)
+            .ToHashSet();
         var selected = stored.Where(matching.Contains).Distinct().ToArray();
-        var posts = selected.Length == 0 ? [] : await db.Posts.AsNoTracking()
-            .Where(p => selected.Contains(p.Id) && !db.SeenPosts.Any(s => s.UserId == delivery.UserId && s.PostId == p.Id))
-            .Select(p => new { p.Id, p.Title, Body = p.Body.Length > 1200 ? p.Body.Substring(0, 1200) : p.Body })
-            .ToListAsync(ct);
-        if (posts.Count == 0) { await SetStatusAsync(deliveryId, "Skipped", "All selected posts were seen or no longer match."); return; }
+        var posts =
+            selected.Length == 0
+                ? []
+                : await db
+                    .Posts.AsNoTracking()
+                    .Where(p =>
+                        selected.Contains(p.Id)
+                        && !db.SeenPosts.Any(s => s.UserId == delivery.UserId && s.PostId == p.Id)
+                    )
+                    .Select(p => new
+                    {
+                        p.Id,
+                        p.Title,
+                        Body = p.Body.Length > 1200 ? p.Body.Substring(0, 1200) : p.Body,
+                    })
+                    .ToListAsync(ct);
+        if (posts.Count == 0)
+        {
+            await SetStatusAsync(
+                deliveryId,
+                "Skipped",
+                "All selected posts were seen or no longer match."
+            );
+            return;
+        }
 
         var attempt = Guid.NewGuid().ToString("N");
-        var claimed = await db.DigestDeliveries.Where(d => d.Id == deliveryId && d.Status == "Queued")
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, "Sending").SetProperty(d => d.Attempts, d => d.Attempts + 1)
-                .SetProperty(d => d.ProviderReference, attempt).SetProperty(d => d.LastError, (string?)null), ct);
-        if (claimed == 0) return;
+        var claimed = await db
+            .DigestDeliveries.Where(d => d.Id == deliveryId && d.Status == "Queued")
+            .ExecuteUpdateAsync(
+                s =>
+                    s.SetProperty(d => d.Status, "Sending")
+                        .SetProperty(d => d.Attempts, d => d.Attempts + 1)
+                        .SetProperty(d => d.ProviderReference, attempt)
+                        .SetProperty(d => d.LastError, (string?)null),
+                ct
+            );
+        if (claimed == 0)
+            return;
 
         var baseUrl = app.Value.BaseUrl.TrimEnd('/');
-        var rows = posts.OrderBy(p => Array.IndexOf(selected, p.Id)).Select(p => (p.Title, Inkwell.Features.Posts.Search.Excerpt(p.Body), $"{baseUrl}/posts/{p.Id}")).ToArray();
-        var message = EmailTemplates.Recommendations(app.Value.Name, recipient.DisplayName, rows, unsubscribe.Footer(delivery.UserId, EmailKind.Daily));
+        var rows = posts
+            .OrderBy(p => Array.IndexOf(selected, p.Id))
+            .Select(p =>
+                (p.Title, Inkwell.Features.Posts.Search.Excerpt(p.Body), $"{baseUrl}/posts/{p.Id}")
+            )
+            .ToArray();
+        var message = EmailTemplates.Recommendations(
+            app.Value.Name,
+            recipient.DisplayName,
+            rows,
+            unsubscribe.Footer(delivery.UserId, EmailKind.Daily)
+        );
         try
         {
-            var reference = await email.SendAsync(recipient.Email!, recipient.DisplayName, message, ct, "recommendations");
+            var reference = await email.SendAsync(
+                recipient.Email!,
+                recipient.DisplayName,
+                message,
+                ct,
+                "recommendations"
+            );
             await SetResultAsync(deliveryId, attempt, "Sent", null, reference);
         }
-        catch (HttpRequestException e) when (e.StatusCode is { } status && (int)status is >= 400 and < 500)
+        catch (HttpRequestException e)
+            when (e.StatusCode is { } status && (int)status is >= 400 and < 500)
         {
-            await SetResultAsync(deliveryId, attempt, "Queued", $"Mail provider rejected the request with HTTP {(int)status}.", null);
+            await SetResultAsync(
+                deliveryId,
+                attempt,
+                "Queued",
+                $"Mail provider rejected the request with HTTP {(int)status}.",
+                null
+            );
             throw;
         }
         catch (InvalidOperationException)
         {
-            await SetResultAsync(deliveryId, attempt, "Queued", "Mail provider is not configured.", null);
+            await SetResultAsync(
+                deliveryId,
+                attempt,
+                "Queued",
+                "Mail provider is not configured.",
+                null
+            );
             throw;
         }
         catch (Exception)
         {
-            await SetResultAsync(deliveryId, attempt, "Unknown", "Mail provider outcome is unknown; reconcile manually before resending.", null);
+            await SetResultAsync(
+                deliveryId,
+                attempt,
+                "Unknown",
+                "Mail provider outcome is unknown; reconcile manually before resending.",
+                null
+            );
         }
     }
 
     async Task<int> SetUnknownAsync(Guid id, string reason) =>
-        await db.DigestDeliveries.Where(d => d.Id == id && d.Status == "Sending")
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, "Unknown").SetProperty(d => d.LastError, reason));
+        await db
+            .DigestDeliveries.Where(d => d.Id == id && d.Status == "Sending")
+            .ExecuteUpdateAsync(s =>
+                s.SetProperty(d => d.Status, "Unknown").SetProperty(d => d.LastError, reason)
+            );
 
     async Task<int> SetStatusAsync(Guid id, string status, string reason) =>
-        await db.DigestDeliveries.Where(d => d.Id == id && d.Status == "Queued")
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, status).SetProperty(d => d.LastError, reason));
+        await db
+            .DigestDeliveries.Where(d => d.Id == id && d.Status == "Queued")
+            .ExecuteUpdateAsync(s =>
+                s.SetProperty(d => d.Status, status).SetProperty(d => d.LastError, reason)
+            );
 
-    async Task<int> SetResultAsync(Guid id, string attempt, string status, string? error, string? reference) =>
-        await db.DigestDeliveries.Where(d => d.Id == id && d.Status == "Sending" && d.ProviderReference == attempt)
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Status, status).SetProperty(d => d.ProviderReference, reference).SetProperty(d => d.LastError, error));
+    async Task<int> SetResultAsync(
+        Guid id,
+        string attempt,
+        string status,
+        string? error,
+        string? reference
+    ) =>
+        await db
+            .DigestDeliveries.Where(d =>
+                d.Id == id && d.Status == "Sending" && d.ProviderReference == attempt
+            )
+            .ExecuteUpdateAsync(s =>
+                s.SetProperty(d => d.Status, status)
+                    .SetProperty(d => d.ProviderReference, reference)
+                    .SetProperty(d => d.LastError, error)
+            );
 }

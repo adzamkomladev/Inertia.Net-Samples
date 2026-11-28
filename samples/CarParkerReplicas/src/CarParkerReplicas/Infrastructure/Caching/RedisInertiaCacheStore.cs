@@ -43,7 +43,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     public RedisInertiaCacheStore(
         IConnectionMultiplexer redis,
         RedisInertiaCacheOptions options,
-        ILogger<RedisInertiaCacheStore> logger)
+        ILogger<RedisInertiaCacheStore> logger
+    )
     {
         ArgumentNullException.ThrowIfNull(redis);
         this.options = options ?? throw new ArgumentNullException(nameof(options));
@@ -51,7 +52,10 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         database = redis.GetDatabase();
     }
 
-    public async ValueTask<byte[]?> GetAsync(InertiaCacheKey key, CancellationToken cancellationToken = default)
+    public async ValueTask<byte[]?> GetAsync(
+        InertiaCacheKey key,
+        CancellationToken cancellationToken = default
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
         try
@@ -74,7 +78,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         InertiaCacheKey key,
         byte[] value,
         InertiaCacheEntryOptions entry,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         ArgumentNullException.ThrowIfNull(value);
         cancellationToken.ThrowIfCancellationRequested();
@@ -90,9 +95,13 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             // Drop any previous value too: keeping a smaller, older entry while refusing the new one would
             // make the oversize guard serve stale data for the rest of the old TTL.
             await RemoveAsync(key, cancellationToken);
-            if (ShouldLog()) logger.LogWarning(
-                "Inertia cache skipped a {Bytes} byte entry because Cache:MaxEntryBytes is {MaxBytes} ({Prefix}).",
-                value.LongLength, options.MaxEntryBytes, options.Prefix);
+            if (ShouldLog())
+                logger.LogWarning(
+                    "Inertia cache skipped a {Bytes} byte entry because Cache:MaxEntryBytes is {MaxBytes} ({Prefix}).",
+                    value.LongLength,
+                    options.MaxEntryBytes,
+                    options.Prefix
+                );
             return;
         }
 
@@ -111,12 +120,20 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             foreach (var oldTag in oldTags)
                 pending.Add(batch.SetRemoveAsync(TagKey(oldTag), entryKey));
             pending.Add(batch.StringSetAsync(entryKey, value, entry.Expiration));
-            pending.Add(batch.StringSetAsync(tagsKey, JsonSerializer.Serialize(tags), entry.Expiration));
+            pending.Add(
+                batch.StringSetAsync(tagsKey, JsonSerializer.Serialize(tags), entry.Expiration)
+            );
             foreach (var tag in tags)
             {
                 var tagKey = TagKey(tag);
                 pending.Add(batch.SetAddAsync(tagKey, entryKey));
-                pending.Add(batch.ScriptEvaluateAsync(ExtendTagTtlScript, [(RedisKey)tagKey], [tagTtlMilliseconds]));
+                pending.Add(
+                    batch.ScriptEvaluateAsync(
+                        ExtendTagTtlScript,
+                        [(RedisKey)tagKey],
+                        [tagTtlMilliseconds]
+                    )
+                );
             }
             await ExecuteAsync(batch, pending);
         }
@@ -130,7 +147,10 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         }
     }
 
-    public async ValueTask RemoveAsync(InertiaCacheKey key, CancellationToken cancellationToken = default)
+    public async ValueTask RemoveAsync(
+        InertiaCacheKey key,
+        CancellationToken cancellationToken = default
+    )
     {
         cancellationToken.ThrowIfCancellationRequested();
         var entryKey = EntryKey(key);
@@ -143,7 +163,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
                 pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
             QueueUnlink(batch, pending, entryKey);
             QueueUnlink(batch, pending, tagsKey);
-            await ExecuteAsync(batch, pending);        }
+            await ExecuteAsync(batch, pending);
+        }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
@@ -159,7 +180,10 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     /// at once, and the reverse index is checked before deleting so an entry overwritten with different
     /// tags is preserved. Keys are deleted individually because Redis Cluster routes each key by hash slot.
     /// </summary>
-    public async ValueTask RemoveByTagAsync(string tag, CancellationToken cancellationToken = default)
+    public async ValueTask RemoveByTagAsync(
+        string tag,
+        CancellationToken cancellationToken = default
+    )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tag);
         cancellationToken.ThrowIfCancellationRequested();
@@ -171,11 +195,13 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 batch.Add(member);
-                if (batch.Count < 256) continue;
+                if (batch.Count < 256)
+                    continue;
                 await RemoveMembersAsync(tag, batch);
                 batch.Clear();
             }
-            if (batch.Count > 0) await RemoveMembersAsync(tag, batch);
+            if (batch.Count > 0)
+                await RemoveMembersAsync(tag, batch);
 
             // The set is deleted after the scan. A concurrent SetAsync may add a member while invalidation
             // runs; that entry keeps its value but loses its tag membership until it expires (documented).
@@ -197,9 +223,12 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     /// </summary>
     async Task RemoveMembersAsync(string tag, List<RedisValue> members)
     {
-        var entryKeys = members.Select(m => m.ToString())
-            .Where(k => k.StartsWith(options.Prefix, StringComparison.Ordinal)).ToArray();
-        if (entryKeys.Length == 0) return;
+        var entryKeys = members
+            .Select(m => m.ToString())
+            .Where(k => k.StartsWith(options.Prefix, StringComparison.Ordinal))
+            .ToArray();
+        if (entryKeys.Length == 0)
+            return;
 
         var read = database.CreateBatch();
         var reads = new Task<RedisValue>[entryKeys.Length];
@@ -212,8 +241,12 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         var pending = new List<Task>();
         for (var i = 0; i < entryKeys.Length; i++)
         {
-            var tags = ParseTags(reads[i].Result, RedisCacheKeys.Tags(options.Prefix, entryKeys[i]));
-            if (!tags.Contains(tag, StringComparer.Ordinal)) continue; // stale membership from an overwrite
+            var tags = ParseTags(
+                reads[i].Result,
+                RedisCacheKeys.Tags(options.Prefix, entryKeys[i])
+            );
+            if (!tags.Contains(tag, StringComparer.Ordinal))
+                continue; // stale membership from an overwrite
 
             foreach (var otherTag in tags)
             {
@@ -235,6 +268,7 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     // Queues the UNLINK on the batch; the caller awaits every queued task after Execute (awaiting here would wait on an unsent batch).
     static void QueueUnlink(IBatch batch, List<Task> pending, string key) =>
         pending.Add(batch.ScriptEvaluateAsync(UnlinkScript, [(RedisKey)key]));
+
     async Task<string[]> ReadTagsAsync(string tagsKey)
     {
         return ParseTags(await database.StringGetAsync(tagsKey), tagsKey);
@@ -242,16 +276,20 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
 
     string[] ParseTags(RedisValue raw, string tagsKey)
     {
-        if (raw.IsNull) return [];
+        if (raw.IsNull)
+            return [];
         try
         {
             return JsonSerializer.Deserialize<string[]>(raw.ToString()) ?? [];
         }
         catch (JsonException exception)
         {
-            if (ShouldLog()) logger.LogWarning(exception,
-                "Inertia cache reverse tag index {TagsKey} is unreadable; treating the entry as untagged.",
-                tagsKey);
+            if (ShouldLog())
+                logger.LogWarning(
+                    exception,
+                    "Inertia cache reverse tag index {TagsKey} is unreadable; treating the entry as untagged.",
+                    tagsKey
+                );
             return [];
         }
     }
@@ -273,14 +311,20 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     {
         var now = Stopwatch.GetTimestamp();
         var last = Interlocked.Read(ref lastWarningTimestamp);
-        if (last != 0 && Stopwatch.GetElapsedTime(last, now) < options.FailureLogInterval) return false;
+        if (last != 0 && Stopwatch.GetElapsedTime(last, now) < options.FailureLogInterval)
+            return false;
         return Interlocked.CompareExchange(ref lastWarningTimestamp, now, last) == last;
     }
 
     void ReportFailure(string operation, Exception exception)
     {
-        if (ShouldLog()) logger.LogWarning(exception,
-            "Inertia cache {Operation} failed; treating it as a miss/no-op for {Prefix}. " +
-            "The cache is not a source of truth.", operation, options.Prefix);
+        if (ShouldLog())
+            logger.LogWarning(
+                exception,
+                "Inertia cache {Operation} failed; treating it as a miss/no-op for {Prefix}. "
+                    + "The cache is not a source of truth.",
+                operation,
+                options.Prefix
+            );
     }
 }

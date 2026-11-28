@@ -6,10 +6,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Prefetching' },
-    { title: 'Manual Prefetch' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Prefetching' }, { title: 'Manual Prefetch' }];
 </script>
 
 <template>
@@ -28,26 +25,16 @@ const breadcrumbs: BreadcrumbItem[] = [
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- router.prefetch() -->
-                <FeatureCard
-                    title="router.prefetch()"
-                    description="Programmatically prefetch any URL with custom options."
-                >
+                <FeatureCard title="router.prefetch()" description="Programmatically prefetch any URL with custom options.">
                     <div class="space-y-4">
-                        <Button
-                            variant="outline"
-                            @click="router.prefetch('/contacts')"
-                        >
-                            Prefetch Contacts
-                        </Button>
+                        <Button variant="outline" @click="router.prefetch('/contacts')"> Prefetch Contacts </Button>
 
                         <div
                             class="rounded-lg border border-black/5 bg-neutral-50/80 p-3 font-mono text-xs dark:border-white/5 dark:bg-neutral-900/80"
                         >
                             <p>
-                                Open DevTools Network tab, click the button,
-                                then navigate to Contacts in the sidebar. The
-                                page will load instantly from the prefetch
-                                cache.
+                                Open DevTools Network tab, click the button, then navigate to Contacts in the sidebar. The page will load
+                                instantly from the prefetch cache.
                             </p>
                         </div>
                     </div>

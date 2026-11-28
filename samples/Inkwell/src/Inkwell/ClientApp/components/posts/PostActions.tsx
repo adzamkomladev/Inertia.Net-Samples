@@ -1,11 +1,6 @@
 import { Ellipsis, Archive, ArchiveRestore } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useSimpleToggle } from '@/hooks/use-social-mutation'
 import type { SocialPost } from '@/types/posts'
 

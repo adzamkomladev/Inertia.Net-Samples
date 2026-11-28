@@ -26,7 +26,16 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Equal(0, page.Prop("notifications.unreadCount")!.GetValue<int>());
         }
 
-        Assert.Equal("success", (await care.CreateRepairAsync(uid, new RepairInput("Phone", null, "Screen cracked", null), default)).FlashType);
+        Assert.Equal(
+            "success",
+            (
+                await care.CreateRepairAsync(
+                    uid,
+                    new RepairInput("Phone", null, "Screen cracked", null),
+                    default
+                )
+            ).FlashType
+        );
         using (var afterFirst = await app.InertiaGetAsync(customer, "/account"))
         {
             var page = await afterFirst.GetInertiaPageAsync();
@@ -34,7 +43,16 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Single(page.Prop("notifications.items")!.AsArray());
         }
 
-        Assert.Equal("success", (await care.CreateRepairAsync(uid, new RepairInput("Tablet", null, "Battery drains", null), default)).FlashType);
+        Assert.Equal(
+            "success",
+            (
+                await care.CreateRepairAsync(
+                    uid,
+                    new RepairInput("Tablet", null, "Battery drains", null),
+                    default
+                )
+            ).FlashType
+        );
         using (var afterSecond = await app.InertiaGetAsync(customer, "/account"))
         {
             var page = await afterSecond.GetInertiaPageAsync();
@@ -43,7 +61,11 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         }
 
         var alertId = await app.QueryAsync(async db =>
-            await db.Alerts.Where(a => a.UserId == uid && a.ReadAt == null).Select(a => a.Id).FirstAsync());
+            await db
+                .Alerts.Where(a => a.UserId == uid && a.ReadAt == null)
+                .Select(a => a.Id)
+                .FirstAsync()
+        );
         await alerts.MarkReadAsync(uid, alertId, default);
         using (var afterReadOne = await app.InertiaGetAsync(customer, "/account"))
         {
@@ -87,7 +109,16 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         // Bypass the service so the cache is not invalidated.
         await app.QueryAsync(async db =>
         {
-            db.Alerts.Add(new Alert { UserId = uid, Kind = "order_status", Title = "Direct insert", Body = "Body", Href = "/account/orders" });
+            db.Alerts.Add(
+                new Alert
+                {
+                    UserId = uid,
+                    Kind = "order_status",
+                    Title = "Direct insert",
+                    Body = "Body",
+                    Href = "/account/orders",
+                }
+            );
             await db.SaveChangesAsync();
             return true;
         });
@@ -99,7 +130,11 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         }
 
         await using (var scope = app.Services.CreateAsyncScope())
-            await NotificationsCache.InvalidateAsync(scope.ServiceProvider.GetRequiredService<IInertiaCache>(), uid, default);
+            await NotificationsCache.InvalidateAsync(
+                scope.ServiceProvider.GetRequiredService<IInertiaCache>(),
+                uid,
+                default
+            );
 
         using (var refreshed = await app.InertiaGetAsync(client, "/account"))
         {

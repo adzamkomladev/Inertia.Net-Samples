@@ -12,10 +12,7 @@ const props = defineProps<{
     timestamp: string;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'History Management' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'History Management' }];
 
 function visitPush() {
     const next = props.visit + 1;
@@ -49,39 +46,19 @@ function visitReplace() {
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Current State -->
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="Current State"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="Current State">
                     <div class="flex flex-wrap items-center gap-4">
                         <div class="flex items-center gap-2">
-                            <span class="text-sm text-muted-foreground"
-                                >Visit #</span
-                            >
-                            <Badge
-                                variant="secondary"
-                                class="min-w-8 justify-center text-lg tabular-nums"
-                                >{{ visit }}</Badge
-                            >
+                            <span class="text-sm text-muted-foreground">Visit #</span>
+                            <Badge variant="secondary" class="min-w-8 justify-center text-lg tabular-nums">{{ visit }}</Badge>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-sm text-muted-foreground"
-                                >URL:</span
-                            >
-                            <Badge
-                                variant="outline"
-                                class="font-mono text-xs"
-                                >{{ $page.url }}</Badge
-                            >
+                            <span class="text-sm text-muted-foreground">URL:</span>
+                            <Badge variant="outline" class="font-mono text-xs">{{ $page.url }}</Badge>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-sm text-muted-foreground"
-                                >Timestamp:</span
-                            >
-                            <Badge variant="outline" class="text-xs">{{
-                                timestamp
-                            }}</Badge>
+                            <span class="text-sm text-muted-foreground">Timestamp:</span>
+                            <Badge variant="outline" class="text-xs">{{ timestamp }}</Badge>
                         </div>
                     </div>
                 </FeatureCard>
@@ -93,26 +70,16 @@ function visitReplace() {
                 >
                     <div class="space-y-4">
                         <div class="space-y-2">
-                            <Button
-                                variant="outline"
-                                class="w-full"
-                                @click="visitPush()"
-                            >
-                                Push (default)
-                            </Button>
+                            <Button variant="outline" class="w-full" @click="visitPush()"> Push (default) </Button>
                             <p class="text-xs text-muted-foreground">
-                                Each click adds a history entry. Back returns to
-                                the previous visit.
+                                Each click adds a history entry. Back returns to the previous visit.
                             </p>
                         </div>
 
                         <div class="space-y-2">
-                            <Button class="w-full" @click="visitReplace()">
-                                Replace
-                            </Button>
+                            <Button class="w-full" @click="visitReplace()"> Replace </Button>
                             <p class="text-xs text-muted-foreground">
-                                Each click overwrites the current entry. Back
-                                skips replaced visits entirely.
+                                Each click overwrites the current entry. Back skips replaced visits entirely.
                             </p>
                         </div>
                     </div>
@@ -140,10 +107,7 @@ function visitReplace() {
                             >
                                 POST (preserveUrl)
                             </Button>
-                            <p class="text-xs text-muted-foreground">
-                                The timestamp updates but the URL stays the
-                                same.
-                            </p>
+                            <p class="text-xs text-muted-foreground">The timestamp updates but the URL stays the same.</p>
                         </div>
 
                         <div class="space-y-2">
@@ -162,9 +126,7 @@ function visitReplace() {
                             >
                                 POST (default)
                             </Button>
-                            <p class="text-xs text-muted-foreground">
-                                For comparison. The URL may update.
-                            </p>
+                            <p class="text-xs text-muted-foreground">For comparison. The URL may update.</p>
                         </div>
                     </div>
                 </FeatureCard>

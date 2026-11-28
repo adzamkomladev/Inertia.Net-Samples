@@ -13,31 +13,82 @@ public sealed class CatalogTests(AppFactory app) : IClassFixture<AppFactory>
         var p = await app.SeedProductAsync("Gallery Seed", price: 20m, stock: 2);
         var (admin, adminId) = await app.AdminAsync("gallery-admin@example.test");
         var (teammate, otherId) = await app.AdminAsync("gallery-other@example.test");
-        Asset Image(Guid owner, string name) => new() { OwnerId = owner, Key = $"u/{owner}/{name}.png", ContentType = "image/png", Size = 10, Status = AssetStatus.Ready };
+        Asset Image(Guid owner, string name) =>
+            new()
+            {
+                OwnerId = owner,
+                Key = $"u/{owner}/{name}.png",
+                ContentType = "image/png",
+                Size = 10,
+                Status = AssetStatus.Ready,
+            };
         var (a, b, foreign) = (Image(adminId, "a"), Image(adminId, "b"), Image(otherId, "c"));
-        await app.QueryAsync(async db => { db.Assets.AddRange(a, b, foreign); return await db.SaveChangesAsync(); });
-        object Body(params Guid[] ids) => new { name = "Gallery Lamp", brand = "Lumen", categoryId = p.CategoryId, price = 40m, status = "active", imageAssetIds = ids };
+        await app.QueryAsync(async db =>
+        {
+            db.Assets.AddRange(a, b, foreign);
+            return await db.SaveChangesAsync();
+        });
+        object Body(params Guid[] ids) =>
+            new
+            {
+                name = "Gallery Lamp",
+                brand = "Lumen",
+                categoryId = p.CategoryId,
+                price = 40m,
+                status = "active",
+                imageAssetIds = ids,
+            };
 
         // Another admin's unattached upload is refused; nothing is created.
         using (await app.SendAsync(admin, "/admin/catalog", Body(a.Id, foreign.Id))) { }
-        Assert.False(await app.QueryAsync(async db => await db.Products.IgnoreQueryFilters().AnyAsync(x => x.Name == "Gallery Lamp")));
+        Assert.False(
+            await app.QueryAsync(async db =>
+                await db.Products.IgnoreQueryFilters().AnyAsync(x => x.Name == "Gallery Lamp")
+            )
+        );
 
         using (var validCreate = await app.SendAsync(admin, "/admin/catalog", Body(a.Id, b.Id)))
         {
-            if (!await app.QueryAsync(async db => await db.Products.IgnoreQueryFilters().AnyAsync(x => x.Name == "Gallery Lamp")))
+            if (
+                !await app.QueryAsync(async db =>
+                    await db.Products.IgnoreQueryFilters().AnyAsync(x => x.Name == "Gallery Lamp")
+                )
+            )
                 throw new Xunit.Sdk.XunitException(
-                    $"status {(int)validCreate.StatusCode} location {validCreate.Headers.Location}\n{await validCreate.Content.ReadAsStringAsync()}");
+                    $"status {(int)validCreate.StatusCode} location {validCreate.Headers.Location}\n{await validCreate.Content.ReadAsStringAsync()}"
+                );
         }
-        var product = await app.QueryAsync(async db => await db.Products.IgnoreQueryFilters().SingleAsync(x => x.Name == "Gallery Lamp"));
+        var product = await app.QueryAsync(async db =>
+            await db.Products.IgnoreQueryFilters().SingleAsync(x => x.Name == "Gallery Lamp")
+        );
         Assert.Equal(a.Id, product.ImageAssetId);
         Assert.Contains($"u/{adminId}/a.png", product.ImageUrl);
-        Assert.Equal([a.Id, b.Id], await app.QueryAsync(async db => await db.ProductImages.Where(i => i.ProductId == product.Id).OrderBy(i => i.SortOrder).Select(i => i.AssetId).ToListAsync()));
+        Assert.Equal(
+            [a.Id, b.Id],
+            await app.QueryAsync(async db =>
+                await db
+                    .ProductImages.Where(i => i.ProductId == product.Id)
+                    .OrderBy(i => i.SortOrder)
+                    .Select(i => i.AssetId)
+                    .ToListAsync()
+            )
+        );
 
         // Reorder and drop one: b becomes the cover; a teammate editing keeps photos they didn't upload.
         using (await app.SendAsync(teammate, $"/admin/catalog/{product.Id}", Body(b.Id))) { }
-        var edited = await app.QueryAsync(async db => await db.Products.IgnoreQueryFilters().SingleAsync(x => x.Id == product.Id));
+        var edited = await app.QueryAsync(async db =>
+            await db.Products.IgnoreQueryFilters().SingleAsync(x => x.Id == product.Id)
+        );
         Assert.Equal(b.Id, edited.ImageAssetId);
-        Assert.Equal([b.Id], await app.QueryAsync(async db => await db.ProductImages.Where(i => i.ProductId == product.Id).Select(i => i.AssetId).ToListAsync()));
+        Assert.Equal(
+            [b.Id],
+            await app.QueryAsync(async db =>
+                await db
+                    .ProductImages.Where(i => i.ProductId == product.Id)
+                    .Select(i => i.AssetId)
+                    .ToListAsync()
+            )
+        );
 
         using var page = await app.InertiaGetAsync(app.Client(), $"/products/{edited.Slug}");
         Assert.Contains($"/u/{adminId}/b.png", await page.Content.ReadAsStringAsync());
@@ -49,18 +100,49 @@ public sealed class CatalogTests(AppFactory app) : IClassFixture<AppFactory>
         var p = await app.SeedProductAsync("Legacy Cover", price: 20m, stock: 2);
         var (admin, _) = await app.AdminAsync("legacy-cover@example.test");
         // Uploaded by someone else (e.g. a former admin) and attached only through ImageAssetId.
-        var cover = new Asset { OwnerId = Guid.NewGuid(), Key = "u/legacy/cover.png", ContentType = "image/png", Size = 10, Status = AssetStatus.Ready };
+        var cover = new Asset
+        {
+            OwnerId = Guid.NewGuid(),
+            Key = "u/legacy/cover.png",
+            ContentType = "image/png",
+            Size = 10,
+            Status = AssetStatus.Ready,
+        };
         await app.QueryAsync(async db =>
         {
             db.Assets.Add(cover);
             await db.SaveChangesAsync();
-            return await db.Products.IgnoreQueryFilters().Where(x => x.Id == p.ProductId).ExecuteUpdateAsync(s => s.SetProperty(x => x.ImageAssetId, cover.Id));
+            return await db
+                .Products.IgnoreQueryFilters()
+                .Where(x => x.Id == p.ProductId)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ImageAssetId, cover.Id));
         });
 
         using var page = await app.InertiaGetAsync(admin, $"/admin/catalog/{p.ProductId}");
         Assert.Contains(cover.Id.ToString(), await page.Content.ReadAsStringAsync());
 
-        using (await app.SendAsync(admin, $"/admin/catalog/{p.ProductId}", new { name = "Legacy Cover", brand = "Seed", categoryId = p.CategoryId, price = 20m, imageAssetIds = new[] { cover.Id } })) { }
-        Assert.Equal(cover.Id, await app.QueryAsync(async db => await db.ProductImages.Where(i => i.ProductId == p.ProductId).Select(i => i.AssetId).SingleAsync()));
+        using (
+            await app.SendAsync(
+                admin,
+                $"/admin/catalog/{p.ProductId}",
+                new
+                {
+                    name = "Legacy Cover",
+                    brand = "Seed",
+                    categoryId = p.CategoryId,
+                    price = 20m,
+                    imageAssetIds = new[] { cover.Id },
+                }
+            )
+        ) { }
+        Assert.Equal(
+            cover.Id,
+            await app.QueryAsync(async db =>
+                await db
+                    .ProductImages.Where(i => i.ProductId == p.ProductId)
+                    .Select(i => i.AssetId)
+                    .SingleAsync()
+            )
+        );
     }
 }

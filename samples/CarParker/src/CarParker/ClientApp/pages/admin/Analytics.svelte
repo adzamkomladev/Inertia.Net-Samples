@@ -72,7 +72,13 @@
           ariaLabel="Lot"
           class="w-full sm:w-48"
         />
-        <Select items={rangeItems} value={String(days)} onValueChange={(v: string) => setRange(Number(v))} ariaLabel="Date range" class="w-full sm:w-40" />
+        <Select
+          items={rangeItems}
+          value={String(days)}
+          onValueChange={(v: string) => setRange(Number(v))}
+          ariaLabel="Date range"
+          class="w-full sm:w-40"
+        />
       </div>
     {/snippet}
   </PageHeader>
@@ -85,7 +91,12 @@
   {/snippet}
 
   {#snippet failed(height: string)}
-    <div class={`bg-muted text-muted-foreground flex items-center justify-center rounded-lg px-4 text-center text-sm ${height}`} role="alert">This block could not load. Reload the page to try again.</div>
+    <div
+      class={`bg-muted text-muted-foreground flex items-center justify-center rounded-lg px-4 text-center text-sm ${height}`}
+      role="alert"
+    >
+      This block could not load. Reload the page to try again.
+    </div>
   {/snippet}
 
   <Deferred data="kpis">
@@ -117,14 +128,29 @@
     <Deferred data="series">
       {#snippet fallback()}{@render loading('h-56')}{/snippet}
       {#snippet rescue()}{@render failed('h-56')}{/snippet}
-      {#if series}<SeriesChart {series} label="Occupancy" kind="line" max={100} value={(d) => d.occupancyPct} format={(n) => `${Math.round(n)}%`} color="var(--chart-3)" />{/if}
+      {#if series}<SeriesChart
+          {series}
+          label="Occupancy"
+          kind="line"
+          max={100}
+          value={(d) => d.occupancyPct}
+          format={(n) => `${Math.round(n)}%`}
+          color="var(--chart-3)"
+        />{/if}
     </Deferred>
   {/snippet}
   {#snippet sessions()}
     <Deferred data="series">
       {#snippet fallback()}{@render loading('h-44')}{/snippet}
       {#snippet rescue()}{@render failed('h-44')}{/snippet}
-      {#if series}<SeriesChart {series} label="Sessions" value={(d) => d.sessions} format={(n) => String(Math.round(n))} color="var(--chart-4)" height={176} />{/if}
+      {#if series}<SeriesChart
+          {series}
+          label="Sessions"
+          value={(d) => d.sessions}
+          format={(n) => String(Math.round(n))}
+          color="var(--chart-4)"
+          height={176}
+        />{/if}
     </Deferred>
   {/snippet}
   {#snippet top()}

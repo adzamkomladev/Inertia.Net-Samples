@@ -13,7 +13,10 @@ public class RunwickJobOutboxTests
 {
     static async Task<(ServiceProvider Provider, string Path)> CreateAsync()
     {
-        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"inkwell-runwick-{Guid.NewGuid():N}.db");
+        var path = System.IO.Path.Combine(
+            System.IO.Path.GetTempPath(),
+            $"inkwell-runwick-{Guid.NewGuid():N}.db"
+        );
         var cs = $"Data Source={path};Foreign Keys=True";
         var services = new ServiceCollection();
         services.AddLogging();
@@ -30,7 +33,8 @@ public class RunwickJobOutboxTests
             await scope.ServiceProvider.GetRequiredService<AppDb>().Database.MigrateAsync();
         await RunwickSqliteMigrations.MigrateAsync(cs);
         // As in the app: Runwick registers its application while the host starts, before any request stages work.
-        foreach (var hosted in provider.GetServices<IHostedService>()) await hosted.StartAsync(CancellationToken.None);
+        foreach (var hosted in provider.GetServices<IHostedService>())
+            await hosted.StartAsync(CancellationToken.None);
         return (provider, path);
     }
 
@@ -84,8 +88,12 @@ public class RunwickJobOutboxTests
         {
             await using var scope = provider.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDb>();
-            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-                await provider.GetRequiredService<IJobOutbox>().StageAsync(db, new SendVerificationEmail(Guid.NewGuid())));
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                async () =>
+                    await provider
+                        .GetRequiredService<IJobOutbox>()
+                        .StageAsync(db, new SendVerificationEmail(Guid.NewGuid()))
+            );
         }
         finally
         {

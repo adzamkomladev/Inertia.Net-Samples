@@ -32,22 +32,27 @@
 
   let claimOpen = $state(false)
   const kindLabel: Record<string, string> = { damage: 'Damage', theft: 'Theft', brokenwindow: 'Broken window', other: 'Other' }
-  const claimable = $derived(policies.filter(p => p.status === 'active'))
+  const claimable = $derived(policies.filter((p) => p.status === 'active'))
 
-  const claimForm = useForm(untrack(() => ({
-    policyId: claimable[0]?.id ?? '',
-    kind: 'damage',
-    description: '',
-    claimedCents: 0,
-    incidentOn: new Date().toISOString().slice(0, 10),
-  })))
+  const claimForm = useForm(
+    untrack(() => ({
+      policyId: claimable[0]?.id ?? '',
+      kind: 'damage',
+      description: '',
+      claimedCents: 0,
+      incidentOn: new Date().toISOString().slice(0, 10),
+    })),
+  )
 
-  const selectedPolicy = $derived(policies.find(p => p.id === claimForm.policyId))
+  const selectedPolicy = $derived(policies.find((p) => p.id === claimForm.policyId))
   const maxClaim = $derived(selectedPolicy?.coverageCents ?? 0)
 
   const fileClaim = () =>
     claimForm.post(`/account/insurance/${claimForm.policyId}/claims`, {
-      onSuccess: () => { claimOpen = false; claimForm.reset('description', 'claimedCents') },
+      onSuccess: () => {
+        claimOpen = false
+        claimForm.reset('description', 'claimedCents')
+      },
     })
 </script>
 
@@ -62,7 +67,7 @@
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Spot Cover" description="Damage and theft coverage bundled with your bookings.">
-    {#snippet actions()}{#if claimable.length}<Button onclick={() => claimOpen = true}>File a claim</Button>{/if}{/snippet}
+    {#snippet actions()}{#if claimable.length}<Button onclick={() => (claimOpen = true)}>File a claim</Button>{/if}{/snippet}
   </PageHeader>
 
   {#if policies.length}
@@ -73,7 +78,11 @@
         rowHref={(p) => `/account/bookings/${p.reservationId ?? ''}`}
         columns={[
           { key: 'lot', header: 'Lot', primary: true, cell: (p: PolicyRow) => p.lotName ?? 'Booking' },
-          { key: 'span', header: 'Covered through', cell: (p: PolicyRow) => (p.reservedThrough ? fmtDate(p.reservedThrough, true) : fmtDate(p.startedAt, true)) },
+          {
+            key: 'span',
+            header: 'Covered through',
+            cell: (p: PolicyRow) => (p.reservedThrough ? fmtDate(p.reservedThrough, true) : fmtDate(p.startedAt, true)),
+          },
           { key: 'premium', header: 'Premium', align: 'right' as const, snippet: premiumCell },
           { key: 'coverage', header: 'Coverage', align: 'right' as const, desktopOnly: true, snippet: coverageCell },
           { key: 'status', header: 'Status', align: 'right' as const, snippet: statusCell },
@@ -82,8 +91,13 @@
     </div>
   {:else}
     <div class="bg-card shadow-card rounded-xl">
-      <EmptyState icon={ShieldCheck} title="No policies yet" description="Add Spot Cover at checkout — 12% of parking, minimum $2, covering damage or theft up to the lot's limit." class="py-14">
-        <Button href="/lots" >Find a lot</Button>
+      <EmptyState
+        icon={ShieldCheck}
+        title="No policies yet"
+        description="Add Spot Cover at checkout — 12% of parking, minimum $2, covering damage or theft up to the lot's limit."
+        class="py-14"
+      >
+        <Button href="/lots">Find a lot</Button>
       </EmptyState>
     </div>
   {/if}
@@ -108,16 +122,27 @@
   {/if}
 
   {#if claimable.length}
-    <SidePanel bind:open={claimOpen} title="File a claim" description="Choose your policy and tell us what happened. Keep any evidence to support your claim.">
+    <SidePanel
+      bind:open={claimOpen}
+      title="File a claim"
+      description="Choose your policy and tell us what happened. Keep any evidence to support your claim."
+    >
       <h2 class="font-display flex items-center gap-2 text-base font-semibold">
         <FileUp class="size-4" aria-hidden="true" /> File a claim
       </h2>
-      <form novalidate class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" onsubmit={(event: SubmitEvent) => { event.preventDefault(); fileClaim() }}>
+      <form
+        novalidate
+        class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"
+        onsubmit={(event: SubmitEvent) => {
+          event.preventDefault()
+          fileClaim()
+        }}
+      >
         <div class="grid gap-2">
           <Label for="policy">Policy</Label>
           <Select
             id="policy"
-            items={claimable.map(p => ({ value: p.id, label: `${p.lotName ?? 'Booking'} — ${money(p.coverageCents)} cover` }))}
+            items={claimable.map((p) => ({ value: p.id, label: `${p.lotName ?? 'Booking'} — ${money(p.coverageCents)} cover` }))}
             bind:value={claimForm.policyId}
             ariaLabel="Policy"
             class="w-full"
@@ -141,20 +166,39 @@
         </div>
         <div class="grid gap-2">
           <Label for="incidentOn">Incident date</Label>
-          <DatePicker label="Incident date" id="incidentOn" bind:value={claimForm.incidentOn} max={new Date().toISOString().slice(0, 10)} required />
+          <DatePicker
+            label="Incident date"
+            id="incidentOn"
+            bind:value={claimForm.incidentOn}
+            max={new Date().toISOString().slice(0, 10)}
+            required
+          />
         </div>
         <div class="grid gap-2">
           <Label for="claimedCents">Amount claimed{maxClaim ? ` (up to ${money(maxClaim)})` : ''}</Label>
-          <MoneyInput id="claimedCents" bind:cents={claimForm.claimedCents} min={1} max={maxClaim || undefined} invalid={!!claimForm.errors.claimedCents} />
+          <MoneyInput
+            id="claimedCents"
+            bind:cents={claimForm.claimedCents}
+            min={1}
+            max={maxClaim || undefined}
+            invalid={!!claimForm.errors.claimedCents}
+          />
           {#if claimForm.errors.claimedCents}<p class="text-destructive text-sm" role="alert">{claimForm.errors.claimedCents}</p>{/if}
         </div>
         <div class="grid gap-2 sm:col-span-2">
           <Label for="description">What happened</Label>
-          <Textarea id="description" bind:value={claimForm.description} rows={3} maxlength="500" required placeholder="Describe the damage or theft, and where in the lot it happened." />
+          <Textarea
+            id="description"
+            bind:value={claimForm.description}
+            rows={3}
+            maxlength="500"
+            required
+            placeholder="Describe the damage or theft, and where in the lot it happened."
+          />
           {#if claimForm.errors.description}<p class="text-destructive text-sm" role="alert">{claimForm.errors.description}</p>{/if}
         </div>
         <div class="sm:col-span-2">
-          <Button type="submit" size="lg"  disabled={claimForm.processing}>
+          <Button type="submit" size="lg" disabled={claimForm.processing}>
             {#if claimForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{/if}
             {claimForm.processing ? 'Filing…' : 'Submit claim'}
           </Button>

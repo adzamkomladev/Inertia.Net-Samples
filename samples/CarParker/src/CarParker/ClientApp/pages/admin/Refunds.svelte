@@ -59,10 +59,19 @@
     payingId = row.id
     payForm.post(`/admin/refunds/${row.id}/pay`, { preserveScroll: true, onFinish: () => (payingId = null) })
   }
-  const ruleLabel: Record<string, string> = { '24h_full': 'Full refund · 24h+ notice', '4h_half': 'Half refund · 4h+ notice', late_none: 'Late cancellation', policy_payout: 'Spot Cover payout' }
+  const ruleLabel: Record<string, string> = {
+    '24h_full': 'Full refund · 24h+ notice',
+    '4h_half': 'Half refund · 4h+ notice',
+    late_none: 'Late cancellation',
+    policy_payout: 'Spot Cover payout',
+  }
   const presets = (row: RefundRow) => {
     const max = row.maxCents ?? row.amountCents
-    return [{ label: 'Suggested', cents: row.amountCents }, { label: 'Half', cents: Math.round(max / 2) }, { label: 'Full', cents: max }]
+    return [
+      { label: 'Suggested', cents: row.amountCents },
+      { label: 'Half', cents: Math.round(max / 2) },
+      { label: 'Full', cents: max },
+    ]
   }
 </script>
 
@@ -101,7 +110,13 @@
     {:else}
       <EmptyState icon={BadgeDollarSign} title="Queue is clear" description="Cancellations land here as refund requests to review." />
     {/if}
-    {#if pendingPage > 1 || pendingHasMore}<Pagination href="/admin/refunds" page={pendingPage} hasMore={pendingHasMore} pageParam="pendingPage" params={{ decidedPage }} />{/if}
+    {#if pendingPage > 1 || pendingHasMore}<Pagination
+        href="/admin/refunds"
+        page={pendingPage}
+        hasMore={pendingHasMore}
+        pageParam="pendingPage"
+        params={{ decidedPage }}
+      />{/if}
   </section>
 
   <section class="flex flex-col gap-3">
@@ -118,7 +133,10 @@
               {#if row.decisionNote}<span class="text-muted-foreground truncate">— {row.decisionNote}</span>{/if}
               {#if row.status === 'approved'}
                 <Button size="sm" class="ml-auto" onclick={() => pay(row)} disabled={payForm.processing}>
-                  {#if payingId === row.id}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Banknote class="size-4" aria-hidden="true" />{/if} Mark paid
+                  {#if payingId === row.id}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Banknote
+                      class="size-4"
+                      aria-hidden="true"
+                    />{/if} Mark paid
                 </Button>
               {/if}
             </li>
@@ -128,23 +146,56 @@
     {:else}
       <EmptyState icon={BadgeDollarSign} title="No decisions yet" description="Approved, paid and rejected refunds will be logged here." />
     {/if}
-    {#if decidedPage > 1 || decidedHasMore}<Pagination href="/admin/refunds" page={decidedPage} hasMore={decidedHasMore} pageParam="decidedPage" params={{ pendingPage }} />{/if}
+    {#if decidedPage > 1 || decidedHasMore}<Pagination
+        href="/admin/refunds"
+        page={decidedPage}
+        hasMore={decidedHasMore}
+        pageParam="decidedPage"
+        params={{ pendingPage }}
+      />{/if}
   </section>
 </div>
 
-<SidePanel bind:open={panelOpen} title="Review refund" description="Approve an amount up to what was paid, or reject it with a reason the customer will see.">
+<SidePanel
+  bind:open={panelOpen}
+  title="Review refund"
+  description="Approve an amount up to what was paid, or reject it with a reason the customer will see."
+>
   {#if reviewing}
     {@const max = reviewing.maxCents ?? reviewing.amountCents}
     <div class="grid gap-6">
       <dl class="bg-muted/60 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl p-4 text-sm">
-        <div><dt class="text-muted-foreground text-xs">Lot and bay</dt><dd class="font-medium">{reviewing.lotName ?? '—'} · {reviewing.spotLabel ?? '—'}</dd></div>
-        <div><dt class="text-muted-foreground text-xs">Customer</dt><dd class="font-medium">{reviewing.requestedByName ?? 'Customer'}</dd></div>
-        <div><dt class="text-muted-foreground text-xs">Rule</dt><dd class="font-medium">{ruleLabel[reviewing.rule] ?? reviewing.rule}</dd></div>
-        <div><dt class="text-muted-foreground text-xs">Requested</dt><dd class="font-medium">{fmtDate(reviewing.createdAt, true)}</dd></div>
-        {#if reviewing.reason}<div class="col-span-2"><dt class="text-muted-foreground text-xs">Reason</dt><dd>“{reviewing.reason}”</dd></div>{/if}
+        <div>
+          <dt class="text-muted-foreground text-xs">Lot and bay</dt>
+          <dd class="font-medium">{reviewing.lotName ?? '—'} · {reviewing.spotLabel ?? '—'}</dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground text-xs">Customer</dt>
+          <dd class="font-medium">{reviewing.requestedByName ?? 'Customer'}</dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground text-xs">Rule</dt>
+          <dd class="font-medium">{ruleLabel[reviewing.rule] ?? reviewing.rule}</dd>
+        </div>
+        <div>
+          <dt class="text-muted-foreground text-xs">Requested</dt>
+          <dd class="font-medium">{fmtDate(reviewing.createdAt, true)}</dd>
+        </div>
+        {#if reviewing.reason}<div class="col-span-2">
+            <dt class="text-muted-foreground text-xs">Reason</dt>
+            <dd>“{reviewing.reason}”</dd>
+          </div>{/if}
       </dl>
 
-      <form id="approve-refund" novalidate class="grid gap-3" onsubmit={(e: SubmitEvent) => { e.preventDefault(); approve(reviewing!) }}>
+      <form
+        id="approve-refund"
+        novalidate
+        class="grid gap-3"
+        onsubmit={(e: SubmitEvent) => {
+          e.preventDefault()
+          approve(reviewing!)
+        }}
+      >
         <div class="flex items-baseline justify-between">
           <Label for="refund-amount">Amount to refund</Label>
           <span class="text-muted-foreground text-xs">Paid {money(max)}</span>
@@ -156,20 +207,39 @@
               type="button"
               aria-pressed={approveForm.amountCents === preset.cents}
               onclick={() => (approveForm.amountCents = preset.cents)}
-              class={['rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition-[background-color,transform] active:scale-95', approveForm.amountCents === preset.cents ? 'bg-primary text-primary-foreground ring-primary' : 'ring-input hover:bg-muted']}
-            >{preset.label} · {money(preset.cents)}</button>
+              class={[
+                'rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition-[background-color,transform] active:scale-95',
+                approveForm.amountCents === preset.cents ? 'bg-primary text-primary-foreground ring-primary' : 'ring-input hover:bg-muted',
+              ]}>{preset.label} · {money(preset.cents)}</button
+            >
           {/each}
         </div>
-        {#if approveForm.errors.amountCents}<p class="text-destructive animate-rise text-sm" role="alert">{approveForm.errors.amountCents}</p>{/if}
+        {#if approveForm.errors.amountCents}<p class="text-destructive animate-rise text-sm" role="alert">
+            {approveForm.errors.amountCents}
+          </p>{/if}
         <p class="text-muted-foreground text-xs">Approving locks the amount; mark it paid from the decision log once the money is out.</p>
       </form>
 
-      <form class="grid gap-2 border-t pt-5" onsubmit={(e: SubmitEvent) => { e.preventDefault(); reject(reviewing!) }}>
+      <form
+        class="grid gap-2 border-t pt-5"
+        onsubmit={(e: SubmitEvent) => {
+          e.preventDefault()
+          reject(reviewing!)
+        }}
+      >
         <Label for="refund-note">Or reject with a note</Label>
         <Textarea id="refund-note" bind:value={rejectForm.note} placeholder="Why this refund is rejected" maxlength="200" rows={2} />
         {#if rejectForm.errors.note}<p class="text-destructive text-sm" role="alert">{rejectForm.errors.note}</p>{/if}
-        <Button type="submit" variant="outline" class="hover:text-destructive w-fit" disabled={rejectForm.processing || !rejectForm.note.trim()}>
-          {#if rejectForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<ThumbsDown class="size-4" aria-hidden="true" />{/if} Reject refund
+        <Button
+          type="submit"
+          variant="outline"
+          class="hover:text-destructive w-fit"
+          disabled={rejectForm.processing || !rejectForm.note.trim()}
+        >
+          {#if rejectForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<ThumbsDown
+              class="size-4"
+              aria-hidden="true"
+            />{/if} Reject refund
         </Button>
       </form>
     </div>

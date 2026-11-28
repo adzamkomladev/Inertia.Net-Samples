@@ -6,7 +6,10 @@ export function tooltipHtml(config: ChartConfig, label: (x: number | Date) => st
     const source = data && typeof data === 'object' && 'data' in data ? data.data : data
     const rows = Object.entries(source ?? {})
       .filter(([key]) => key in config)
-      .map(([key, value]) => `<div class="flex w-full items-center gap-2"><div class="h-2.5 w-2.5 shrink-0 rounded-xs" style="background-color:${config[key]!.color}"></div><span class="text-muted-foreground flex-1">${config[key]!.label}</span><span class="text-foreground font-mono font-medium tabular-nums">${Number(value).toLocaleString()}</span></div>`)
+      .map(
+        ([key, value]) =>
+          `<div class="flex w-full items-center gap-2"><div class="h-2.5 w-2.5 shrink-0 rounded-xs" style="background-color:${config[key]!.color}"></div><span class="text-muted-foreground flex-1">${config[key]!.label}</span><span class="text-foreground font-mono font-medium tabular-nums">${Number(value).toLocaleString()}</span></div>`,
+      )
       .join('')
     return `<div class="border-border/50 bg-background grid min-w-[8rem] items-start gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs shadow-xl"><div class="font-medium">${label(x)}</div><div class="grid gap-1.5">${rows}</div></div>`
   }

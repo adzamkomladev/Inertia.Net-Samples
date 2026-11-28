@@ -11,14 +11,12 @@ public sealed class CrmService(AppDb db)
         string? cursor,
         int? organizationId = null,
         int perPage = 15,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         var offset = int.TryParse(cursor, out var parsed) && parsed > 0 ? parsed : 0;
 
-        var query = db.Contacts
-            .AsNoTracking()
-            .Include(c => c.Organization)
-            .AsQueryable();
+        var query = db.Contacts.AsNoTracking().Include(c => c.Organization).AsQueryable();
 
         if (organizationId is { } id)
         {
@@ -29,9 +27,10 @@ public sealed class CrmService(AppDb db)
         {
             var term = search.Trim();
             query = query.Where(c =>
-                EF.Functions.Like(c.FirstName, $"%{term}%") ||
-                EF.Functions.Like(c.LastName, $"%{term}%") ||
-                (c.Email != null && EF.Functions.Like(c.Email, $"%{term}%")));
+                EF.Functions.Like(c.FirstName, $"%{term}%")
+                || EF.Functions.Like(c.LastName, $"%{term}%")
+                || (c.Email != null && EF.Functions.Like(c.Email, $"%{term}%"))
+            );
         }
 
         if (favorite)
@@ -58,13 +57,15 @@ public sealed class CrmService(AppDb db)
 
         return new CursorPage<ContactDto>(
             new CursorData<ContactDto> { Data = rows.Select(c => c.ToDto()).ToList() },
-            ScrollMetadata.FromCursor(offset == 0 ? null : offset.ToString(), previous, next));
+            ScrollMetadata.FromCursor(offset == 0 ? null : offset.ToString(), previous, next)
+        );
     }
 
     public async Task<Paginated<OrganizationDto>> OrganizationsAsync(
         string? search,
         int page,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default
+    )
     {
         page = Math.Max(1, page);
         const int perPage = 20;
@@ -131,53 +132,93 @@ public sealed class CrmService(AppDb db)
 
         for (var i = 1; i <= lastPage; i++)
         {
-            links.Add(new PaginationLink { Url = Url(i), Label = i.ToString(), Active = i == page });
+            links.Add(
+                new PaginationLink
+                {
+                    Url = Url(i),
+                    Label = i.ToString(),
+                    Active = i == page,
+                }
+            );
         }
 
-        links.Add(new PaginationLink
-        {
-            Url = page < lastPage ? Url(page + 1) : null,
-            Label = "Next &raquo;",
-            Active = false,
-        });
+        links.Add(
+            new PaginationLink
+            {
+                Url = page < lastPage ? Url(page + 1) : null,
+                Label = "Next &raquo;",
+                Active = false,
+            }
+        );
 
         return links;
     }
 
-    public async Task<ContactDto?> ContactAsync(int id, CancellationToken cancellationToken = default) =>
-        (await db.Contacts.AsNoTracking().Include(c => c.Organization)
-            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken))?.ToDto();
+    public async Task<ContactDto?> ContactAsync(
+        int id,
+        CancellationToken cancellationToken = default
+    ) =>
+        (
+            await db
+                .Contacts.AsNoTracking()
+                .Include(c => c.Organization)
+                .FirstOrDefaultAsync(c => c.Id == id, cancellationToken)
+        )?.ToDto();
 
-    public async Task<List<NoteDto>> NotesAsync(int contactId, CancellationToken cancellationToken = default) =>
-        (await db.Notes.AsNoTracking()
-            .Include(n => n.User)
-            .Where(n => n.ContactId == contactId)
-            .OrderByDescending(n => n.CreatedAt)
-            .ThenByDescending(n => n.Id)
-            .ToListAsync(cancellationToken))
-        .Select(n => n.ToDto())
-        .ToList();
+    public async Task<List<NoteDto>> NotesAsync(
+        int contactId,
+        CancellationToken cancellationToken = default
+    ) =>
+        (
+            await db
+                .Notes.AsNoTracking()
+                .Include(n => n.User)
+                .Where(n => n.ContactId == contactId)
+                .OrderByDescending(n => n.CreatedAt)
+                .ThenByDescending(n => n.Id)
+                .ToListAsync(cancellationToken)
+        )
+            .Select(n => n.ToDto())
+            .ToList();
 
-    public async Task<List<NoteDto>> RecentNotesAsync(int limit = 10, CancellationToken cancellationToken = default) =>
-        (await db.Notes.AsNoTracking()
-            .Include(n => n.Contact)
-            .Include(n => n.User)
-            .OrderByDescending(n => n.CreatedAt)
-            .ThenByDescending(n => n.Id)
-            .Take(limit)
-            .ToListAsync(cancellationToken))
-        .Select(n => n.ToDto())
-        .ToList();
+    public async Task<List<NoteDto>> RecentNotesAsync(
+        int limit = 10,
+        CancellationToken cancellationToken = default
+    ) =>
+        (
+            await db
+                .Notes.AsNoTracking()
+                .Include(n => n.Contact)
+                .Include(n => n.User)
+                .OrderByDescending(n => n.CreatedAt)
+                .ThenByDescending(n => n.Id)
+                .Take(limit)
+                .ToListAsync(cancellationToken)
+        )
+            .Select(n => n.ToDto())
+            .ToList();
 
-    public async Task<List<OrganizationDto>> OrganizationOptionsAsync(CancellationToken cancellationToken = default) =>
-        await db.Organizations.AsNoTracking()
+    public async Task<List<OrganizationDto>> OrganizationOptionsAsync(
+        CancellationToken cancellationToken = default
+    ) =>
+        await db
+            .Organizations.AsNoTracking()
             .OrderBy(o => o.Name)
             .ThenBy(o => o.Id)
-            .Select(o => new OrganizationDto { Id = o.Id, Name = o.Name, CreatedAt = o.CreatedAt })
+            .Select(o => new OrganizationDto
+            {
+                Id = o.Id,
+                Name = o.Name,
+                CreatedAt = o.CreatedAt,
+            })
             .ToListAsync(cancellationToken);
 
-    public async Task<OrganizationDto?> OrganizationAsync(int id, CancellationToken cancellationToken = default) =>
-        await db.Organizations.AsNoTracking()
+    public async Task<OrganizationDto?> OrganizationAsync(
+        int id,
+        CancellationToken cancellationToken = default
+    ) =>
+        await db
+            .Organizations.AsNoTracking()
             .Where(o => o.Id == id)
             .Select(o => new OrganizationDto
             {

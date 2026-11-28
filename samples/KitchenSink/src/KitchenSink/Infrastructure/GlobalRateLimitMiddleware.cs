@@ -12,10 +12,12 @@ public sealed class GlobalRateLimitMiddleware(RequestDelegate next, IConfigurati
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!config.GetValue("Demo:GlobalRateLimit", true)
+        if (
+            !config.GetValue("Demo:GlobalRateLimit", true)
             || context.Request.Path.StartsWithSegments("/build")
             || context.Request.Path.StartsWithSegments("/inertia-live")
-            || context.Request.Path.StartsWithSegments("/health"))
+            || context.Request.Path.StartsWithSegments("/health")
+        )
         {
             await next(context);
             return;
@@ -25,7 +27,9 @@ public sealed class GlobalRateLimitMiddleware(RequestDelegate next, IConfigurati
         var limit = partial
             ? config.GetValue("Demo:PartialRateLimit", 600)
             : config.GetValue("Demo:GlobalRateLimitPerMinute", 120);
-        var key = (partial ? "partial|" : "full|") + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+        var key =
+            (partial ? "partial|" : "full|")
+            + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown");
         var bucket = _buckets.GetOrAdd(key, _ => new Bucket());
         var now = DateTimeOffset.UtcNow;
 
@@ -44,7 +48,11 @@ public sealed class GlobalRateLimitMiddleware(RequestDelegate next, IConfigurati
         if (count > limit)
         {
             context.Response.Headers.RetryAfter = "60";
-            await Inertia.Net.Inertia.Render("ErrorPage", new { status = StatusCodes.Status429TooManyRequests })
+            await Inertia
+                .Net.Inertia.Render(
+                    "ErrorPage",
+                    new { status = StatusCodes.Status429TooManyRequests }
+                )
                 .WithStatusCode(StatusCodes.Status429TooManyRequests)
                 .ExecuteAsync(context);
             return;

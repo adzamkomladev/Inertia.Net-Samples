@@ -15,4 +15,10 @@ export function debounce<T extends (...args: never[]) => void>(fn: T, delay: num
 }
 
 /** "Casey Reed" → "CR": avatar fallbacks. */
-export const initials = (name: string) => name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()

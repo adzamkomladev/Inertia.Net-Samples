@@ -1,6 +1,6 @@
+using Inertia.Net;
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Data;
-using Inertia.Net;
 
 namespace TechLandier.Features;
 
@@ -25,13 +25,22 @@ public sealed class Alert
     public required string Kind { get; set; }
     public required string Title { get; set; }
     public required string Body { get; set; }
+
     /// In-app destination, e.g. "/account/orders/TL-2026-00001".
     public string? Href { get; set; }
     public DateTime? ReadAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-public sealed record AlertRow(Guid Id, string Kind, string Title, string Body, string? Href, DateTime? ReadAt, DateTime CreatedAt);
+public sealed record AlertRow(
+    Guid Id,
+    string Kind,
+    string Title,
+    string Body,
+    string? Href,
+    DateTime? ReadAt,
+    DateTime CreatedAt
+);
 
 public sealed record NotificationSummary(int UnreadCount, List<AlertRow> Items);
 
@@ -41,5 +50,6 @@ public sealed record NotificationSummary(int UnreadCount, List<AlertRow> Items);
 /// </summary>
 public static class UserEvents
 {
-    public static LiveEvent Notification(Guid userId) => new("Notification", LiveChannel.Private($"users.{userId}"));
+    public static LiveEvent Notification(Guid userId) =>
+        new("Notification", LiveChannel.Private($"users.{userId}"));
 }

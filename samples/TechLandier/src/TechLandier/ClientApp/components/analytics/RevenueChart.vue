@@ -4,8 +4,12 @@ import { CurveType } from '@unovis/ts'
 import { VisArea, VisAxis, VisLine, VisXYContainer } from '@unovis/vue'
 import { useMounted } from '@vueuse/core'
 import {
-  ChartContainer, ChartCrosshair, ChartTooltip, ChartTooltipContent,
-  componentToString, type ChartConfig,
+  ChartContainer,
+  ChartCrosshair,
+  ChartTooltip,
+  ChartTooltipContent,
+  componentToString,
+  type ChartConfig,
 } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
 import { moneyWhole } from '@/lib/money'
@@ -39,8 +43,22 @@ const hasData = computed(() => props.series.length > 0)
   <ChartContainer v-if="mounted && hasData" :config="config" class="aspect-auto w-full" :class="height">
     <VisXYContainer :data="series" :margin="{ left: 8, right: 8, top: 4 }" :y-domain="[0, undefined]" :svg-defs="defs">
       <VisArea :x="x" :y="(d: RevenueSeriesPoint) => d.revenue" color="url(#fill-revenue)" :opacity="1" :curve-type="CurveType.MonotoneX" />
-      <VisLine :x="x" :y="(d: RevenueSeriesPoint) => d.revenue" color="var(--color-revenue)" :line-width="1.75" :curve-type="CurveType.MonotoneX" />
-      <VisAxis type="x" :x="x" :tick-format="tickFormat" :num-ticks="Math.min(series.length, 7)" :grid-line="false" :tick-line="false" :domain-line="false" />
+      <VisLine
+        :x="x"
+        :y="(d: RevenueSeriesPoint) => d.revenue"
+        color="var(--color-revenue)"
+        :line-width="1.75"
+        :curve-type="CurveType.MonotoneX"
+      />
+      <VisAxis
+        type="x"
+        :x="x"
+        :tick-format="tickFormat"
+        :num-ticks="Math.min(series.length, 7)"
+        :grid-line="false"
+        :tick-line="false"
+        :domain-line="false"
+      />
       <VisAxis type="y" :num-ticks="4" :tick-format="(v: number) => moneyWhole(v)" :domain-line="false" :tick-line="false" />
       <ChartTooltip />
       <ChartCrosshair :template="tooltip" :y="(d: RevenueSeriesPoint) => d.revenue" :color="['var(--color-revenue)']" />

@@ -37,7 +37,7 @@ shown up front, rider delivery with honest ETAs, and after-sale care (warranty, 
 ## Operating Context
 
 - Home, product, deals and catalog pages are server-rendered and cached; account and admin pages render on the client.
-- Order, delivery and alert changes arrive live (SignalR); email covers verification, order receipts, installment
+- Order, delivery and alert changes arrive live (SSE live props, with SignalR for raw toasts); email covers verification, order receipts, installment
   notices and support/care updates; receipts and statements download as PDF.
 - Demo data: 120 products, 400 orders, 60 BNPL plans (`--seed-demo`); demo logins
   `inertia.demo42.techlandier.admin@yopmail.com` and `inertia.demo42.techlandier.customer@yopmail.com`.

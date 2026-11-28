@@ -28,12 +28,17 @@ const payLabel = (method: string) => method.replace(/_/g, ' ')
 const statusModel = computed({
   get: () => props.statusFilter || 'any',
   set: (value) =>
-    router.get('/admin/orders', { status: value === 'any' ? undefined : value, q: searchTerm.value || undefined }, { preserveScroll: true, preserveState: true }),
+    router.get(
+      '/admin/orders',
+      { status: value === 'any' ? undefined : value, q: searchTerm.value || undefined },
+      { preserveScroll: true, preserveState: true },
+    ),
 })
 const statusOptions = [{ value: 'any', label: 'Any status' }, ...statuses]
 const payment = (row: AdminOrderRow) => paymentLook(row.status, row.paymentStatus, row.plan)
 /** The delivery badge repeats the order status once the order is delivered. */
-const showDelivery = (row: AdminOrderRow) => !!row.delivery && statusLabel('delivery', row.delivery.status) !== statusLabel('order', row.status)
+const showDelivery = (row: AdminOrderRow) =>
+  !!row.delivery && statusLabel('delivery', row.delivery.status) !== statusLabel('order', row.status)
 const otherRecipient = (row: AdminOrderRow) => (row.recipientName && row.recipientName !== row.customerName ? row.recipientName : null)
 const search = (e: Event) => {
   e.preventDefault()
@@ -49,7 +54,12 @@ const search = (e: Event) => {
 
     <div class="surface overflow-hidden">
       <div class="flex flex-col gap-3 border-b p-3 lg:flex-row lg:items-center">
-        <SegmentedControl v-model="statusModel" label="Filter by status" class="scrollbar-none max-w-full overflow-x-auto" :options="statusOptions" />
+        <SegmentedControl
+          v-model="statusModel"
+          label="Filter by status"
+          class="scrollbar-none max-w-full overflow-x-auto"
+          :options="statusOptions"
+        />
         <form class="relative lg:ml-auto lg:w-72" @submit="search">
           <Search class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden="true" />
           <Input v-model="searchTerm" type="search" class="pl-9" placeholder="Number, customer or email…" aria-label="Search orders" />
@@ -80,7 +90,12 @@ const search = (e: Event) => {
           <span v-if="otherRecipient(row)" class="text-muted-foreground block truncate text-xs">Ship to {{ otherRecipient(row) }}</span>
         </template>
         <template #cell-payment="{ row }">
-          <StatusBadge v-if="payment(row)" :status="payment(row)!.status" :kind="payment(row)!.kind" :label="payment(row)!.label || undefined" />
+          <StatusBadge
+            v-if="payment(row)"
+            :status="payment(row)!.status"
+            :kind="payment(row)!.kind"
+            :label="payment(row)!.label || undefined"
+          />
           <span v-else class="text-muted-foreground text-xs">Never paid</span>
           <span class="text-muted-foreground mt-0.5 block text-xs capitalize">{{ payLabel(row.paymentMethod) }}</span>
         </template>
@@ -103,7 +118,12 @@ const search = (e: Event) => {
             </span>
             <span class="flex flex-wrap items-center gap-1.5 pb-1">
               <StatusBadge :status="row.status" kind="order" />
-              <StatusBadge v-if="payment(row) && (payment(row)!.kind === 'plan' || row.paymentStatus !== 'paid')" :status="payment(row)!.status" :kind="payment(row)!.kind" :label="payment(row)!.label || undefined" />
+              <StatusBadge
+                v-if="payment(row) && (payment(row)!.kind === 'plan' || row.paymentStatus !== 'paid')"
+                :status="payment(row)!.status"
+                :kind="payment(row)!.kind"
+                :label="payment(row)!.label || undefined"
+              />
               <StatusBadge v-if="showDelivery(row)" :status="row.delivery!.status" kind="delivery" />
               <span class="text-muted-foreground ml-auto text-xs">{{ fmtDate(row.createdAt, true) }}</span>
             </span>

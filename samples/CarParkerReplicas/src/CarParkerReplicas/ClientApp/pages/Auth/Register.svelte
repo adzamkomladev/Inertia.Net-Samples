@@ -18,19 +18,30 @@
 
   const form = useForm('post', '/register', { name: '', email: '', password: '', passwordConfirmation: '' })
 
-  const submit = () =>
-    form.submit({ onError: () => form.reset('password', 'passwordConfirmation') })
+  const submit = () => form.submit({ onError: () => form.reset('password', 'passwordConfirmation') })
 </script>
 
 <PageTitle title="Sign up" />
 <h1 class="font-display text-2xl font-semibold tracking-tight">Create your account</h1>
 <p class="text-muted-foreground mt-1 text-sm">We will send a link to verify your e-mail before your first booking.</p>
-<form novalidate class="mt-8 grid gap-4" onsubmit={(event: SubmitEvent) => { event.preventDefault(); submit() }}>
+<form
+  novalidate
+  class="mt-8 grid gap-4"
+  onsubmit={(event: SubmitEvent) => {
+    event.preventDefault()
+    submit()
+  }}
+>
   {#each fields as f (f.name)}
     <div class="grid gap-2">
       <Label for={f.name}>{f.label}</Label>
       <Input
-        id={f.name} bind:value={form[f.name]} type={f.type} autocomplete={f.autocomplete} autofocus={f.name === 'name'} required
+        id={f.name}
+        bind:value={form[f.name]}
+        type={f.type}
+        autocomplete={f.autocomplete}
+        autofocus={f.name === 'name'}
+        required
         aria-invalid={form.invalid(f.name)}
         aria-describedby={form.errors[f.name] ? `${f.name}-error` : undefined}
         onchange={() => form.validate(f.name)}

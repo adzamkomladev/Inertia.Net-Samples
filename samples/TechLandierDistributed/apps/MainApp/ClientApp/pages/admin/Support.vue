@@ -1,7 +1,21 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
-import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Clock, Hourglass, Loader2, Mail, MessageSquare, Package, Send, TicketCheck, XCircle } from '@lucide/vue'
+import {
+  ArrowLeft,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Hourglass,
+  Loader2,
+  Mail,
+  MessageSquare,
+  Package,
+  Send,
+  TicketCheck,
+  XCircle,
+} from '@lucide/vue'
 import DataTable from '@/components/DataTable.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -32,10 +46,16 @@ const FILTERS = [
 ]
 const loading = ref(false)
 const go = (filter: string, page = 1) =>
-  router.get('/admin/support', { ...(filter === 'all' ? {} : { filter }), ...(page > 1 ? { page } : {}) }, {
-    preserveScroll: true, preserveState: true,
-    onStart: () => (loading.value = true), onFinish: () => (loading.value = false),
-  })
+  router.get(
+    '/admin/support',
+    { ...(filter === 'all' ? {} : { filter }), ...(page > 1 ? { page } : {}) },
+    {
+      preserveScroll: true,
+      preserveState: true,
+      onStart: () => (loading.value = true),
+      onFinish: () => (loading.value = false),
+    },
+  )
 const filterModel = computed({ get: () => props.filter, set: (v: string) => go(v) })
 
 const isDone = (status: string) => status === 'resolved' || status === 'closed'
@@ -56,7 +76,11 @@ function decide(action: string) {
   deciding.value = action
   decideForm
     .transform((d) => ({ action, note: d.note }))
-    .post(`/admin/support/${props.ticket.id}`, { preserveScroll: true, onSuccess: () => decideForm.reset(), onFinish: () => (deciding.value = null) })
+    .post(`/admin/support/${props.ticket.id}`, {
+      preserveScroll: true,
+      onSuccess: () => decideForm.reset(),
+      onFinish: () => (deciding.value = null),
+    })
 }
 </script>
 
@@ -65,12 +89,18 @@ function decide(action: string) {
 
   <!-- single ticket -->
   <div v-if="props.ticket" class="flex flex-col gap-6">
-    <Link href="/admin/support" prefetch class="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm transition-colors pointer-coarse:min-h-11">
+    <Link
+      href="/admin/support"
+      prefetch
+      class="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm transition-colors pointer-coarse:min-h-11"
+    >
       <ArrowLeft class="size-4" aria-hidden="true" /> Inbox
     </Link>
     <PageHeader :title="props.ticket.subject">
       <template #description>
-        <span class="price">{{ props.ticket.number }}</span> · <span class="capitalize">{{ props.ticket.category.replace(/_/g, ' ') }}</span> · opened <RelativeTime :iso="props.ticket.createdAt" />
+        <span class="price">{{ props.ticket.number }}</span> ·
+        <span class="capitalize">{{ props.ticket.category.replace(/_/g, ' ') }}</span> · opened
+        <RelativeTime :iso="props.ticket.createdAt" />
       </template>
       <template #actions>
         <StatusBadge :status="props.ticket.status" kind="ticket-admin" />
@@ -86,9 +116,15 @@ function decide(action: string) {
         <form v-if="props.ticket.status !== 'closed'" class="bg-muted/30 space-y-2 border-t p-4" @submit.prevent="reply">
           <Label for="admin-reply" class="sr-only">Reply to the customer</Label>
           <Textarea
-            id="admin-reply" v-model="replyForm.message" rows="3" maxlength="1500" class="bg-card" :aria-invalid="!!replyForm.errors.message"
+            id="admin-reply"
+            v-model="replyForm.message"
+            rows="3"
+            maxlength="1500"
+            class="bg-card"
+            :aria-invalid="!!replyForm.errors.message"
             :placeholder="isDone(props.ticket.status) ? 'Replying re-opens this resolved ticket…' : `Reply to ${who(props.ticket)}…`"
-            @keydown.ctrl.enter="reply" @keydown.meta.enter="reply"
+            @keydown.ctrl.enter="reply"
+            @keydown.meta.enter="reply"
           />
           <div class="flex items-center gap-2">
             <FieldError :message="replyForm.errors.message" />
@@ -104,16 +140,40 @@ function decide(action: string) {
         <section class="surface space-y-3 p-4 text-sm">
           <h2 class="font-semibold">Details</h2>
           <dl class="space-y-2.5">
-            <div class="flex items-center justify-between gap-3"><dt class="text-muted-foreground flex items-center gap-1.5"><Clock class="size-3.5" aria-hidden="true" />Response due</dt><dd><SlaDue :due-at="props.ticket.dueAt" :done="isDone(props.ticket.status) || !!props.ticket.firstResponseAt" :paused="props.ticket.status === 'pending_customer'" /></dd></div>
-            <div class="flex items-center justify-between gap-3"><dt class="text-muted-foreground flex items-center gap-1.5"><MessageSquare class="size-3.5" aria-hidden="true" />First response</dt><dd>{{ props.ticket.firstResponseAt ? fmtDateTime(props.ticket.firstResponseAt) : '—' }}</dd></div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-muted-foreground flex items-center gap-1.5"><Clock class="size-3.5" aria-hidden="true" />Response due</dt>
+              <dd>
+                <SlaDue
+                  :due-at="props.ticket.dueAt"
+                  :done="isDone(props.ticket.status) || !!props.ticket.firstResponseAt"
+                  :paused="props.ticket.status === 'pending_customer'"
+                />
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-muted-foreground flex items-center gap-1.5">
+                <MessageSquare class="size-3.5" aria-hidden="true" />First response
+              </dt>
+              <dd>{{ props.ticket.firstResponseAt ? fmtDateTime(props.ticket.firstResponseAt) : '—' }}</dd>
+            </div>
             <div v-if="props.ticket.orderNumber" class="flex items-center justify-between gap-3">
               <dt class="text-muted-foreground flex items-center gap-1.5"><Package class="size-3.5" aria-hidden="true" />Order</dt>
-              <dd><Link :href="`/admin/orders/${props.ticket.orderNumber}`" class="text-primary price inline-flex items-center hover:underline pointer-coarse:min-h-11">{{ props.ticket.orderNumber }}</Link></dd>
+              <dd>
+                <Link
+                  :href="`/admin/orders/${props.ticket.orderNumber}`"
+                  class="text-primary price inline-flex items-center hover:underline pointer-coarse:min-h-11"
+                  >{{ props.ticket.orderNumber }}</Link
+                >
+              </dd>
             </div>
           </dl>
           <div class="border-t pt-3">
             <p class="font-medium">{{ who(props.ticket) }}</p>
-            <a v-if="props.ticket.customerEmail ?? props.ticket.guestEmail" :href="`mailto:${props.ticket.customerEmail ?? props.ticket.guestEmail}`" class="text-muted-foreground hover:text-foreground flex items-center gap-1.5 text-xs break-all pointer-coarse:min-h-11">
+            <a
+              v-if="props.ticket.customerEmail ?? props.ticket.guestEmail"
+              :href="`mailto:${props.ticket.customerEmail ?? props.ticket.guestEmail}`"
+              class="text-muted-foreground hover:text-foreground flex items-center gap-1.5 text-xs break-all pointer-coarse:min-h-11"
+            >
               <Mail class="size-3.5 shrink-0" aria-hidden="true" />{{ props.ticket.customerEmail ?? props.ticket.guestEmail }}
             </a>
           </div>
@@ -125,14 +185,35 @@ function decide(action: string) {
           <Textarea id="decide-note" v-model="decideForm.note" rows="2" maxlength="200" placeholder="Private note (optional)" />
           <FieldError :message="decideForm.errors.note ?? (decideForm.errors as Record<string, string>).action" />
           <div class="grid gap-2">
-            <Button size="sm" variant="secondary" class="pointer-coarse:h-11" :disabled="deciding !== null || isDone(props.ticket.status)" @click="decide('resolve')">
-              <Loader2 v-if="deciding === 'resolve'" class="animate-spin" aria-hidden="true" /><CheckCheck v-else aria-hidden="true" /> Mark resolved
+            <Button
+              size="sm"
+              variant="secondary"
+              class="pointer-coarse:h-11"
+              :disabled="deciding !== null || isDone(props.ticket.status)"
+              @click="decide('resolve')"
+            >
+              <Loader2 v-if="deciding === 'resolve'" class="animate-spin" aria-hidden="true" /><CheckCheck v-else aria-hidden="true" /> Mark
+              resolved
             </Button>
-            <Button size="sm" variant="outline" class="pointer-coarse:h-11" :disabled="deciding !== null || props.ticket.status !== 'open'" @click="decide('pending')">
-              <Loader2 v-if="deciding === 'pending'" class="animate-spin" aria-hidden="true" /><Hourglass v-else aria-hidden="true" /> Waiting on customer
+            <Button
+              size="sm"
+              variant="outline"
+              class="pointer-coarse:h-11"
+              :disabled="deciding !== null || props.ticket.status !== 'open'"
+              @click="decide('pending')"
+            >
+              <Loader2 v-if="deciding === 'pending'" class="animate-spin" aria-hidden="true" /><Hourglass v-else aria-hidden="true" />
+              Waiting on customer
             </Button>
-            <Button size="sm" variant="ghost" class="text-destructive hover:text-destructive pointer-coarse:h-11" :disabled="deciding !== null" @click="decide('close')">
-              <Loader2 v-if="deciding === 'close'" class="animate-spin" aria-hidden="true" /><XCircle v-else aria-hidden="true" /> Close without reply
+            <Button
+              size="sm"
+              variant="ghost"
+              class="text-destructive hover:text-destructive pointer-coarse:h-11"
+              :disabled="deciding !== null"
+              @click="decide('close')"
+            >
+              <Loader2 v-if="deciding === 'close'" class="animate-spin" aria-hidden="true" /><XCircle v-else aria-hidden="true" /> Close
+              without reply
             </Button>
           </div>
         </section>
@@ -142,15 +223,28 @@ function decide(action: string) {
 
   <!-- inbox -->
   <div v-else class="flex flex-col gap-6">
-    <PageHeader title="Support" description="Most urgent first: overdue tickets lead, then by response deadline. A reply re-opens a resolved ticket." />
+    <PageHeader
+      title="Support"
+      description="Most urgent first: overdue tickets lead, then by response deadline. A reply re-opens a resolved ticket."
+    />
 
     <section class="surface overflow-hidden">
       <div class="border-b p-3">
-        <SegmentedControl v-model="filterModel" label="Ticket filter" class="scrollbar-none max-w-full overflow-x-auto" :options="FILTERS" />
+        <SegmentedControl
+          v-model="filterModel"
+          label="Ticket filter"
+          class="scrollbar-none max-w-full overflow-x-auto"
+          :options="FILTERS"
+        />
       </div>
       <DataTable
-        v-if="props.tickets?.data?.length" bare row-key="id" :rows="props.tickets.data" :row-href="(t: any) => `/admin/support/${t.number}`"
-        :class="loading && 'opacity-60'" class="transition-opacity"
+        v-if="props.tickets?.data?.length"
+        bare
+        row-key="id"
+        :rows="props.tickets.data"
+        :row-href="(t: any) => `/admin/support/${t.number}`"
+        :class="loading && 'opacity-60'"
+        class="transition-opacity"
         :columns="[
           { key: 'subject', label: 'Ticket', primary: true },
           { key: 'who', label: 'Customer' },
@@ -164,19 +258,49 @@ function decide(action: string) {
         </template>
         <template #cell-who="{ row: t }">
           <span class="text-foreground block truncate text-sm">{{ who(t) }}</span>
-          <span class="text-muted-foreground block truncate text-xs"><span class="capitalize">{{ t.category.replace(/_/g, ' ') }}</span> · {{ t.messageCount }} {{ t.messageCount === 1 ? 'message' : 'messages' }}</span>
+          <span class="text-muted-foreground block truncate text-xs"
+            ><span class="capitalize">{{ t.category.replace(/_/g, ' ') }}</span> · {{ t.messageCount }}
+            {{ t.messageCount === 1 ? 'message' : 'messages' }}</span
+          >
         </template>
         <template #cell-status="{ row: t }">
-          <span class="flex flex-wrap items-center gap-1.5"><StatusBadge :status="t.status" kind="ticket-admin" /><StatusBadge :status="t.priority" kind="priority" /></span>
+          <span class="flex flex-wrap items-center gap-1.5"
+            ><StatusBadge :status="t.status" kind="ticket-admin" /><StatusBadge :status="t.priority" kind="priority"
+          /></span>
         </template>
-        <template #cell-due="{ row: t }"><SlaDue :due-at="t.dueAt" :done="isDone(t.status) || !!t.firstResponseAt" :paused="t.status === 'pending_customer'" /></template>
+        <template #cell-due="{ row: t }"
+          ><SlaDue :due-at="t.dueAt" :done="isDone(t.status) || !!t.firstResponseAt" :paused="t.status === 'pending_customer'"
+        /></template>
       </DataTable>
-      <EmptyState v-else :icon="TicketCheck" :title="props.filter === 'all' ? 'Queue is clear' : 'Nothing here'" description="New complaints land here with a due-by clock based on their priority." />
+      <EmptyState
+        v-else
+        :icon="TicketCheck"
+        :title="props.filter === 'all' ? 'Queue is clear' : 'Nothing here'"
+        description="New complaints land here with a due-by clock based on their priority."
+      />
 
-      <nav v-if="props.tickets && (props.tickets.page > 1 || props.tickets.hasMore)" class="flex items-center justify-between border-t p-3" aria-label="Ticket pages">
-        <Button variant="ghost" size="sm" class="pointer-coarse:h-11" :disabled="props.tickets.page <= 1 || loading" @click="go(props.filter, props.tickets.page - 1)"><ChevronLeft /> Newer</Button>
+      <nav
+        v-if="props.tickets && (props.tickets.page > 1 || props.tickets.hasMore)"
+        class="flex items-center justify-between border-t p-3"
+        aria-label="Ticket pages"
+      >
+        <Button
+          variant="ghost"
+          size="sm"
+          class="pointer-coarse:h-11"
+          :disabled="props.tickets.page <= 1 || loading"
+          @click="go(props.filter, props.tickets.page - 1)"
+          ><ChevronLeft /> Newer</Button
+        >
         <span class="text-muted-foreground text-xs">Page {{ props.tickets.page }}</span>
-        <Button variant="ghost" size="sm" class="pointer-coarse:h-11" :disabled="!props.tickets.hasMore || loading" @click="go(props.filter, props.tickets.page + 1)">Older <ChevronRight /></Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          class="pointer-coarse:h-11"
+          :disabled="!props.tickets.hasMore || loading"
+          @click="go(props.filter, props.tickets.page + 1)"
+          >Older <ChevronRight
+        /></Button>
       </nav>
     </section>
   </div>

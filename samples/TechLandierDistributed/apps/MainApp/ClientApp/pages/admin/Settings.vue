@@ -45,7 +45,10 @@ function save() {
   <Head title="Store settings" />
 
   <form class="flex flex-col gap-6 pb-16" novalidate @submit.prevent="save">
-    <PageHeader title="Store settings" description="Contact details, opening hours and delivery windows customers see on the store and at checkout." />
+    <PageHeader
+      title="Store settings"
+      description="Contact details, opening hours and delivery windows customers see on the store and at checkout."
+    />
 
     <section class="surface grid gap-x-8 gap-y-6 p-5 sm:p-6 lg:grid-cols-[16rem_1fr]">
       <div class="space-y-1">
@@ -77,7 +80,9 @@ function save() {
     <section class="surface grid gap-x-8 gap-y-6 p-5 sm:p-6 lg:grid-cols-[16rem_1fr]">
       <div class="space-y-1">
         <h2 class="flex items-center gap-2 font-semibold"><Clock class="size-4" aria-hidden="true" /> Weekly schedule</h2>
-        <p class="text-muted-foreground text-sm">Orders can be placed any time. Fulfilment and support follow these hours; windows end on the same day.</p>
+        <p class="text-muted-foreground text-sm">
+          Orders can be placed any time. Fulfilment and support follow these hours; windows end on the same day.
+        </p>
       </div>
 
       <div class="min-w-0 space-y-4">
@@ -86,8 +91,19 @@ function save() {
             <Label for="store-zone">Time zone</Label>
             <Popover v-model:open="zoneOpen">
               <PopoverTrigger as-child>
-                <Button id="store-zone" type="button" variant="outline" role="combobox" :aria-expanded="zoneOpen" class="w-full justify-between rounded-md font-normal">
-                  <span class="flex min-w-0 items-center gap-2"><Globe class="text-muted-foreground" aria-hidden="true" /><span class="truncate">{{ form.timeZoneId || 'Choose a time zone' }}</span></span>
+                <Button
+                  id="store-zone"
+                  type="button"
+                  variant="outline"
+                  role="combobox"
+                  :aria-expanded="zoneOpen"
+                  class="w-full justify-between rounded-md font-normal"
+                >
+                  <span class="flex min-w-0 items-center gap-2"
+                    ><Globe class="text-muted-foreground" aria-hidden="true" /><span class="truncate">{{
+                      form.timeZoneId || 'Choose a time zone'
+                    }}</span></span
+                  >
                   <ChevronsUpDown class="text-muted-foreground" aria-hidden="true" />
                 </Button>
               </PopoverTrigger>
@@ -123,22 +139,32 @@ function save() {
           <div v-for="h in form.hours" :key="h.day" class="grid gap-3 px-4 py-3 md:grid-cols-[6.5rem_1fr_1fr] md:items-center md:gap-4">
             <p class="font-medium">{{ DAYS[h.day] }}</p>
 
-            <div v-for="kind in (['store', 'delivery'] as const)" :key="kind" class="flex min-h-10 items-center gap-3">
+            <div v-for="kind in ['store', 'delivery'] as const" :key="kind" class="flex min-h-10 items-center gap-3">
               <Switch
                 :model-value="kind === 'store' ? !h.closed : !h.deliveryClosed"
                 :aria-label="`${DAYS[h.day]} ${kind === 'store' ? 'store open' : 'deliveries available'}`"
-                @update:model-value="(v: boolean) => kind === 'store' ? (h.closed = !v) : (h.deliveryClosed = !v)"
+                @update:model-value="(v: boolean) => (kind === 'store' ? (h.closed = !v) : (h.deliveryClosed = !v))"
               />
               <span class="md:hidden text-muted-foreground w-16 text-xs">{{ kind === 'store' ? 'Store' : 'Delivery' }}</span>
-              <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-100" leave-to-class="opacity-0">
+              <Transition
+                mode="out-in"
+                enter-active-class="transition duration-200"
+                enter-from-class="opacity-0"
+                leave-active-class="transition duration-100"
+                leave-to-class="opacity-0"
+              >
                 <div v-if="kind === 'store' ? !h.closed : !h.deliveryClosed" class="flex items-center gap-1.5">
                   <Select v-model="h[kind === 'store' ? 'opens' : 'deliveryOpens']">
-                    <SelectTrigger size="sm" class="w-24 tabular-nums" :aria-label="`${DAYS[h.day]} ${kind} from`"><SelectValue /></SelectTrigger>
+                    <SelectTrigger size="sm" class="w-24 tabular-nums" :aria-label="`${DAYS[h.day]} ${kind} from`"
+                      ><SelectValue
+                    /></SelectTrigger>
                     <SelectContent class="max-h-64"><SelectItem v-for="t in TIMES" :key="t" :value="t">{{ t }}</SelectItem></SelectContent>
                   </Select>
                   <span class="text-muted-foreground text-xs">to</span>
                   <Select v-model="h[kind === 'store' ? 'closes' : 'deliveryCloses']">
-                    <SelectTrigger size="sm" class="w-24 tabular-nums" :aria-label="`${DAYS[h.day]} ${kind} until`"><SelectValue /></SelectTrigger>
+                    <SelectTrigger size="sm" class="w-24 tabular-nums" :aria-label="`${DAYS[h.day]} ${kind} until`"
+                      ><SelectValue
+                    /></SelectTrigger>
                     <SelectContent class="max-h-64"><SelectItem v-for="t in TIMES" :key="t" :value="t">{{ t }}</SelectItem></SelectContent>
                   </Select>
                 </div>
@@ -153,13 +179,26 @@ function save() {
 
     <!-- Unsaved-changes bar: appears only when something changed, so saving is always one tap away. -->
     <Transition
-      enter-active-class="transition duration-300 ease-(--ease-out-soft)" enter-from-class="translate-y-6 opacity-0"
-      leave-active-class="transition duration-200" leave-to-class="translate-y-6 opacity-0"
+      enter-active-class="transition duration-300 ease-(--ease-out-soft)"
+      enter-from-class="translate-y-6 opacity-0"
+      leave-active-class="transition duration-200"
+      leave-to-class="translate-y-6 opacity-0"
     >
       <div v-if="form.isDirty || form.processing" class="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:pl-64">
-        <div class="bg-foreground text-background shadow-raised flex w-full max-w-md items-center gap-3 rounded-full py-2 pr-2 pl-5" role="status">
+        <div
+          class="bg-foreground text-background shadow-raised flex w-full max-w-md items-center gap-3 rounded-full py-2 pr-2 pl-5"
+          role="status"
+        >
           <span class="flex-1 text-sm">Unsaved changes</span>
-          <Button type="button" size="sm" variant="ghost" class="hover:bg-background/10 text-background hover:text-background" :disabled="form.processing" @click="form.reset()"><Undo2 /> Discard</Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            class="hover:bg-background/10 text-background hover:text-background"
+            :disabled="form.processing"
+            @click="form.reset()"
+            ><Undo2 /> Discard</Button
+          >
           <Button type="submit" size="sm" variant="secondary" :disabled="form.processing">
             <Loader2 v-if="form.processing" class="animate-spin" aria-hidden="true" /> Save changes
           </Button>

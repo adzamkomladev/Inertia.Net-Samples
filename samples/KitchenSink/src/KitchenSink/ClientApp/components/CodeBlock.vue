@@ -41,11 +41,7 @@ const copied = ref(false);
 
 function dedent(raw: string) {
     const lines = raw.replace(/^\n/, '').replace(/\s+$/, '').split('\n');
-    const indent = Math.min(
-        ...lines
-            .filter((l) => l.trim())
-            .map((l) => l.match(/^(\s*)/)?.[1].length ?? 0),
-    );
+    const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^(\s*)/)?.[1].length ?? 0));
 
     return lines.map((l) => l.slice(indent)).join('\n');
 }
@@ -59,7 +55,7 @@ function copy() {
 
 <template>
     <div
-        class="group relative rounded-lg border border-black/10 bg-neutral-50 p-3 font-mono text-xs dark:border-white/10 dark:bg-neutral-900/80"
+        class="group relative min-w-0 max-w-full rounded-lg border border-black/10 bg-neutral-50 p-3 font-mono text-xs dark:border-white/10 dark:bg-neutral-900/80"
     >
         <button
             type="button"
@@ -70,7 +66,7 @@ function copy() {
             <Copy v-else class="size-3.5" />
         </button>
         <p v-if="title" class="font-semibold">{{ title }}</p>
-        <pre :class="{ 'mt-1': title }">{{ dedent(code ?? slotCode) }}</pre>
+        <pre class="overflow-x-auto" :class="{ 'mt-1': title }">{{ dedent(code ?? slotCode) }}</pre>
         <span v-if="slots.default" ref="slotRef" hidden><slot /></span>
     </div>
 </template>

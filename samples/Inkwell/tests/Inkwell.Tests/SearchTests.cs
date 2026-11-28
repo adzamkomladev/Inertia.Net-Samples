@@ -71,9 +71,14 @@ public class SearchIntegrationTests(BlogFactory f) : IClassFixture<BlogFactory>
         await c.CreatePostAsync("Unrelated", "other text");
 
         using var exact = await c.GetAsync($"/posts?q={word}");
-        await exact.AssertInertiaAsync(p => p.Where("q", word).Has("posts.data", 2, first => first.Etc()));
+        await exact.AssertInertiaAsync(p =>
+            p.Where("q", word).Has("posts.data", 2, first => first.Etc())
+        );
         var page = await (await c.GetAsync($"/posts?q={word}")).GetInertiaPageAsync();
-        var ids = page.Prop("posts.data")!.AsArray().Select(e => Guid.Parse((string)e!["id"]!)).ToList();
+        var ids = page.Prop("posts.data")!
+            .AsArray()
+            .Select(e => Guid.Parse((string)e!["id"]!))
+            .ToList();
         Assert.Contains(byTitle, ids);
         Assert.Contains(byBody, ids); // prefix: "{word}tail" matches "{word}*"
 

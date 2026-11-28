@@ -34,8 +34,16 @@ const rows = computed(() => (view.value === 'open' ? props.repairs.filter(isOpen
 
 const bookOpen = ref(false)
 const form = useForm({ deviceName: '', deviceSerial: '', problem: '', categoryId: '' })
-watch(bookOpen, (v) => { if (v) form.clearErrors() })
-const submit = () => form.post('/account/care/repairs', { onSuccess: () => { form.reset(); bookOpen.value = false } })
+watch(bookOpen, (v) => {
+  if (v) form.clearErrors()
+})
+const submit = () =>
+  form.post('/account/care/repairs', {
+    onSuccess: () => {
+      form.reset()
+      bookOpen.value = false
+    },
+  })
 </script>
 
 <template>
@@ -43,7 +51,11 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
 
   <!-- detail -->
   <div v-if="props.repair" class="flex flex-col gap-6">
-    <Link href="/account/care/repairs" prefetch class="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm transition-colors">
+    <Link
+      href="/account/care/repairs"
+      prefetch
+      class="text-muted-foreground hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm transition-colors"
+    >
       <ArrowLeft class="size-4" aria-hidden="true" /> All repairs
     </Link>
     <PageHeader :title="props.repair.deviceName">
@@ -80,7 +92,13 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
       <h2 class="mb-4 font-semibold">Updates</h2>
       <ol class="relative space-y-5 before:absolute before:inset-y-1 before:left-[5px] before:w-px before:bg-border">
         <li v-for="(h, i) in [...props.history].reverse()" :key="i" class="relative pl-6">
-          <span :class="['absolute top-1.5 left-0 size-[11px] rounded-full border-2 border-card', i === 0 ? 'bg-primary' : 'bg-muted-foreground/40']" aria-hidden="true" />
+          <span
+            :class="[
+              'absolute top-1.5 left-0 size-[11px] rounded-full border-2 border-card',
+              i === 0 ? 'bg-primary' : 'bg-muted-foreground/40',
+            ]"
+            aria-hidden="true"
+          />
           <div class="flex flex-wrap items-center gap-2">
             <StatusBadge :status="h.status" kind="repair" />
             <span class="text-muted-foreground text-xs">{{ fmtDateTime(h.at) }}</span>
@@ -93,19 +111,32 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
 
   <!-- list -->
   <div v-else class="flex flex-col gap-6">
-    <PageHeader title="Repairs" description="You get a quote first and we only repair what you approve. Every status change shows up in your alerts.">
-      <template #actions><Button @click="bookOpen = true"><Plus /> Book a repair</Button></template>
+    <PageHeader
+      title="Repairs"
+      description="You get a quote first and we only repair what you approve. Every status change shows up in your alerts."
+    >
+      <template #actions
+        ><Button @click="bookOpen = true"><Plus /> Book a repair</Button></template
+      >
     </PageHeader>
 
     <section class="surface overflow-hidden">
       <div v-if="props.repairs.length" class="border-b p-3">
         <SegmentedControl
-          v-model="view" label="Repairs shown"
-          :options="[{ value: 'open', label: `In the shop · ${props.repairs.filter(isOpen).length}` }, { value: 'all', label: `All · ${props.repairs.length}` }]"
+          v-model="view"
+          label="Repairs shown"
+          :options="[
+            { value: 'open', label: `In the shop · ${props.repairs.filter(isOpen).length}` },
+            { value: 'all', label: `All · ${props.repairs.length}` },
+          ]"
         />
       </div>
       <DataTable
-        v-if="rows.length" bare row-key="id" :rows="rows" :row-href="(r: any) => `/account/care/repairs/${r.id}`"
+        v-if="rows.length"
+        bare
+        row-key="id"
+        :rows="rows"
+        :row-href="(r: any) => `/account/care/repairs/${r.id}`"
         :columns="[
           { key: 'device', label: 'Device', primary: true },
           { key: 'status', label: 'Status' },
@@ -114,7 +145,9 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
       >
         <template #cell-device="{ row: r }">
           <span class="flex min-w-0 items-center gap-3">
-            <span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"><Wrench class="size-4" aria-hidden="true" /></span>
+            <span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
+              ><Wrench class="size-4" aria-hidden="true"
+            /></span>
             <span class="min-w-0">
               <span class="block truncate font-medium">{{ r.deviceName }}</span>
               <span class="text-muted-foreground block text-xs font-normal">Booked <RelativeTime :iso="r.createdAt" /></span>
@@ -122,11 +155,21 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
           </span>
         </template>
         <template #cell-status="{ row: r }">
-          <span class="flex items-center gap-3"><RepairProgress :status="r.status" compact /><StatusBadge :status="r.status" kind="repair" /></span>
+          <span class="flex items-center gap-3"
+            ><RepairProgress :status="r.status" compact /><StatusBadge :status="r.status" kind="repair"
+          /></span>
         </template>
-        <template #cell-quote="{ row: r }"><span v-if="r.quotedCost != null" class="price text-sm font-medium">{{ money(r.quotedCost) }}</span><span v-else class="text-muted-foreground text-xs">Pending</span></template>
+        <template #cell-quote="{ row: r }"
+          ><span v-if="r.quotedCost != null" class="price text-sm font-medium">{{ money(r.quotedCost) }}</span
+          ><span v-else class="text-muted-foreground text-xs">Pending</span></template
+        >
       </DataTable>
-      <EmptyState v-else :icon="Wrench" :title="props.repairs.length ? 'Nothing in the shop' : 'No repairs yet'" description="Book a repair and follow the quote, technician and progress here.">
+      <EmptyState
+        v-else
+        :icon="Wrench"
+        :title="props.repairs.length ? 'Nothing in the shop' : 'No repairs yet'"
+        description="Book a repair and follow the quote, technician and progress here."
+      >
         <Button variant="outline" @click="bookOpen = true"><Plus /> Book a repair</Button>
       </EmptyState>
     </section>
@@ -141,7 +184,13 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
       <form id="book-repair" class="flex-1 space-y-5 overflow-y-auto p-4" novalidate @submit.prevent="submit">
         <div class="space-y-2">
           <Label for="r-device">Device</Label>
-          <Input id="r-device" v-model="form.deviceName" maxlength="60" placeholder="e.g. HaloEdge Studio Pro A4" :aria-invalid="!!form.errors.deviceName" />
+          <Input
+            id="r-device"
+            v-model="form.deviceName"
+            maxlength="60"
+            placeholder="e.g. HaloEdge Studio Pro A4"
+            :aria-invalid="!!form.errors.deviceName"
+          />
           <FieldError :message="form.errors.deviceName" />
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -161,7 +210,14 @@ const submit = () => form.post('/account/care/repairs', { onSuccess: () => { for
         </div>
         <div class="space-y-2">
           <Label for="r-problem">What's wrong</Label>
-          <Textarea id="r-problem" v-model="form.problem" rows="5" maxlength="800" placeholder="Symptoms, when it started, anything already tried." :aria-invalid="!!form.errors.problem" />
+          <Textarea
+            id="r-problem"
+            v-model="form.problem"
+            rows="5"
+            maxlength="800"
+            placeholder="Symptoms, when it started, anything already tried."
+            :aria-invalid="!!form.errors.problem"
+          />
           <div class="flex gap-2">
             <FieldError :message="form.errors.problem" />
             <span class="text-muted-foreground ml-auto text-xs tabular-nums">{{ form.problem.length }}/800</span>

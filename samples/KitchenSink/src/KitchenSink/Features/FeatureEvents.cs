@@ -6,8 +6,10 @@ public static class DemoEvents
 {
     public static LiveEvent Reset { get; } = new("DemoDataReset", LiveChannel.Public("demo"));
     public static LiveEvent VoteCast { get; } = new("VoteCast", LiveChannel.Public("demo"));
-    public static LiveEvent ReactionAdded { get; } = new("ReactionAdded", LiveChannel.Public("demo"));
-    public static LiveEvent CounterTicked { get; } = new("CounterTicked", LiveChannel.Public("demo"));
+    public static LiveEvent ReactionAdded { get; } =
+        new("ReactionAdded", LiveChannel.Public("demo"));
+    public static LiveEvent CounterTicked { get; } =
+        new("CounterTicked", LiveChannel.Public("demo"));
 }
 
 public static class ClaimsPrincipalExtensions

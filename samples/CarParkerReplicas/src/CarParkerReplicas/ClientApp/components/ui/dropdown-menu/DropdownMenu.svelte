@@ -38,7 +38,12 @@
 <DropdownMenu.Root>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}
-      <button {...props} type="button" aria-label={triggerLabel} class={cn('outline-none focus-visible:ring-2 focus-visible:ring-ring', triggerClass)}>{@render trigger()}</button>
+      <button
+        {...props}
+        type="button"
+        aria-label={triggerLabel}
+        class={cn('outline-none focus-visible:ring-2 focus-visible:ring-ring', triggerClass)}>{@render trigger()}</button
+      >
     {/snippet}
   </DropdownMenu.Trigger>
   <DropdownMenu.Portal>

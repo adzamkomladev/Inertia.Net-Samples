@@ -5,9 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans:
-        ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -81,8 +79,7 @@
     body,
     html {
         --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+            'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
             'Noto Color Emoji';
     }
 }
@@ -94,7 +91,8 @@
     --card-foreground: hsl(0 0% 3.9%);
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(0 0% 3.9%);
-    --primary: hsl(217 91% 60%);
+    /* 52% keeps white control labels at 4.75:1 (AA) instead of 3.64:1 at 60%. */
+    --primary: hsl(217 91% 52%);
     --primary-foreground: hsl(0 0% 100%);
     --secondary: hsl(240 5% 93%);
     --secondary-foreground: hsl(0 0% 9%);
@@ -106,8 +104,8 @@
     --destructive-foreground: hsl(0 0% 98%);
     --border: hsl(0 0% 89.8%);
     --input: hsl(0 0% 82%);
-    --ring: hsl(217 91% 60%);
-    --inertia: hsl(217 91% 60%);
+    --ring: hsl(217 91% 52%);
+    --inertia: hsl(217 91% 52%);
     --chart-1: hsl(217 91% 60%);
     --chart-2: hsl(173 58% 39%);
     --chart-3: hsl(197 37% 24%);
@@ -116,7 +114,7 @@
     --radius: 0.5rem;
     --sidebar-background: hsl(0 0% 98%);
     --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(217 91% 60%);
+    --sidebar-primary: hsl(217 91% 52%);
     --sidebar-primary-foreground: hsl(0 0% 100%);
     --sidebar-accent: hsl(217 91% 60% / 0.08);
     --sidebar-accent-foreground: hsl(217 91% 50%);
@@ -134,7 +132,8 @@
     --popover: hsl(0 0% 3.9%);
     --popover-foreground: hsl(0 0% 98%);
     --primary: hsl(217 91% 70%);
-    --primary-foreground: hsl(0 0% 100%);
+    /* Light primary needs dark labels on dark surfaces (6.98:1). */
+    --primary-foreground: hsl(222 47% 11%);
     --secondary: hsl(0 0% 14.9%);
     --secondary-foreground: hsl(0 0% 98%);
     --muted: hsl(0 0% 16.08%);
@@ -155,7 +154,7 @@
     --sidebar-background: hsl(0 0% 7%);
     --sidebar-foreground: hsl(0 0% 95.9%);
     --sidebar-primary: hsl(217 91% 70%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
+    --sidebar-primary-foreground: hsl(222 47% 11%);
     --sidebar-accent: hsl(217 91% 70% / 0.12);
     --sidebar-accent-foreground: hsl(217 91% 80%);
     --sidebar-border: hsl(0 0% 15.9%);

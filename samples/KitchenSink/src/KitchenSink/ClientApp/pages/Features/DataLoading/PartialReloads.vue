@@ -15,10 +15,7 @@ defineProps<{
     randomNumber: number;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Data Loading' },
-    { title: 'Partial Reloads' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Data Loading' }, { title: 'Partial Reloads' }];
 
 const eventLog = ref<string[]>([]);
 
@@ -39,16 +36,12 @@ function log(message: string) {
                 controller="app/Http/Controllers/Feature/DataLoadingController.php#L39"
             >
                 Selectively reload specific props using
-                <code class="text-xs">only</code> and
-                <code class="text-xs">except</code>.
+                <code class="text-xs">only</code> and <code class="text-xs">except</code>.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Current Props -->
-                <FeatureCard
-                    title="Current Props"
-                    description="Each prop updates independently when reloaded."
-                >
+                <FeatureCard title="Current Props" description="Each prop updates independently when reloaded.">
                     <div class="space-y-4">
                         <div>
                             <h4 class="mb-1 text-sm font-semibold">Users</h4>
@@ -59,9 +52,7 @@ function log(message: string) {
                                     class="flex items-center justify-between rounded bg-muted/50 px-2 py-1 text-sm"
                                 >
                                     <span>{{ user.name }}</span>
-                                    <Badge variant="outline" class="text-xs">{{
-                                        user.role
-                                    }}</Badge>
+                                    <Badge variant="outline" class="text-xs">{{ user.role }}</Badge>
                                 </div>
                             </div>
                         </div>
@@ -69,26 +60,18 @@ function log(message: string) {
                         <div>
                             <h4 class="mb-1 text-sm font-semibold">Stats</h4>
                             <div class="flex gap-3">
-                                <Badge variant="secondary"
-                                    >Total: {{ stats.total }}</Badge
-                                >
-                                <Badge variant="secondary"
-                                    >Favorites: {{ stats.favorites }}</Badge
-                                >
+                                <Badge variant="secondary">Total: {{ stats.total }}</Badge>
+                                <Badge variant="secondary">Favorites: {{ stats.favorites }}</Badge>
                             </div>
                         </div>
 
                         <div class="flex items-center gap-4">
                             <div>
-                                <span class="text-xs text-muted-foreground"
-                                    >Timestamp</span
-                                >
+                                <span class="text-xs text-muted-foreground">Timestamp</span>
                                 <p class="font-mono text-sm">{{ timestamp }}</p>
                             </div>
                             <div>
-                                <span class="text-xs text-muted-foreground"
-                                    >Random</span
-                                >
+                                <span class="text-xs text-muted-foreground">Random</span>
                                 <p class="font-mono text-sm">
                                     {{ randomNumber }}
                                 </p>
@@ -100,15 +83,11 @@ function log(message: string) {
                 <!-- Reload Controls -->
                 <FeatureCard title="Reload Controls">
                     <template #description>
-                        Use <code class="text-xs">only</code> and
-                        <code class="text-xs">except</code> to target specific
-                        props.
+                        Use <code class="text-xs">only</code> and <code class="text-xs">except</code> to target specific props.
                     </template>
                     <div class="space-y-4">
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                router.reload({ only: [...] })
-                            </h4>
+                            <h4 class="text-sm font-semibold">router.reload({ only: [...] })</h4>
                             <div class="flex flex-wrap gap-2">
                                 <Button
                                     variant="outline"
@@ -116,10 +95,7 @@ function log(message: string) {
                                     @click="
                                         router.reload({
                                             only: ['timestamp', 'randomNumber'],
-                                            onSuccess: () =>
-                                                log(
-                                                    'Reloaded: timestamp + randomNumber',
-                                                ),
+                                            onSuccess: () => log('Reloaded: timestamp + randomNumber'),
                                         })
                                     "
                                 >
@@ -131,8 +107,7 @@ function log(message: string) {
                                     @click="
                                         router.reload({
                                             only: ['stats'],
-                                            onSuccess: () =>
-                                                log('Reloaded: stats'),
+                                            onSuccess: () => log('Reloaded: stats'),
                                         })
                                     "
                                 >
@@ -144,8 +119,7 @@ function log(message: string) {
                                     @click="
                                         router.reload({
                                             only: ['users'],
-                                            onSuccess: () =>
-                                                log('Reloaded: users'),
+                                            onSuccess: () => log('Reloaded: users'),
                                         })
                                     "
                                 >
@@ -155,9 +129,7 @@ function log(message: string) {
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                router.reload({ except: [...] })
-                            </h4>
+                            <h4 class="text-sm font-semibold">router.reload({ except: [...] })</h4>
                             <div class="flex flex-wrap gap-2">
                                 <Button
                                     variant="outline"
@@ -165,10 +137,7 @@ function log(message: string) {
                                     @click="
                                         router.reload({
                                             except: ['users'],
-                                            onSuccess: () =>
-                                                log(
-                                                    'Reloaded all except: users',
-                                                ),
+                                            onSuccess: () => log('Reloaded all except: users'),
                                         })
                                     "
                                 >
@@ -180,10 +149,7 @@ function log(message: string) {
                                     @click="
                                         router.reload({
                                             except: ['stats', 'users'],
-                                            onSuccess: () =>
-                                                log(
-                                                    'Reloaded all except: stats + users',
-                                                ),
+                                            onSuccess: () => log('Reloaded all except: stats + users'),
                                         })
                                     "
                                 >
@@ -210,22 +176,14 @@ function log(message: string) {
                 <!-- Event Log -->
                 <FeatureCard info-card class="lg:col-span-2" title="Event Log">
                     <template #header-action>
-                        <Button variant="ghost" size="sm" @click="eventLog = []"
-                            >Clear</Button
-                        >
+                        <Button variant="ghost" size="sm" @click="eventLog = []">Clear</Button>
                     </template>
                     <div v-if="eventLog.length" class="space-y-1">
-                        <div
-                            v-for="(entry, i) in eventLog"
-                            :key="i"
-                            class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                        >
+                        <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                             {{ entry }}
                         </div>
                     </div>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Click buttons above to see reload events.
-                    </p>
+                    <p v-else class="text-xs text-muted-foreground">Click buttons above to see reload events.</p>
                 </FeatureCard>
             </div>
         </div>

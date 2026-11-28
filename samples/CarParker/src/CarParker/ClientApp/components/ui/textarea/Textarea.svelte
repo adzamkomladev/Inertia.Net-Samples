@@ -26,6 +26,4 @@
     'bg-card ring-input placeholder:text-muted-foreground focus-visible:ring-ring aria-invalid:ring-destructive flex field-sizing-content min-h-16 w-full rounded-lg px-3 py-2.5 text-base ring-1 ring-inset transition-shadow outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
     className,
   )}
-  {...rest}
-></textarea>
-
+  {...rest}></textarea>

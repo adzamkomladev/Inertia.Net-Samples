@@ -1,7 +1,7 @@
+using Inkwell.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Inkwell.Infrastructure;
 
 namespace Inkwell.Tests;
 
@@ -10,15 +10,30 @@ public class EnvironmentTests
     [Theory]
     [InlineData(true, "", "https://objects.example:9000/media/uploads/a%20b.png")]
     [InlineData(false, "", "https://media.objects.example:9000/uploads/a%20b.png")]
-    [InlineData(true, "https://cdn.example/images/", "https://cdn.example/images/uploads/a%20b.png")]
-    public void Media_urls_use_addressing_style_or_public_override(bool pathStyle, string publicUrl, string expected)
+    [InlineData(
+        true,
+        "https://cdn.example/images/",
+        "https://cdn.example/images/uploads/a%20b.png"
+    )]
+    public void Media_urls_use_addressing_style_or_public_override(
+        bool pathStyle,
+        string publicUrl,
+        string expected
+    )
     {
-        using var storage = new Storage(Options.Create(new StorageOptions
-        {
-            ServiceUrl = "https://objects.example:9000/", MediaBucket = "media",
-            AccessKey = "test", SecretKey = "test", ForcePathStyle = pathStyle,
-            PublicBaseUrl = publicUrl,
-        }));
+        using var storage = new Storage(
+            Options.Create(
+                new StorageOptions
+                {
+                    ServiceUrl = "https://objects.example:9000/",
+                    MediaBucket = "media",
+                    AccessKey = "test",
+                    SecretKey = "test",
+                    ForcePathStyle = pathStyle,
+                    PublicBaseUrl = publicUrl,
+                }
+            )
+        );
         Assert.Equal(expected, storage.MediaUrl("uploads/a b.png"));
     }
 
@@ -45,18 +60,25 @@ public class EnvironmentTests
             Directory.Delete(dir, true);
         }
     }
+
     [Fact]
     public void Plain_s3_names_override_legacy_section_values()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Storage:ServiceUrl"] = "http://legacy:9000",
-            ["S3_ENDPOINT"] = "https://objects.example",
-            ["STORAGE_FORCED_PATH_STYLE"] = "false",
-            ["S3_ACCESS_KEY"] = "sample-key", ["S3_SECRET_KEY"] = "sample-secret",
-            ["S3_REGION"] = "eu-west-1", ["S3_BUCKET"] = "images",
-            ["S3_PUBLIC_URL"] = "https://cdn.example/images",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Storage:ServiceUrl"] = "http://legacy:9000",
+                    ["S3_ENDPOINT"] = "https://objects.example",
+                    ["STORAGE_FORCED_PATH_STYLE"] = "false",
+                    ["S3_ACCESS_KEY"] = "sample-key",
+                    ["S3_SECRET_KEY"] = "sample-secret",
+                    ["S3_REGION"] = "eu-west-1",
+                    ["S3_BUCKET"] = "images",
+                    ["S3_PUBLIC_URL"] = "https://cdn.example/images",
+                }
+            )
+            .Build();
         var services = new ServiceCollection();
         services.AddStorage(config);
         using var provider = services.BuildServiceProvider();
@@ -69,34 +91,52 @@ public class EnvironmentTests
         Assert.Equal("images", options.MediaBucket);
         Assert.Equal("https://cdn.example/images", options.PublicBaseUrl);
     }
+
     [Fact]
     public void Public_bucket_holds_media_so_public_urls_resolve()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["S3_BUCKET"] = "inkwell-uploads", ["S3_PUBLIC_BUCKET"] = "inkwell-media",
-            ["S3_PUBLIC_URL"] = "https://objects.example/inkwell-media",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["S3_BUCKET"] = "inkwell-uploads",
+                    ["S3_PUBLIC_BUCKET"] = "inkwell-media",
+                    ["S3_PUBLIC_URL"] = "https://objects.example/inkwell-media",
+                }
+            )
+            .Build();
         var services = new ServiceCollection();
         services.AddStorage(config);
         using var provider = services.BuildServiceProvider();
         var options = provider.GetRequiredService<IOptions<StorageOptions>>().Value;
         Assert.Equal("inkwell-media", options.MediaBucket);
-        Assert.Equal("https://objects.example/inkwell-media/a/b.png", provider.GetRequiredService<Storage>().MediaUrl("a/b.png"));
+        Assert.Equal(
+            "https://objects.example/inkwell-media/a/b.png",
+            provider.GetRequiredService<Storage>().MediaUrl("a/b.png")
+        );
     }
 
     [Fact]
     public void Plain_application_names_reach_existing_options_and_job_configuration()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["APP_NAME"] = "Sample", ["APP_BASE_URL"] = "https://blog.example",
-            ["DATA_PROTECTION_KEYS_PATH"] = "local-keys", ["JOBS_CONCURRENCY"] = "8",
-            ["EMAIL_API_KEY"] = "", ["Email:ApiKey"] = "legacy-key",
-            ["EMAIL_FROM_ADDRESS"] = "sender@example.com", ["EMAIL_FROM_NAME"] = "Sender",
-            ["ANALYTICS_SALT"] = "sample-salt", ["SSR_EXECUTABLE"] = "node",
-            ["Cron:prune"] = "30 3 * * *",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["APP_NAME"] = "Sample",
+                    ["APP_BASE_URL"] = "https://blog.example",
+                    ["DATA_PROTECTION_KEYS_PATH"] = "local-keys",
+                    ["JOBS_CONCURRENCY"] = "8",
+                    ["EMAIL_API_KEY"] = "",
+                    ["Email:ApiKey"] = "legacy-key",
+                    ["EMAIL_FROM_ADDRESS"] = "sender@example.com",
+                    ["EMAIL_FROM_NAME"] = "Sender",
+                    ["ANALYTICS_SALT"] = "sample-salt",
+                    ["SSR_EXECUTABLE"] = "node",
+                    ["Cron:prune"] = "30 3 * * *",
+                }
+            )
+            .Build();
         config.ApplyPlainNames();
         var services = new ServiceCollection();
         services.Configure<AppOptions>(config.GetSection("App"));

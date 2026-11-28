@@ -8,19 +8,34 @@ let replaced: any
 let flushed = false
 mock.module('react', () => ({
   useCallback: (callback: any) => callback,
-  useRef: (value: any) => slots[cursor++] ??= { current: value },
+  useRef: (value: any) => (slots[cursor++] ??= { current: value }),
   useState: (value: any) => {
     const index = cursor++
     if (!(index in slots)) slots[index] = value
-    return [slots[index], (next: any) => { slots[index] = typeof next === 'function' ? next(slots[index]) : next }]
+    return [
+      slots[index],
+      (next: any) => {
+        slots[index] = typeof next === 'function' ? next(slots[index]) : next
+      },
+    ]
   },
 }))
-mock.module('@inertiajs/react', () => ({ router: {
-  put: (url: string, _data: any, options: any) => { visit = { method: 'PUT', url, options } },
-  delete: (url: string, options: any) => { visit = { method: 'DELETE', url, options } },
-  replace: (params: any) => { replaced = params },
-  flushAll: () => { flushed = true },
-} }))
+mock.module('@inertiajs/react', () => ({
+  router: {
+    put: (url: string, _data: any, options: any) => {
+      visit = { method: 'PUT', url, options }
+    },
+    delete: (url: string, options: any) => {
+      visit = { method: 'DELETE', url, options }
+    },
+    replace: (params: any) => {
+      replaced = params
+    },
+    flushAll: () => {
+      flushed = true
+    },
+  },
+}))
 const { useSocialToggle } = await import('../ClientApp/hooks/use-social-mutation')
 const first = '0199c7a4-3b2e-7c41-9a6d-2f4e8b1c5d70'
 const second = '0199c7a4-3b2f-7d02-8e5a-6c1f9b3d2e81'
@@ -54,8 +69,20 @@ assert.equal(render().count, 2)
 render().toggle()
 visit!.options.onSuccess({ flash: {} })
 visit!.options.onFinish()
-const props = replaced.props({ posts: { data: [{ id: first, liked: false, likeCount: 2 }, { id: second, liked: false, likeCount: 7 }] }, post: { id: first, liked: false, likeCount: 2 }, liked: false })
-assert.deepEqual(props.posts.data, [{ id: first, liked: true, likeCount: 3 }, { id: second, liked: false, likeCount: 7 }])
+const props = replaced.props({
+  posts: {
+    data: [
+      { id: first, liked: false, likeCount: 2 },
+      { id: second, liked: false, likeCount: 7 },
+    ],
+  },
+  post: { id: first, liked: false, likeCount: 2 },
+  liked: false,
+})
+assert.deepEqual(props.posts.data, [
+  { id: first, liked: true, likeCount: 3 },
+  { id: second, liked: false, likeCount: 7 },
+])
 assert.deepEqual(props.post, { id: first, liked: true, likeCount: 3 })
 assert.equal(props.liked, true)
 assert.equal(replaced.preserveScroll, true)
@@ -72,8 +99,20 @@ assert.equal(visit!.method, 'DELETE')
 cursor = 0
 slots.length = 0
 const author = { id: second, following: false, followerCount: 4 }
-useSocialToggle({ url: `/users/${second}/follow`, kind: 'user', id: second, field: 'following', active: false, count: 4, countField: 'followerCount' }).toggle()
+useSocialToggle({
+  url: `/users/${second}/follow`,
+  kind: 'user',
+  id: second,
+  field: 'following',
+  active: false,
+  count: 4,
+  countField: 'followerCount',
+}).toggle()
 visit!.options.onSuccess({ flash: {} })
 visit!.options.onFinish()
-assert.deepEqual(replaced.props({ post: { id: first, author: { id: second } }, author }).author, { id: second, following: true, followerCount: 5 })
+assert.deepEqual(replaced.props({ post: { id: first, author: { id: second } }, author }).author, {
+  id: second,
+  following: true,
+  followerCount: 5,
+})
 console.log('Social toggle checks passed')

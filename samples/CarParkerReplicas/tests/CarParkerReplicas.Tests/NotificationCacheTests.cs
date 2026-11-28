@@ -24,7 +24,13 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Equal(0, page.Prop("notifications.unreadCount")!.GetValue<int>());
         }
 
-        await svc.CreateAsync(uid, "refund", "First cached alert", "Body", sourceKey: "cache-first");
+        await svc.CreateAsync(
+            uid,
+            "refund",
+            "First cached alert",
+            "Body",
+            sourceKey: "cache-first"
+        );
         using (var afterFirst = await app.InertiaGetAsync(client, "/account"))
         {
             var page = await afterFirst.GetInertiaPageAsync();
@@ -32,7 +38,13 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Single(page.Prop("notifications.items")!.AsArray());
         }
 
-        await svc.CreateAsync(uid, "refund", "Second cached alert", "Body", sourceKey: "cache-second");
+        await svc.CreateAsync(
+            uid,
+            "refund",
+            "Second cached alert",
+            "Body",
+            sourceKey: "cache-second"
+        );
         using (var afterSecond = await app.InertiaGetAsync(client, "/account"))
         {
             var page = await afterSecond.GetInertiaPageAsync();
@@ -70,7 +82,14 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         // Bypass the service so the cache is not invalidated.
         await app.QueryAsync(async db =>
         {
-            await db.Alerts.InsertOneAsync(new Alert { UserId = uid, Kind = "refund", Title = "Direct insert" });
+            await db.Alerts.InsertOneAsync(
+                new Alert
+                {
+                    UserId = uid,
+                    Kind = "refund",
+                    Title = "Direct insert",
+                }
+            );
             return true;
         });
 
@@ -81,7 +100,11 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         }
 
         await using (var scope = app.Services.CreateAsyncScope())
-            await AlertsCache.InvalidateAsync(scope.ServiceProvider.GetRequiredService<IInertiaCache>(), uid, default);
+            await AlertsCache.InvalidateAsync(
+                scope.ServiceProvider.GetRequiredService<IInertiaCache>(),
+                uid,
+                default
+            );
 
         using (var refreshed = await app.InertiaGetAsync(client, "/account"))
         {
@@ -98,10 +121,12 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
         var svc = scope.ServiceProvider.GetRequiredService<AlertsService>();
 
         await svc.CreateManyAsync(
-        [
-            AlertsService.NewAlert(uid, "refund", "First batch alert"),
-            AlertsService.NewAlert(uid, "refund", "Second batch alert"),
-        ], default);
+            [
+                AlertsService.NewAlert(uid, "refund", "First batch alert"),
+                AlertsService.NewAlert(uid, "refund", "Second batch alert"),
+            ],
+            default
+        );
 
         using (var first = await app.InertiaGetAsync(client, "/account"))
         {
@@ -109,7 +134,9 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Equal(2, page.Prop("notifications.unreadCount")!.GetValue<int>());
         }
 
-        var ids = await app.QueryAsync(async db => await db.Alerts.Find(a => a.UserId == uid).Project(a => a.Id).ToListAsync());
+        var ids = await app.QueryAsync(async db =>
+            await db.Alerts.Find(a => a.UserId == uid).Project(a => a.Id).ToListAsync()
+        );
         await svc.MarkReadAsync(uid, [ids[0]], default);
         using (var afterRead = await app.InertiaGetAsync(client, "/account"))
         {
@@ -117,7 +144,10 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
             Assert.Equal(1, page.Prop("notifications.unreadCount")!.GetValue<int>());
         }
 
-        await svc.CreateManyAsync([AlertsService.NewAlert(uid, "refund", "Third batch alert")], default);
+        await svc.CreateManyAsync(
+            [AlertsService.NewAlert(uid, "refund", "Third batch alert")],
+            default
+        );
         using (var afterMany = await app.InertiaGetAsync(client, "/account"))
         {
             var page = await afterMany.GetInertiaPageAsync();

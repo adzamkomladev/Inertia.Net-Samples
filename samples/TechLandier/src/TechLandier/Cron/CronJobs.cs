@@ -27,18 +27,28 @@ public static class CronJobs
     /// <summary>`Cron:<name>` (env CRON_&lt;NAME&gt;) overrides the default expression. Parsed eagerly so a typo fails startup.</summary>
     public static string Expression(IConfiguration config, string name)
     {
-        var entry = Schedule.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
+        var entry = Schedule.FirstOrDefault(s =>
+            string.Equals(s.Name, name, StringComparison.Ordinal)
+        );
         var text = config[$"Cron:{name}"] is { Length: > 0 } value ? value.Trim() : entry.Cron;
         var fields = text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
         if (fields is not (5 or 6))
-            throw new InvalidOperationException($"Invalid cron expression '{text}' for Cron:{name}: expected five or six fields.");
+            throw new InvalidOperationException(
+                $"Invalid cron expression '{text}' for Cron:{name}: expected five or six fields."
+            );
         try
         {
-            _ = CronExpression.Parse(text, fields == 6 ? CronFormat.IncludeSeconds : CronFormat.Standard);
+            _ = CronExpression.Parse(
+                text,
+                fields == 6 ? CronFormat.IncludeSeconds : CronFormat.Standard
+            );
         }
         catch (CronFormatException e)
         {
-            throw new InvalidOperationException($"Invalid cron expression '{text}' for Cron:{name}: {e.Message}", e);
+            throw new InvalidOperationException(
+                $"Invalid cron expression '{text}' for Cron:{name}: {e.Message}",
+                e
+            );
         }
         return text;
     }

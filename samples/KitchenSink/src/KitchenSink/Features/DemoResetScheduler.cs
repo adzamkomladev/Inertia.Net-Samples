@@ -11,7 +11,8 @@ public sealed class DemoResetScheduler(
     IServiceScopeFactory scopes,
     IInertiaLive live,
     IConfiguration config,
-    ILogger<DemoResetScheduler> logger) : BackgroundService
+    ILogger<DemoResetScheduler> logger
+) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -27,7 +28,15 @@ public sealed class DemoResetScheduler(
             while (!stoppingToken.IsCancellationRequested)
             {
                 var now = DateTimeOffset.UtcNow;
-                var next = new DateTimeOffset(now.Year, now.Month, now.Day, hour, 0, 0, TimeSpan.Zero);
+                var next = new DateTimeOffset(
+                    now.Year,
+                    now.Month,
+                    now.Day,
+                    hour,
+                    0,
+                    0,
+                    TimeSpan.Zero
+                );
                 if (next <= now)
                 {
                     next = next.AddDays(1);
@@ -42,8 +51,6 @@ public sealed class DemoResetScheduler(
                 logger.LogInformation("Daily demo reset completed at {ResetAt:O}.", resetAt);
             }
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-        {
-        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
     }
 }

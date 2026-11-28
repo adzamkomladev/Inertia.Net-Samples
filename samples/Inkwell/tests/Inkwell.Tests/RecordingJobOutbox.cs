@@ -15,25 +15,44 @@ public sealed class RecordingJobOutbox : IJobOutbox
     readonly ConcurrentQueue<IQueueJob> pending = new();
     readonly ConcurrentQueue<IQueueJob> all = new();
 
-    public IReadOnlyList<T> Recorded<T>() where T : IQueueJob => all.OfType<T>().ToList();
+    public IReadOnlyList<T> Recorded<T>()
+        where T : IQueueJob => all.OfType<T>().ToList();
 
-    public async Task StageAsync<T>(AppDb db, T job, CancellationToken ct = default, TimeSpan? delay = null) where T : class, IQueueJob
+    public async Task StageAsync<T>(
+        AppDb db,
+        T job,
+        CancellationToken ct = default,
+        TimeSpan? delay = null
+    )
+        where T : class, IQueueJob
     {
-        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("Staged outside a transaction.");
+        if (db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Staged outside a transaction.");
         await RecordAsync(job);
     }
 
-    public async Task StageManyAsync(AppDb db, IReadOnlyList<IQueueJob> jobs, CancellationToken ct = default)
+    public async Task StageManyAsync(
+        AppDb db,
+        IReadOnlyList<IQueueJob> jobs,
+        CancellationToken ct = default
+    )
     {
-        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("Staged outside a transaction.");
-        foreach (var job in jobs) await RecordAsync(job);
+        if (db.Database.CurrentTransaction is null)
+            throw new InvalidOperationException("Staged outside a transaction.");
+        foreach (var job in jobs)
+            await RecordAsync(job);
     }
 
-    public async Task DispatchAsync<T>(T job, CancellationToken ct = default) where T : class, IQueueJob => await RecordAsync(job);
+    public async Task DispatchAsync<T>(T job, CancellationToken ct = default)
+        where T : class, IQueueJob => await RecordAsync(job);
 
-    public async Task DispatchManyAsync(IReadOnlyList<IQueueJob> jobs, CancellationToken ct = default)
+    public async Task DispatchManyAsync(
+        IReadOnlyList<IQueueJob> jobs,
+        CancellationToken ct = default
+    )
     {
-        foreach (var job in jobs) await RecordAsync(job);
+        foreach (var job in jobs)
+            await RecordAsync(job);
     }
 
     async Task RecordAsync(IQueueJob job)
@@ -50,22 +69,32 @@ public sealed class RecordingJobOutbox : IJobOutbox
         {
             var due = new List<IQueueJob>();
             var keep = new List<IQueueJob>();
-            while (pending.TryDequeue(out var job)) (types.Contains(job.GetType().Name) ? due : keep).Add(job);
-            foreach (var job in keep) pending.Enqueue(job);
-            if (due.Count == 0) return;
+            while (pending.TryDequeue(out var job))
+                (types.Contains(job.GetType().Name) ? due : keep).Add(job);
+            foreach (var job in keep)
+                pending.Enqueue(job);
+            if (due.Count == 0)
+                return;
             foreach (var job in due)
             {
                 await using var scope = services.CreateAsyncScope();
                 var handlerType = HandlerFor(job.GetType());
                 var handler = ActivatorUtilities.CreateInstance(scope.ServiceProvider, handlerType);
                 var contract = typeof(global::Runwick.IJobHandler<>).MakeGenericType(job.GetType());
-                await (Task)contract.GetMethod("HandleAsync")!.Invoke(handler, [job, CancellationToken.None])!;
+                await (Task)
+                    contract
+                        .GetMethod("HandleAsync")!
+                        .Invoke(handler, [job, CancellationToken.None])!;
             }
         }
     }
 
     static Type HandlerFor(Type job) =>
-        typeof(Program).Assembly.GetTypes().SingleOrDefault(t => !t.IsAbstract
-            && t.GetInterfaces().Contains(typeof(global::Runwick.IJobHandler<>).MakeGenericType(job)))
-        ?? throw new InvalidOperationException($"No handler for {job.Name}.");
+        typeof(Program)
+            .Assembly.GetTypes()
+            .SingleOrDefault(t =>
+                !t.IsAbstract
+                && t.GetInterfaces()
+                    .Contains(typeof(global::Runwick.IJobHandler<>).MakeGenericType(job))
+            ) ?? throw new InvalidOperationException($"No handler for {job.Name}.");
 }

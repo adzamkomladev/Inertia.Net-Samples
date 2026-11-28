@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Http.Resilience;
 using CarParker.Features;
 using CarParker.Features.Admin;
 using CarParker.Features.Alerts;
@@ -7,6 +6,7 @@ using CarParker.Features.Bookings;
 using CarParker.Features.Guard;
 using CarParker.Features.Insurance;
 using CarParker.Features.Lots;
+using Microsoft.Extensions.Http.Resilience;
 
 namespace CarParker.Infrastructure.Setup;
 
@@ -37,7 +37,9 @@ public static class FeatureSetup
         services.AddMemoryCache();
         services.AddSingleton<Storage>();
         // Runwick already retries; a retried POST could double-send an email.
-        services.AddHttpClient<Mailer>().AddStandardResilienceHandler(o => o.Retry.DisableFor(HttpMethod.Post));
+        services
+            .AddHttpClient<Mailer>()
+            .AddStandardResilienceHandler(o => o.Retry.DisableFor(HttpMethod.Post));
         return builder;
     }
 }

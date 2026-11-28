@@ -40,11 +40,14 @@ watch(open, (isOpen) => {
   reasonChoice.value = FAIL_REASONS[0]!
 })
 
-const copy = computed(() => ({
-  deliver: { title: 'Confirm handover', submit: 'Mark delivered', description: 'Closes the order and notifies the customer.' },
-  fail: { title: 'Log a failed attempt', submit: 'Mark failed', description: 'The run goes back to the queue so you can reassign it.' },
-  note: { title: 'Note for the rider', submit: 'Save note', description: 'Shown on the board next to this run.' },
-})[props.action])
+const copy = computed(
+  () =>
+    ({
+      deliver: { title: 'Confirm handover', submit: 'Mark delivered', description: 'Closes the order and notifies the customer.' },
+      fail: { title: 'Log a failed attempt', submit: 'Mark failed', description: 'The run goes back to the queue so you can reassign it.' },
+      note: { title: 'Note for the rider', submit: 'Save note', description: 'Shown on the board next to this run.' },
+    })[props.action],
+)
 
 function submit() {
   const d = props.delivery
@@ -65,7 +68,9 @@ function submit() {
   <Dialog v-model:open="open">
     <DialogContent class="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>{{ copy.title }} <span v-if="delivery" class="text-muted-foreground font-normal">· {{ delivery.orderNumber }}</span></DialogTitle>
+        <DialogTitle
+          >{{ copy.title }} <span v-if="delivery" class="text-muted-foreground font-normal">· {{ delivery.orderNumber }}</span></DialogTitle
+        >
         <DialogDescription>{{ copy.description }}</DialogDescription>
       </DialogHeader>
 
@@ -78,12 +83,22 @@ function submit() {
               <Input id="cash-collected" v-model.number="form.cash" type="number" inputmode="decimal" min="0" step="0.01" class="pl-7" />
             </div>
             <p class="text-xs" :class="shortfall ? 'text-warning' : 'text-muted-foreground'">
-              {{ shortfall ? `${money(delivery!.total - form.cash)} short of the order total — it will be recorded as collected.` : `Order total is ${money(delivery?.total)}.` }}
+              {{
+                shortfall
+                  ? `${money(delivery!.total - form.cash)} short of the order total — it will be recorded as collected.`
+                  : `Order total is ${money(delivery?.total)}.`
+              }}
             </p>
           </div>
           <div class="space-y-2">
             <Label for="received-by">Received by</Label>
-            <Input id="received-by" v-model="form.receivedBy" maxlength="80" placeholder="Name of the person at the door" :aria-invalid="!!form.errors.receivedBy" />
+            <Input
+              id="received-by"
+              v-model="form.receivedBy"
+              maxlength="80"
+              placeholder="Name of the person at the door"
+              :aria-invalid="!!form.errors.receivedBy"
+            />
             <FieldError :message="form.errors.receivedBy" />
           </div>
         </template>
@@ -91,7 +106,9 @@ function submit() {
         <template v-else-if="action === 'fail'">
           <RadioGroup v-model="reasonChoice" class="gap-1" aria-label="Why did the attempt fail?">
             <Label
-              v-for="r in [...FAIL_REASONS, OTHER]" :key="r" :for="`reason-${r}`"
+              v-for="r in [...FAIL_REASONS, OTHER]"
+              :key="r"
+              :for="`reason-${r}`"
               class="hover:bg-muted/60 has-[[data-state=checked]]:bg-accent has-[[data-state=checked]]:text-accent-foreground flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 font-normal transition-colors"
             >
               <RadioGroupItem :id="`reason-${r}`" :value="r" />
@@ -101,11 +118,20 @@ function submit() {
           <Transition enter-active-class="transition duration-200" enter-from-class="opacity-0 -translate-y-1">
             <div v-if="reasonChoice === OTHER" class="space-y-2">
               <Label for="fail-reason" class="sr-only">Describe what happened</Label>
-              <Textarea id="fail-reason" v-model="form.reason" maxlength="200" rows="3" placeholder="What happened at the door?" autofocus />
+              <Textarea
+                id="fail-reason"
+                v-model="form.reason"
+                maxlength="200"
+                rows="3"
+                placeholder="What happened at the door?"
+                autofocus
+              />
             </div>
           </Transition>
           <FieldError :message="form.errors.reason" />
-          <p v-if="delivery?.attempts" class="text-muted-foreground text-xs">This will be attempt {{ delivery.attempts + 1 }} logged as failed.</p>
+          <p v-if="delivery?.attempts" class="text-muted-foreground text-xs">
+            This will be attempt {{ delivery.attempts + 1 }} logged as failed.
+          </p>
         </template>
 
         <template v-else>

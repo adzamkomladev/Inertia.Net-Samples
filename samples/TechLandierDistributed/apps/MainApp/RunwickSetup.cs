@@ -16,7 +16,8 @@ public static class RunwickSetup
 
         builder.Services.AddRunwick(runwick =>
         {
-            runwick.Application(RunwickDefaults.ApplicationName)
+            runwick
+                .Application(RunwickDefaults.ApplicationName)
                 .UsePostgres(RunwickDefaults.ConnectionString(config))
                 .AddRunwickJobs(demoEnabled);
         });

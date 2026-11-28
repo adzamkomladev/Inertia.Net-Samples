@@ -12,11 +12,7 @@ import type { Inertia } from '@/wayfinder/types';
 
 defineProps<Inertia.Pages.Contacts.Create>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'CRM' },
-    { title: 'Contacts', href: contacts.index().url },
-    { title: 'Create Contact' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: 'Contacts', href: contacts.index().url }, { title: 'Create Contact' }];
 </script>
 
 <template>
@@ -24,21 +20,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 p-4">
-            <h1 class="text-2xl font-semibold tracking-tight">
-                Create Contact
-            </h1>
+            <h1 class="text-2xl font-semibold tracking-tight">Create Contact</h1>
 
             <Card class="max-w-2xl">
                 <CardHeader>
                     <CardTitle>Contact Information</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <Form
-                        :action="contacts.store().url"
-                        method="post"
-                        class="space-y-4"
-                        #default="{ errors, processing, isDirty }"
-                    >
+                    <Form :action="contacts.store().url" method="post" class="space-y-4" #default="{ errors, processing, isDirty }">
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="first_name">First Name</Label>
@@ -73,11 +62,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                                 class="flex h-9 w-full rounded-md border border-input/60 bg-background px-3 py-1 text-sm placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
                             >
                                 <option value="">None</option>
-                                <option
-                                    v-for="org in organizations"
-                                    :key="org.id"
-                                    :value="org.id"
-                                >
+                                <option v-for="org in organizations" :key="org.id" :value="org.id">
                                     {{ org.name }}
                                 </option>
                             </select>
@@ -86,17 +71,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                         <div class="flex items-center gap-3 pt-2">
                             <Button type="submit" :disabled="processing">
-                                {{
-                                    processing
-                                        ? 'Creating...'
-                                        : 'Create Contact'
-                                }}
+                                {{ processing ? 'Creating...' : 'Create Contact' }}
                             </Button>
-                            <span
-                                v-if="isDirty"
-                                class="text-sm text-muted-foreground"
-                                >Unsaved changes</span
-                            >
+                            <span v-if="isDirty" class="text-sm text-muted-foreground">Unsaved changes</span>
                         </div>
                     </Form>
                 </CardContent>

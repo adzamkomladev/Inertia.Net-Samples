@@ -17,9 +17,12 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         return c;
     }
 
-    private Post? GetPost(Guid id) => f.WithDb(db => db.Posts.AsNoTracking().FirstOrDefault(p => p.Id == id));
+    private Post? GetPost(Guid id) =>
+        f.WithDb(db => db.Posts.AsNoTracking().FirstOrDefault(p => p.Id == id));
+
     private static bool Denied(HttpResponseMessage r) =>
-        r.StatusCode == HttpStatusCode.Forbidden || r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther;
+        r.StatusCode == HttpStatusCode.Forbidden
+        || r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther;
 
     [Fact]
     public async Task Hover_prefetch_does_not_count_but_opening_cached_post_records_one_view()
@@ -39,8 +42,12 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         Assert.Equal(HttpStatusCode.NoContent, repeated.StatusCode);
         // Recorded in the request, once per visitor and day; only a hash of the visitor is stored.
         Assert.Equal(1, GetPost(id)!.ViewCount);
-        Assert.All(f.WithDb(db => db.PostViews.Where(v => v.PostId == id).Select(v => v.VisitorHash).ToList()),
-            hash => Assert.Matches("^[0-9A-F]{64}$", hash));
+        Assert.All(
+            f.WithDb(db =>
+                db.PostViews.Where(v => v.PostId == id).Select(v => v.VisitorHash).ToList()
+            ),
+            hash => Assert.Matches("^[0-9A-F]{64}$", hash)
+        );
     }
 
     [Fact]
@@ -63,15 +70,23 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         var c = await VerifiedClientAsync();
         var id = await c.CreatePostAsync("Hello", "World body");
         using var page = await c.GetAsync($"/posts/{id}");
-        await page.AssertInertiaAsync(p => p.Component("Posts/Show")
-            .Where("post.id", id).Where("post.title", "Hello").Where("post.body", "World body")
-            .Where("post.likeCount", 0).Where("canEdit", true).Where("liked", false));
+        await page.AssertInertiaAsync(p =>
+            p.Component("Posts/Show")
+                .Where("post.id", id)
+                .Where("post.title", "Hello")
+                .Where("post.body", "World body")
+                .Where("post.likeCount", 0)
+                .Where("canEdit", true)
+                .Where("liked", false)
+        );
 
         // Comments are deferred: they arrive on the follow-up partial request as a cursor page with nothing on it yet.
         c.Http.DefaultRequestHeaders.Add("X-Inertia-Partial-Component", "Posts/Show");
         c.Http.DefaultRequestHeaders.Add("X-Inertia-Partial-Data", "comments");
         using var deferred = await c.GetAsync($"/posts/{id}");
-        await deferred.AssertInertiaAsync(p => p.Component("Posts/Show").Has("comments.data", 0).Where("comments.hasMore", false));
+        await deferred.AssertInertiaAsync(p =>
+            p.Component("Posts/Show").Has("comments.data", 0).Where("comments.hasMore", false)
+        );
     }
 
     [Fact]
@@ -81,7 +96,11 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         var other = await VerifiedClientAsync("o");
         var id = await author.CreatePostAsync("Mine", "original");
 
-        using var put = await other.SendAsync(HttpMethod.Put, $"/posts/{id}", new { title = "Hacked", body = "hacked" });
+        using var put = await other.SendAsync(
+            HttpMethod.Put,
+            $"/posts/{id}",
+            new { title = "Hacked", body = "hacked" }
+        );
         Assert.Equal(HttpStatusCode.Forbidden, put.StatusCode);
         using var del = await other.SendAsync(HttpMethod.Delete, $"/posts/{id}");
         Assert.Equal(HttpStatusCode.Forbidden, del.StatusCode);
@@ -96,7 +115,11 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
     {
         var c = await VerifiedClientAsync();
         var id = await c.CreatePostAsync("Old", "old");
-        using var put = await c.SendAsync(HttpMethod.Put, $"/posts/{id}", new { title = "New", body = "new body" });
+        using var put = await c.SendAsync(
+            HttpMethod.Put,
+            $"/posts/{id}",
+            new { title = "New", body = "new body" }
+        );
         Assert.Equal($"/posts/{id}", put.Headers.Location!.OriginalString);
         Assert.Equal("New", GetPost(id)!.Title);
 
@@ -125,19 +148,27 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
 
         async Task<Guid> Comment()
         {
-            using var r = await commenter.PostAsync($"/posts/{id}/comments", new { body = "nice " + Guid.NewGuid() });
-            return f.WithDb(db => db.Comments.Where(x => x.PostId == id).OrderByDescending(x => x.Id).First().Id);
+            using var r = await commenter.PostAsync(
+                $"/posts/{id}/comments",
+                new { body = "nice " + Guid.NewGuid() }
+            );
+            return f.WithDb(db =>
+                db.Comments.Where(x => x.PostId == id).OrderByDescending(x => x.Id).First().Id
+            );
         }
 
         var c1 = await Comment();
-        using (var r = await third.SendAsync(HttpMethod.Delete, $"/comments/{c1}")) Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode);
+        using (var r = await third.SendAsync(HttpMethod.Delete, $"/comments/{c1}"))
+            Assert.Equal(HttpStatusCode.Forbidden, r.StatusCode);
         Assert.True(f.WithDb(db => db.Comments.Any(x => x.Id == c1)));
 
-        using (var r = await commenter.SendAsync(HttpMethod.Delete, $"/comments/{c1}")) Assert.True(Denied(r));
+        using (var r = await commenter.SendAsync(HttpMethod.Delete, $"/comments/{c1}"))
+            Assert.True(Denied(r));
         Assert.False(f.WithDb(db => db.Comments.Any(x => x.Id == c1)));
 
         var c2 = await Comment();
-        using (var r = await author.SendAsync(HttpMethod.Delete, $"/comments/{c2}")) Assert.True(Denied(r));
+        using (var r = await author.SendAsync(HttpMethod.Delete, $"/comments/{c2}"))
+            Assert.True(Denied(r));
         Assert.False(f.WithDb(db => db.Comments.Any(x => x.Id == c2)));
         Assert.Equal(0, GetPost(id)!.CommentCount);
     }
@@ -148,7 +179,8 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         var author = await VerifiedClientAsync("a");
         var fan = await VerifiedClientAsync("f");
         var id = await author.CreatePostAsync("Likeable", "body");
-        int Notifications() => f.Jobs.Recorded<Inkwell.Jobs.LikeNotification>().Count(j => j.PostId == id);
+        int Notifications() =>
+            f.Jobs.Recorded<Inkwell.Jobs.LikeNotification>().Count(j => j.PostId == id);
 
         using (await fan.SendAsync(HttpMethod.Put, $"/posts/{id}/like")) { }
         Assert.Equal(1, GetPost(id)!.LikeCount);
@@ -170,12 +202,20 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         var other = await VerifiedClientAsync("o");
         var id = await author.CreatePostAsync("Chatty", "body");
 
-        using (var r = await other.PostAsync($"/posts/{id}/comments", new { body = "first!" })) Assert.True(Denied(r));
+        using (var r = await other.PostAsync($"/posts/{id}/comments", new { body = "first!" }))
+            Assert.True(Denied(r));
         Assert.Equal(1, GetPost(id)!.CommentCount);
         var commentId = f.WithDb(db => db.Comments.Single(c => c.PostId == id).Id);
-        Assert.Contains(f.Jobs.Recorded<Inkwell.Jobs.CommentNotification>(), j => j.CommentId == commentId);
+        Assert.Contains(
+            f.Jobs.Recorded<Inkwell.Jobs.CommentNotification>(),
+            j => j.CommentId == commentId
+        );
 
-        using var bad = await other.PostAsync($"/posts/{id}/comments", new { body = "" }, referer: $"/posts/{id}");
+        using var bad = await other.PostAsync(
+            $"/posts/{id}/comments",
+            new { body = "" },
+            referer: $"/posts/{id}"
+        );
         Assert.True(Denied(bad));
         using var next = await other.GetAsync(bad.Headers.Location!.OriginalString);
         await next.AssertInertiaAsync(p => p.Has("errors.body"));
@@ -187,11 +227,24 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
     {
         var c = await VerifiedClientAsync();
         var title = "csrf-" + Guid.NewGuid().ToString("N");
-        using var inertia = await c.SendAsync(HttpMethod.Post, "/posts", new { title, body = "x" }, withToken: false);
-        Assert.True(inertia.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.BadRequest);
+        using var inertia = await c.SendAsync(
+            HttpMethod.Post,
+            "/posts",
+            new { title, body = "x" },
+            withToken: false
+        );
+        Assert.True(
+            inertia.StatusCode
+                is HttpStatusCode.Redirect
+                    or HttpStatusCode.SeeOther
+                    or HttpStatusCode.BadRequest
+        );
         Assert.DoesNotContain("/posts/", inertia.Headers.Location?.OriginalString ?? "");
 
-        var plain = new HttpRequestMessage(HttpMethod.Post, "/posts") { Content = JsonContent.Create(new { title, body = "x" }) };
+        var plain = new HttpRequestMessage(HttpMethod.Post, "/posts")
+        {
+            Content = JsonContent.Create(new { title, body = "x" }),
+        };
         using var r = await c.Http.SendAsync(plain);
         Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode);
         Assert.False(f.WithDb(db => db.Posts.Any(p => p.Title == title)));

@@ -22,8 +22,7 @@ const errors: Record<number, { title: string; description: string }> = {
     },
     429: {
         title: 'Too Many Requests',
-        description:
-            "You've made too many requests. Please wait a moment and try again.",
+        description: "You've made too many requests. Please wait a moment and try again.",
     },
     500: {
         title: 'Server Error',
@@ -31,8 +30,7 @@ const errors: Record<number, { title: string; description: string }> = {
     },
     503: {
         title: 'Service Unavailable',
-        description:
-            "We're currently performing maintenance. Please check back soon.",
+        description: "We're currently performing maintenance. Please check back soon.",
     },
 };
 
@@ -48,19 +46,13 @@ const error = computed(
 </script>
 
 <template>
-    <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
-    >
+    <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
         <Head :title="`${status} - ${error.title}`" />
 
         <div class="flex flex-col items-center gap-6 text-center">
             <Link href="/" class="flex flex-col items-center gap-2 font-medium">
-                <div
-                    class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                >
-                    <AppLogoIcon
-                        class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                    />
+                <div class="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
+                    <AppLogoIcon class="size-9 fill-current text-[var(--foreground)] dark:text-white" />
                 </div>
             </Link>
 

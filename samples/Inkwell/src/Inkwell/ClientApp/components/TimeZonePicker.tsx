@@ -7,20 +7,36 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 // The runtime's IANA list; "UTC" is not always in it but the server accepts it.
 const zones = (() => {
-  try { return ['UTC', ...Intl.supportedValuesOf('timeZone').filter(z => z !== 'UTC')] } catch { return ['UTC'] }
+  try {
+    return ['UTC', ...Intl.supportedValuesOf('timeZone').filter((z) => z !== 'UTC')]
+  } catch {
+    return ['UTC']
+  }
 })()
 
 function offset(zone: string) {
   try {
-    return new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(new Date())
-      .find(p => p.type === 'timeZoneName')?.value.replace('GMT', 'UTC') ?? ''
-  } catch { return '' }
+    return (
+      new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'shortOffset' })
+        .formatToParts(new Date())
+        .find((p) => p.type === 'timeZoneName')
+        ?.value.replace('GMT', 'UTC') ?? ''
+    )
+  } catch {
+    return ''
+  }
 }
 
 const label = (zone: string) => zone.replace(/_/g, ' ')
 
 /** Searchable IANA time zone picker with a one-tap "use this device's zone" shortcut. */
-export default function TimeZonePicker({ id, value, onChange, invalid, describedBy }: {
+export default function TimeZonePicker({
+  id,
+  value,
+  onChange,
+  invalid,
+  describedBy,
+}: {
   id: string
   value: string
   onChange: (zone: string) => void
@@ -34,7 +50,13 @@ export default function TimeZonePicker({ id, value, onChange, invalid, described
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            id={id} type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={invalid} aria-describedby={describedBy}
+            id={id}
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            aria-invalid={invalid}
+            aria-describedby={describedBy}
             className="h-10 min-w-0 flex-1 basis-full justify-between rounded-lg font-normal pointer-coarse:h-11 sm:max-w-sm sm:basis-0"
           >
             <span className="flex min-w-0 items-center gap-2">
@@ -51,8 +73,16 @@ export default function TimeZonePicker({ id, value, onChange, invalid, described
             <CommandList className="max-h-72">
               <CommandEmpty>No time zone found.</CommandEmpty>
               <CommandGroup>
-                {zones.map(zone => (
-                  <CommandItem key={zone} value={zone} keywords={[label(zone)]} onSelect={() => { onChange(zone); setOpen(false) }}>
+                {zones.map((zone) => (
+                  <CommandItem
+                    key={zone}
+                    value={zone}
+                    keywords={[label(zone)]}
+                    onSelect={() => {
+                      onChange(zone)
+                      setOpen(false)
+                    }}
+                  >
                     <Check className={cn('size-4', zone === value ? 'opacity-100' : 'opacity-0')} aria-hidden />
                     <span className="flex-1 truncate">{label(zone)}</span>
                     <span className="text-xs text-muted-foreground">{offset(zone)}</span>

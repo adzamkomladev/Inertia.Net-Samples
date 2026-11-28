@@ -16,5 +16,6 @@
   {#if src}
     <Avatar.Image {src} {alt} class="aspect-square size-full" />
   {/if}
-  <Avatar.Fallback class={cn('bg-muted flex size-full items-center justify-center rounded-full', fallbackClass)}>{fallback}</Avatar.Fallback>
+  <Avatar.Fallback class={cn('bg-muted flex size-full items-center justify-center rounded-full', fallbackClass)}>{fallback}</Avatar.Fallback
+  >
 </Avatar.Root>

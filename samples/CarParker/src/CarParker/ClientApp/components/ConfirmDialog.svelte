@@ -36,7 +36,9 @@
     {/snippet}
   </AlertDialog.Trigger>
   <AlertDialog.Portal>
-    <AlertDialog.Overlay class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" />
+    <AlertDialog.Overlay
+      class="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+    />
     <AlertDialog.Content
       class="bg-popover data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl border p-6 shadow-pop duration-200 sm:max-w-md"
     >
@@ -49,7 +51,8 @@
         <AlertDialog.Action
           onclick={onConfirm}
           class={cn(buttonVariants({ variant: destructive ? 'destructive' : 'default' }), 'mt-2 sm:mt-0')}
-        >{confirmLabel}</AlertDialog.Action>
+          >{confirmLabel}</AlertDialog.Action
+        >
       </div>
     </AlertDialog.Content>
   </AlertDialog.Portal>

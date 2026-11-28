@@ -22,7 +22,9 @@ watch(open, (isOpen) => {
   if (!isOpen) return
   form.clearErrors()
   const z = props.zone
-  form.defaults(z ? { name: z.name, fee: z.fee, etaText: z.etaText, allowPayOnDelivery: z.allowPayOnDelivery, isActive: z.isActive } : { ...blank })
+  form.defaults(
+    z ? { name: z.name, fee: z.fee, etaText: z.etaText, allowPayOnDelivery: z.allowPayOnDelivery, isActive: z.isActive } : { ...blank },
+  )
   form.reset()
 })
 
@@ -45,23 +47,47 @@ function save() {
       <form id="zone-form" class="flex-1 space-y-5 overflow-y-auto p-4" novalidate @submit.prevent="save">
         <div class="space-y-2">
           <Label for="zone-name">Zone name</Label>
-          <Input id="zone-name" v-model="form.name" maxlength="60" autocomplete="off" placeholder="e.g. East Legon" :aria-invalid="!!form.errors.name" />
+          <Input
+            id="zone-name"
+            v-model="form.name"
+            maxlength="60"
+            autocomplete="off"
+            placeholder="e.g. East Legon"
+            :aria-invalid="!!form.errors.name"
+          />
           <FieldError :message="form.errors.name" />
         </div>
         <div class="space-y-2">
           <Label for="zone-fee">Delivery fee</Label>
           <div class="relative">
             <span class="text-muted-foreground pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm">$</span>
-            <Input id="zone-fee" v-model.number="form.fee" type="number" inputmode="decimal" min="0" step="0.5" class="pl-7" :aria-invalid="!!form.errors.fee" />
+            <Input
+              id="zone-fee"
+              v-model.number="form.fee"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.5"
+              class="pl-7"
+              :aria-invalid="!!form.errors.fee"
+            />
           </div>
           <FieldError :message="form.errors.fee" />
         </div>
         <div class="space-y-2">
           <Label for="zone-eta">Estimated delivery</Label>
-          <Input id="zone-eta" v-model="form.etaText" maxlength="64" placeholder="Same day if ordered by 2pm" :aria-invalid="!!form.errors.etaText" />
+          <Input
+            id="zone-eta"
+            v-model="form.etaText"
+            maxlength="64"
+            placeholder="Same day if ordered by 2pm"
+            :aria-invalid="!!form.errors.etaText"
+          />
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="ETA suggestions">
             <button
-              v-for="p in ETA_PRESETS" :key="p" type="button"
+              v-for="p in ETA_PRESETS"
+              :key="p"
+              type="button"
               :aria-pressed="form.etaText === p"
               class="bg-muted text-muted-foreground hover:text-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground rounded-full px-2.5 py-1 text-xs transition-colors active:scale-95"
               @click="form.etaText = p"
@@ -91,7 +117,7 @@ function save() {
 
       <SheetFooter class="flex-row justify-end border-t">
         <Button type="button" variant="ghost" @click="open = false">Cancel</Button>
-        <Button type="submit" form="zone-form" :disabled="form.processing || !form.isDirty && !!zone">
+        <Button type="submit" form="zone-form" :disabled="form.processing || (!form.isDirty && !!zone)">
           <Loader2 v-if="form.processing" class="animate-spin" aria-hidden="true" />
           {{ zone ? 'Save changes' : 'Add zone' }}
         </Button>

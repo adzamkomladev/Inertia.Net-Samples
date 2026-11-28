@@ -12,6 +12,7 @@ public sealed class Post
     public required Guid AuthorId { get; set; }
     public AppUser Author { get; set; } = null!;
     public required string Title { get; set; }
+
     /// <summary>Markdown.</summary>
     public required string Body { get; set; }
     public string? CoverUrl { get; set; }
@@ -22,6 +23,7 @@ public sealed class Post
     public int ViewCount { get; set; }
     public int LikeCount { get; set; }
     public int CommentCount { get; set; }
+
     /// <summary>Reposts are one row per (user, post) like the likes; the count rides the post row instead of a subquery per card.</summary>
     public int RepostCount { get; set; }
 

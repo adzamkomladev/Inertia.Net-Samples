@@ -23,7 +23,9 @@ async function postJson<T>(url: string, body?: unknown): Promise<T> {
     const data = await res.json()
     const first = data?.errors ? Object.values<string[]>(data.errors).flat()[0] : null
     msg = first ?? data?.title ?? msg
-  } catch { /* non-JSON body */ }
+  } catch {
+    /* non-JSON body */
+  }
   throw new Error(msg)
 }
 
@@ -32,8 +34,11 @@ function put(url: string, file: File, headers: Record<string, string>, onProgres
     const xhr = new XMLHttpRequest()
     xhr.open('PUT', url)
     for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, v)
-    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)) }
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Storage rejected the upload (${xhr.status}).`)))
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onload = () =>
+      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Storage rejected the upload (${xhr.status}).`))
     xhr.onerror = () => reject(new Error('Network error while uploading.'))
     xhr.send(file)
   })

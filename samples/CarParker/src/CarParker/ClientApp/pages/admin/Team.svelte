@@ -25,7 +25,7 @@
 
   let open = $state(false)
   let q = $state('')
-  const filtered = $derived(members.filter(m => `${m.name} ${m.email} ${m.role}`.toLowerCase().includes(q.trim().toLowerCase())))
+  const filtered = $derived(members.filter((m) => `${m.name} ${m.email} ${m.role}`.toLowerCase().includes(q.trim().toLowerCase())))
   const page = usePage()
   const form = useForm({ name: '', email: '', password: '', role: 'guard' })
   const removeForm = useForm({})
@@ -35,13 +35,20 @@
     removing = id
     removeForm.post(`/admin/team/${id}/remove`, { preserveScroll: true, onFinish: () => (removing = null) })
   }
-  const create = () => form.post('/admin/team', { preserveScroll: true, onSuccess: () => { form.reset(); open = false } })
+  const create = () =>
+    form.post('/admin/team', {
+      preserveScroll: true,
+      onSuccess: () => {
+        form.reset()
+        open = false
+      },
+    })
 
   const roles = [
     { value: 'guard', label: 'Guard', description: 'Runs the gate: check-ins, check-outs and incidents.', icon: Siren },
     { value: 'admin', label: 'Administrator', description: 'Manages lots, money, claims and the team.', icon: ShieldCheck },
   ]
-  const count = (role: string) => members.filter(m => m.role === role).length
+  const count = (role: string) => members.filter((m) => m.role === role).length
 </script>
 
 <PageTitle title="Team" />
@@ -57,16 +64,32 @@
 
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
     <SearchField bind:value={q} label="Search team" placeholder="Search staff by name, email or role…" />
-    <p class="text-muted-foreground shrink-0 text-sm" role="status">{count('admin')} {count('admin') === 1 ? 'administrator' : 'administrators'} · {count('guard')} {count('guard') === 1 ? 'guard' : 'guards'}</p>
+    <p class="text-muted-foreground shrink-0 text-sm" role="status">
+      {count('admin')}
+      {count('admin') === 1 ? 'administrator' : 'administrators'} · {count('guard')}
+      {count('guard') === 1 ? 'guard' : 'guards'}
+    </p>
   </div>
 
   {#if filtered.length}
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {#each filtered as member (member.id)}
         {@const self = member.id === page.props.auth.user?.id}
-        <li class={cn('bg-card shadow-card animate-rise flex min-w-0 flex-col gap-4 rounded-xl p-5 ring-1 ring-foreground/5 transition-opacity', removing === member.id && 'opacity-50')}>
+        <li
+          class={cn(
+            'bg-card shadow-card animate-rise flex min-w-0 flex-col gap-4 rounded-xl p-5 ring-1 ring-foreground/5 transition-opacity',
+            removing === member.id && 'opacity-50',
+          )}
+        >
           <div class="flex items-start gap-3">
-            <Avatar fallback={initials(member.name)} class="size-11" fallbackClass={cn('text-sm font-bold', member.role === 'admin' ? 'bg-primary text-primary-foreground' : 'bg-spot-booked/15 text-spot-booked-ink')} />
+            <Avatar
+              fallback={initials(member.name)}
+              class="size-11"
+              fallbackClass={cn(
+                'text-sm font-bold',
+                member.role === 'admin' ? 'bg-primary text-primary-foreground' : 'bg-spot-booked/15 text-spot-booked-ink',
+              )}
+            />
             <div class="min-w-0 flex-1">
               <Link href={`/admin/users/${member.id}`} class="block truncate font-semibold hover:underline">{member.name}</Link>
               <p class="text-muted-foreground truncate text-sm">{member.email}</p>
@@ -74,7 +97,11 @@
             {#if self}<span class="bg-muted rounded-full px-2 py-0.5 text-xs font-semibold">You</span>{/if}
           </div>
           <div class="mt-auto flex items-center justify-between gap-2 border-t pt-3">
-            <StatusBadge status={member.role === 'admin' ? 'scheduled' : 'confirmed'} label={member.role === 'admin' ? 'Administrator' : 'Guard'} size="xs" />
+            <StatusBadge
+              status={member.role === 'admin' ? 'scheduled' : 'confirmed'}
+              label={member.role === 'admin' ? 'Administrator' : 'Guard'}
+              size="xs"
+            />
             {#if !self}
               <ConfirmDialog
                 title={`Remove ${member.name}'s staff access?`}
@@ -85,7 +112,10 @@
                 triggerClass="text-muted-foreground hover:text-destructive hover:bg-destructive/10 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold md:min-h-8 md:text-xs transition-colors"
               >
                 {#snippet trigger()}
-                  {#if removing === member.id}<Loader2 class="size-3.5 animate-spin" aria-hidden="true" />{:else}<UserRoundX class="size-3.5" aria-hidden="true" />{/if} Remove access
+                  {#if removing === member.id}<Loader2 class="size-3.5 animate-spin" aria-hidden="true" />{:else}<UserRoundX
+                      class="size-3.5"
+                      aria-hidden="true"
+                    />{/if} Remove access
                 {/snippet}
               </ConfirmDialog>
             {/if}
@@ -94,12 +124,26 @@
       {/each}
     </ul>
   {:else}
-    <div class="bg-card shadow-card rounded-xl"><EmptyState icon={UsersRound} title="No staff match your search" description="Try a name, email or role such as guard." /></div>
+    <div class="bg-card shadow-card rounded-xl">
+      <EmptyState icon={UsersRound} title="No staff match your search" description="Try a name, email or role such as guard." />
+    </div>
   {/if}
 </div>
 
-<SidePanel bind:open title="Add team member" description="They sign in with this email and the initial password; ask them to change it after their first shift.">
-  <form id="add-member" novalidate class="grid gap-5" onsubmit={(event) => { event.preventDefault(); create() }}>
+<SidePanel
+  bind:open
+  title="Add team member"
+  description="They sign in with this email and the initial password; ask them to change it after their first shift."
+>
+  <form
+    id="add-member"
+    novalidate
+    class="grid gap-5"
+    onsubmit={(event) => {
+      event.preventDefault()
+      create()
+    }}
+  >
     <fieldset class="grid gap-2">
       <legend class="mb-2 text-sm font-medium">Role</legend>
       <RadioGroup.Root bind:value={form.role} aria-label="Role" class="grid gap-2 sm:grid-cols-2">
@@ -118,17 +162,42 @@
     </fieldset>
     <div class="grid gap-2">
       <Label for="staff-name">Name</Label>
-      <Input id="staff-name" bind:value={form.name} required minlength={2} maxlength={80} autocomplete="name" aria-invalid={!!form.errors.name || undefined} />
+      <Input
+        id="staff-name"
+        bind:value={form.name}
+        required
+        minlength={2}
+        maxlength={80}
+        autocomplete="name"
+        aria-invalid={!!form.errors.name || undefined}
+      />
       {@render error(form.errors.name)}
     </div>
     <div class="grid gap-2">
       <Label for="staff-email">Email</Label>
-      <Input id="staff-email" bind:value={form.email} type="email" required maxlength={254} autocomplete="email" aria-invalid={!!form.errors.email || undefined} />
+      <Input
+        id="staff-email"
+        bind:value={form.email}
+        type="email"
+        required
+        maxlength={254}
+        autocomplete="email"
+        aria-invalid={!!form.errors.email || undefined}
+      />
       {@render error(form.errors.email)}
     </div>
     <div class="grid gap-2">
       <Label for="staff-password">Initial password</Label>
-      <Input id="staff-password" bind:value={form.password} type="password" autocomplete="new-password" required minlength={12} maxlength={128} aria-invalid={!!form.errors.password || undefined} />
+      <Input
+        id="staff-password"
+        bind:value={form.password}
+        type="password"
+        autocomplete="new-password"
+        required
+        minlength={12}
+        maxlength={128}
+        aria-invalid={!!form.errors.password || undefined}
+      />
       <p class="text-muted-foreground text-xs">At least 12 characters.</p>
       {@render error(form.errors.password)}
     </div>

@@ -1,5 +1,5 @@
-using TechLandier.Data;
 using NpgsqlTypes;
+using TechLandier.Data;
 
 namespace TechLandier.Features;
 
@@ -25,6 +25,7 @@ public sealed class Category
     public required string Slug { get; set; }
     public required string Name { get; set; }
     public string Tagline { get; set; } = "";
+
     /// Lucide icon name rendered by the client (Headphones, Cpu, Camera, ...).
     public required string Icon { get; set; }
     public int SortOrder { get; set; }
@@ -46,13 +47,16 @@ public sealed class Product
     public decimal Price { get; set; }
     public decimal? CompareAtPrice { get; set; }
     public int DiscountPercent { get; set; }
+
     /// Cover image: always the first of Images, denormalized for cards and lists.
     public Guid? ImageAssetId { get; set; }
     public Asset? ImageAsset { get; set; }
     public string? ImageUrl { get; set; }
     public List<ProductImage> Images { get; set; } = [];
+
     /// JSON [{"label":"Port","value":"USB-C"}]
     public string SpecsJson { get; set; } = "[]";
+
     /// 12/24/36/0 (0 = no warranty).
     public int WarrantyMonths { get; set; }
     public bool IsInsurable { get; set; }
@@ -68,6 +72,7 @@ public sealed class Product
     public string? Keywords { get; set; }
     public DateTime? ArchivedAt { get; set; }
     public string? DemoKey { get; set; }
+
     /// Generated column, see AppDb.
     public NpgsqlTsVector SearchVector { get; set; } = null!;
 }

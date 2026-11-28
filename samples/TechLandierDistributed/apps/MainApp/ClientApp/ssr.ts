@@ -15,8 +15,11 @@ const host = process.env.INERTIA_SSR_HOST ?? '127.0.0.1'
 const port = Number(process.env.INERTIA_SSR_PORT ?? 13714)
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`Invalid INERTIA_SSR_PORT: ${process.env.INERTIA_SSR_PORT}`)
 
-createServer(async (page) => {
-  const render = await renderPromise
-  if (typeof render !== 'function') throw new Error('Inertia did not initialize an SSR renderer')
-  return render(page, renderToString)
-}, { host, port })
+createServer(
+  async (page) => {
+    const render = await renderPromise
+    if (typeof render !== 'function') throw new Error('Inertia did not initialize an SSR renderer')
+    return render(page, renderToString)
+  },
+  { host, port },
+)

@@ -1,21 +1,27 @@
+using Inertia.Net;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using StackExchange.Redis;
 using TechLandier.Infrastructure;
-using Inertia.Net;
 
 namespace TechLandier.Caching;
 
 public static class CachingSetup
 {
     /// <summary>Registers the shared Inertia prop/SSR store when CACHE_REDIS_URL is configured.</summary>
-    public static IServiceCollection AddStoreCache(this IServiceCollection services, IConfiguration config, IHostEnvironment environment)
+    public static IServiceCollection AddStoreCache(
+        this IServiceCollection services,
+        IConfiguration config,
+        IHostEnvironment environment
+    )
     {
         var redis = RedisUrlSettings.FromConfiguration(config, "Cache:RedisUrl");
         if (redis is null)
         {
             // In a replicated deployment a process-local prop cache would silently diverge after writes.
             if (ReplicaSetup.Enabled(config))
-                throw new InvalidOperationException("CACHE_REDIS_URL is required when Replicas:Enabled is true.");
+                throw new InvalidOperationException(
+                    "CACHE_REDIS_URL is required when Replicas:Enabled is true."
+                );
             return services;
         }
 

@@ -12,10 +12,18 @@ public static class ImageSniffer
 
     public static (string ContentType, string Ext)? Detect(ReadOnlySpan<byte> b)
     {
-        if (b.StartsWith(Png)) return ("image/png", "png");
-        if (b.StartsWith(Jpeg)) return ("image/jpeg", "jpg");
-        if (b.StartsWith("GIF87a"u8) || b.StartsWith("GIF89a"u8)) return ("image/gif", "gif");
-        if (b.Length >= 12 && b[..4].SequenceEqual("RIFF"u8) && b.Slice(8, 4).SequenceEqual("WEBP"u8)) return ("image/webp", "webp");
+        if (b.StartsWith(Png))
+            return ("image/png", "png");
+        if (b.StartsWith(Jpeg))
+            return ("image/jpeg", "jpg");
+        if (b.StartsWith("GIF87a"u8) || b.StartsWith("GIF89a"u8))
+            return ("image/gif", "gif");
+        if (
+            b.Length >= 12
+            && b[..4].SequenceEqual("RIFF"u8)
+            && b.Slice(8, 4).SequenceEqual("WEBP"u8)
+        )
+            return ("image/webp", "webp");
         return null;
     }
 }

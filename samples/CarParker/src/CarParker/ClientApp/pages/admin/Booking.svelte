@@ -50,7 +50,10 @@
       <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div>
           <dt class="text-muted-foreground text-xs font-medium">Customer</dt>
-          <dd class="mt-1 text-sm font-medium">{#if booking.user}<Link href={`/admin/users/${booking.user.id}`} class="text-primary hover:underline">{booking.user.name}</Link>{:else}—{/if}</dd>
+          <dd class="mt-1 text-sm font-medium">
+            {#if booking.user}<Link href={`/admin/users/${booking.user.id}`} class="text-primary hover:underline">{booking.user.name}</Link
+              >{:else}—{/if}
+          </dd>
           <dd class="text-muted-foreground text-xs">{booking.user?.email}</dd>
         </div>
         <div>
@@ -92,16 +95,9 @@
       <h2 class="font-display flex items-center gap-2 text-base font-semibold">
         <Car class="size-4" aria-hidden="true" /> Operator actions
       </h2>
-      <p class="text-muted-foreground text-sm">
-        Cancelling frees the spot immediately and files the refund request per the policy rules.
-      </p>
+      <p class="text-muted-foreground text-sm">Cancelling frees the spot immediately and files the refund request per the policy rules.</p>
       {#if booking.status === 'confirmed'}
-        <Textarea
-          bind:value={cancelForm.reason}
-          placeholder="Cancellation note (optional)"
-          rows={3}
-          maxlength={280}
-        />
+        <Textarea bind:value={cancelForm.reason} placeholder="Cancellation note (optional)" rows={3} maxlength={280} />
         {#if cancelForm.processing}
           <Button variant="destructive" disabled><span class="animate-pulse">Cancelling…</span></Button>
         {:else}

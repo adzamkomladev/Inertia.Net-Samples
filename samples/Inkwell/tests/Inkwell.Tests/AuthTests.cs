@@ -11,16 +11,28 @@ namespace Inkwell.Tests;
 
 public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
 {
-    private static bool IsRedirect(HttpResponseMessage r) => r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther;
+    private static bool IsRedirect(HttpResponseMessage r) =>
+        r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther;
 
     [Fact]
     public async Task Register_invalid_data_returns_errors()
     {
         var c = f.NewClient();
-        using var r = await c.PostAsync("/register", new { name = "A", email = "not-an-email", password = "short", passwordConfirmation = "short" });
+        using var r = await c.PostAsync(
+            "/register",
+            new
+            {
+                name = "A",
+                email = "not-an-email",
+                password = "short",
+                passwordConfirmation = "short",
+            }
+        );
         Assert.True(IsRedirect(r), r.StatusCode.ToString());
         using var next = await c.GetAsync(r.Headers.Location!.OriginalString);
-        await next.AssertInertiaAsync(p => p.Has("errors", e => e.Has("email").Has("password").Etc()));
+        await next.AssertInertiaAsync(p =>
+            p.Has("errors", e => e.Has("email").Has("password").Etc())
+        );
     }
 
     [Fact]
@@ -31,12 +43,35 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         // Blur-validating every field a couple of times used to exhaust the 5/minute auth window before the real submit.
         for (var i = 0; i < 8; i++)
         {
-            using var check = await c.SendAsync(HttpMethod.Post, "/register", new { name = "Ann", email, password = "Passw0rd!x", passwordConfirmation = "Passw0rd!x" }, precognition: true);
+            using var check = await c.SendAsync(
+                HttpMethod.Post,
+                "/register",
+                new
+                {
+                    name = "Ann",
+                    email,
+                    password = "Passw0rd!x",
+                    passwordConfirmation = "Passw0rd!x",
+                },
+                precognition: true
+            );
             Assert.NotEqual(HttpStatusCode.TooManyRequests, check.StatusCode);
         }
-        using var r = await c.PostAsync("/register", new { name = "Ann", email, password = "Passw0rd!x", passwordConfirmation = "Passw0rd!x" });
+        using var r = await c.PostAsync(
+            "/register",
+            new
+            {
+                name = "Ann",
+                email,
+                password = "Passw0rd!x",
+                passwordConfirmation = "Passw0rd!x",
+            }
+        );
         // Inertia visits render the verify page inline; a plain form post redirects there.
-        Assert.Equal("/email/verify", r.Headers.Location?.OriginalString ?? (await r.GetInertiaPageAsync()).Url);
+        Assert.Equal(
+            "/email/verify",
+            r.Headers.Location?.OriginalString ?? (await r.GetInertiaPageAsync()).Url
+        );
     }
 
     [Fact]
@@ -44,15 +79,30 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
     {
         var c = f.NewClient();
         var email = BlogFactory.NewEmail();
-        using var r = await c.PostAsync("/register", new { name = "Ann", email, password = "Passw0rd!x", passwordConfirmation = "Passw0rd!x" });
-        Assert.Equal("/email/verify", r.Headers.Location?.OriginalString ?? (await r.GetInertiaPageAsync()).Url);
+        using var r = await c.PostAsync(
+            "/register",
+            new
+            {
+                name = "Ann",
+                email,
+                password = "Passw0rd!x",
+                passwordConfirmation = "Passw0rd!x",
+            }
+        );
+        Assert.Equal(
+            "/email/verify",
+            r.Headers.Location?.OriginalString ?? (await r.GetInertiaPageAsync()).Url
+        );
 
         var id = f.WithDb(db => db.Users.Single(u => u.Email == email).Id);
         Assert.Contains(f.Jobs.Recorded<Inkwell.Jobs.SendVerificationEmail>(), j => j.UserId == id);
 
         using var page = await c.GetAsync("/email/verify");
-        await page.AssertInertiaAsync(p => p.Component("Auth/VerifyEmail")
-            .Where("auth.user.email", email).Where("auth.user.verified", false));
+        await page.AssertInertiaAsync(p =>
+            p.Component("Auth/VerifyEmail")
+                .Where("auth.user.email", email)
+                .Where("auth.user.verified", false)
+        );
     }
 
     [Fact]
@@ -74,11 +124,13 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         await f.CreateUserAsync(email);
         var c = f.NewClient();
         await c.LoginOkAsync(email);
-        using (var me = await c.GetAsync("/posts")) await me.AssertInertiaAsync(p => p.Where("auth.user.email", email));
+        using (var me = await c.GetAsync("/posts"))
+            await me.AssertInertiaAsync(p => p.Where("auth.user.email", email));
 
         using var r = await c.PostAsync("/logout");
         // Inertia visits render the login page inline; a plain form post redirects there. Either way the auth prop is clear.
-        if (r.Headers.Location is { } location) Assert.Equal("/login", location.OriginalString);
+        if (r.Headers.Location is { } location)
+            Assert.Equal("/login", location.OriginalString);
         else
         {
             var page = await r.GetInertiaPageAsync();
@@ -99,10 +151,15 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         var email = BlogFactory.NewEmail();
         await f.CreateUserAsync(email);
         var c = f.NewClient();
-        using var r = await c.LoginAsync(email, url: "/login?returnUrl=" + Uri.EscapeDataString(returnUrl));
+        using var r = await c.LoginAsync(
+            email,
+            url: "/login?returnUrl=" + Uri.EscapeDataString(returnUrl)
+        );
         // A rejected external returnUrl falls back to the feed: a redirect there, or the feed rendered inline.
-        if (r.Headers.Location is { } location) Assert.Equal("/posts", location.OriginalString);
-        else Assert.Equal("/posts", (await r.GetInertiaPageAsync()).Url);
+        if (r.Headers.Location is { } location)
+            Assert.Equal("/posts", location.OriginalString);
+        else
+            Assert.Equal("/posts", (await r.GetInertiaPageAsync()).Url);
     }
 
     [Fact]
@@ -124,7 +181,8 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         return (user.Id, Base64Url.EncodeToString(Encoding.UTF8.GetBytes(token)));
     }
 
-    private bool Confirmed(string email) => f.WithDb(db => db.Users.AsNoTracking().Single(u => u.Email == email).EmailConfirmed);
+    private bool Confirmed(string email) =>
+        f.WithDb(db => db.Users.AsNoTracking().Single(u => u.Email == email).EmailConfirmed);
 
     [Fact]
     public async Task Email_verification_confirms_with_valid_token()

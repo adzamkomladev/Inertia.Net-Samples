@@ -50,10 +50,10 @@
     class?: string
   } = $props()
 
-  const mobileColumns = $derived(columns.filter(c => !c.desktopOnly))
-  const titleColumn = $derived(mobileColumns.find(c => c.primary) ?? mobileColumns[0]!)
-  const metaColumns = $derived(mobileColumns.filter(c => c !== titleColumn && !c.trailing))
-  const trailingColumns = $derived(mobileColumns.filter(c => c !== titleColumn && c.trailing))
+  const mobileColumns = $derived(columns.filter((c) => !c.desktopOnly))
+  const titleColumn = $derived(mobileColumns.find((c) => c.primary) ?? mobileColumns[0]!)
+  const metaColumns = $derived(mobileColumns.filter((c) => c !== titleColumn && !c.trailing))
+  const trailingColumns = $derived(mobileColumns.filter((c) => c !== titleColumn && c.trailing))
   /** Interactive cell content stays clickable above a row's stretched link. The stretched link itself stays unpositioned so
    *  its ::after fills the whole row (the nearest positioned ancestor), not just the anchor. */
   const liftInteractive = '[&_a:not(.stretch-link)]:relative [&_a:not(.stretch-link)]:z-[1] [&_button]:relative [&_button]:z-[1]'
@@ -80,11 +80,19 @@
       <thead>
         <tr class="bg-muted/60 border-b">
           {#each columns as column (column.key)}
-            <th scope="col" class={cn('text-muted-foreground px-4 py-3 text-xs font-semibold tracking-wide uppercase whitespace-nowrap', column.align === 'right' ? 'text-right' : 'text-left')}>
+            <th
+              scope="col"
+              class={cn(
+                'text-muted-foreground px-4 py-3 text-xs font-semibold tracking-wide uppercase whitespace-nowrap',
+                column.align === 'right' ? 'text-right' : 'text-left',
+              )}
+            >
               {column.header}
             </th>
           {/each}
-          {#if rowHref}<th scope="col" class="text-muted-foreground px-4 py-3 text-right text-xs font-semibold tracking-wide uppercase">Details</th>{/if}
+          {#if rowHref}<th scope="col" class="text-muted-foreground px-4 py-3 text-right text-xs font-semibold tracking-wide uppercase"
+              >Details</th
+            >{/if}
         </tr>
       </thead>
       <tbody>
@@ -97,7 +105,12 @@
             {/each}
             {#if rowHref}
               <td class="px-3 py-2 text-right">
-                <Link href={rowHref(row)} prefetch="hover" cacheFor="30s" class="group text-muted-foreground hover:border-primary/30 hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-xs md:min-h-9 font-medium transition focus-visible:ring-2 focus-visible:outline-none">
+                <Link
+                  href={rowHref(row)}
+                  prefetch="hover"
+                  cacheFor="30s"
+                  class="group text-muted-foreground hover:border-primary/30 hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-xs md:min-h-9 font-medium transition focus-visible:ring-2 focus-visible:outline-none"
+                >
                   Details <ChevronRight class="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
               </td>
@@ -112,18 +125,32 @@
     <!-- Compact phone rows: one tappable line each -->
     <ul class="divide-border flex min-w-0 flex-col divide-y md:hidden">
       {#each rows as row (rowKey(row))}
-        <li class={cn('relative flex min-h-16 min-w-0 items-center gap-3 px-4 py-3 transition-colors', rowHref && 'hover:bg-accent/40 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset', liftInteractive)}>
+        <li
+          class={cn(
+            'relative flex min-h-16 min-w-0 items-center gap-3 px-4 py-3 transition-colors',
+            rowHref && 'hover:bg-accent/40 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset',
+            liftInteractive,
+          )}
+        >
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-semibold">
               {#if rowHref}
-                <Link href={rowHref(row)} prefetch="hover" cacheFor="30s" class={cn('focus-visible:underline focus-visible:outline-none', stretched)}>{@render cellContent(titleColumn, row)}</Link>
+                <Link
+                  href={rowHref(row)}
+                  prefetch="hover"
+                  cacheFor="30s"
+                  class={cn('focus-visible:underline focus-visible:outline-none', stretched)}>{@render cellContent(titleColumn, row)}</Link
+                >
               {:else}
                 {@render cellContent(titleColumn, row)}
               {/if}
             </p>
             {#if metaColumns.length}
               <p class="text-muted-foreground mt-0.5 truncate text-xs tabular-nums">
-                {#each metaColumns as column, i (column.key)}{#if i}<span aria-hidden="true"> · </span>{/if}{@render cellContent(column, row)}{/each}
+                {#each metaColumns as column, i (column.key)}{#if i}<span aria-hidden="true"> · </span>{/if}{@render cellContent(
+                    column,
+                    row,
+                  )}{/each}
               </p>
             {/if}
           </div>
@@ -140,7 +167,13 @@
     <!-- Mobile cards -->
     <div class="grid min-w-0 grid-cols-1 gap-3 md:hidden">
       {#each rows as row (rowKey(row))}
-        <div class={cn('bg-card shadow-card relative min-w-0 rounded-xl p-4 transition-colors', rowHref && 'hover:bg-accent/30 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-2', liftInteractive)}>
+        <div
+          class={cn(
+            'bg-card shadow-card relative min-w-0 rounded-xl p-4 transition-colors',
+            rowHref && 'hover:bg-accent/30 has-[a:focus-visible]:ring-ring has-[a:focus-visible]:ring-2',
+            liftInteractive,
+          )}
+        >
           {#each mobileColumns as column (column.key)}
             <div class={cn('flex items-baseline justify-between gap-3', !column.primary && 'mt-1.5')}>
               <span class="text-muted-foreground shrink-0 text-xs">{column.header}</span>
@@ -150,7 +183,15 @@
             </div>
           {/each}
           {#if rowHref}
-            <Link href={rowHref(row)} prefetch="hover" cacheFor="30s" class={cn('text-primary mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold focus-visible:outline-none', stretched)}>
+            <Link
+              href={rowHref(row)}
+              prefetch="hover"
+              cacheFor="30s"
+              class={cn(
+                'text-primary mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold focus-visible:outline-none',
+                stretched,
+              )}
+            >
               View details <ChevronRight class="size-4" aria-hidden="true" />
             </Link>
           {/if}

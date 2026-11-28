@@ -1,13 +1,26 @@
-using TechLandier.Features;
 using System.Net;
 using Inertia.Net.Testing;
 using TechLandier.Data;
+using TechLandier.Features;
 
 namespace TechLandier.Tests;
 
 /// Live props are lazy: a live event reloads only the affected prop (a partial reload), not the whole handler.
 public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 {
+    [Fact]
+    public async Task Admin_analytics_declares_the_admin_pulse_channel()
+    {
+        var (admin, _) = await app.AdminAsync("live-meta@example.test");
+
+        using var response = await app.InertiaGetAsync(admin, "/admin/analytics");
+        new AssertableInertia(await response.GetInertiaPageAsync())
+            .HasLive("kpis", "private:admins", "AdminPulse")
+            .HasLive("series", "private:admins", "AdminPulse")
+            .HasLive("topProducts", "private:admins", "AdminPulse")
+            .HasLive("categoryShare", "private:admins", "AdminPulse");
+    }
+
     [Fact]
     public async Task Admin_orders_reload_just_the_orders_prop()
     {
@@ -20,7 +33,12 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
             Assert.True(page.HasProp("statusFilter"));
         }
 
-        using var partial = await app.InertiaPartialAsync(admin, "/admin/orders", "admin/Orders", "orders");
+        using var partial = await app.InertiaPartialAsync(
+            admin,
+            "/admin/orders",
+            "admin/Orders",
+            "orders"
+        );
         var reload = await partial.GetInertiaPageAsync();
         Assert.True(reload.HasProp("orders"));
         Assert.False(reload.HasProp("statusFilter"));
@@ -34,7 +52,14 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
         var number = "TL-LZY-" + Guid.NewGuid().ToString("N")[..8];
         await app.QueryAsync(async db =>
         {
-            db.Orders.Add(new Order { Number = number, UserId = ownerId, CheckoutAttemptId = Guid.NewGuid().ToString("N") });
+            db.Orders.Add(
+                new Order
+                {
+                    Number = number,
+                    UserId = ownerId,
+                    CheckoutAttemptId = Guid.NewGuid().ToString("N"),
+                }
+            );
             await db.SaveChangesAsync();
             return 0;
         });
@@ -42,12 +67,28 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
         using (var full = await app.InertiaGetAsync(admin, $"/admin/orders/{number}"))
         {
             var page = await full.GetInertiaPageAsync();
-            foreach (var prop in new[] { "order", "events", "delivery", "customer", "payments", "plan", "activeRiders" })
+            foreach (
+                var prop in new[]
+                {
+                    "order",
+                    "events",
+                    "delivery",
+                    "customer",
+                    "payments",
+                    "plan",
+                    "activeRiders",
+                }
+            )
                 Assert.True(page.HasProp(prop), prop);
             Assert.Equal(number, page.Prop("order.number")?.ToString());
         }
 
-        using var partial = await app.InertiaPartialAsync(admin, $"/admin/orders/{number}", "admin/Order", "order");
+        using var partial = await app.InertiaPartialAsync(
+            admin,
+            $"/admin/orders/{number}",
+            "admin/Order",
+            "order"
+        );
         var reload = await partial.GetInertiaPageAsync();
         Assert.True(reload.HasProp("order"));
         Assert.False(reload.HasProp("events"));
@@ -65,12 +106,19 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
         using (var full = await app.InertiaGetAsync(admin, "/admin/deliveries"))
         {
             var page = await full.GetInertiaPageAsync();
-            foreach (var prop in new[] { "deliveries", "delivered", "deliveredToday", "riders", "zones" })
+            foreach (
+                var prop in new[] { "deliveries", "delivered", "deliveredToday", "riders", "zones" }
+            )
                 Assert.True(page.HasProp(prop), prop);
             Assert.Equal("1", page.Prop("delivered.currentPage")?.ToString());
         }
 
-        using var partial = await app.InertiaPartialAsync(admin, "/admin/deliveries", "admin/Deliveries", "deliveredToday");
+        using var partial = await app.InertiaPartialAsync(
+            admin,
+            "/admin/deliveries",
+            "admin/Deliveries",
+            "deliveredToday"
+        );
         var reload = await partial.GetInertiaPageAsync();
         Assert.True(reload.HasProp("deliveredToday"));
         Assert.False(reload.HasProp("riders"));
@@ -82,7 +130,12 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
     {
         var (customer, _) = await app.SignUpAsync("lazy-alerts@example.test");
 
-        using var partial = await app.InertiaPartialAsync(customer, "/account/alerts", "account/Alerts", "unreadCount");
+        using var partial = await app.InertiaPartialAsync(
+            customer,
+            "/account/alerts",
+            "account/Alerts",
+            "unreadCount"
+        );
         var reload = await partial.GetInertiaPageAsync();
         Assert.True(reload.HasProp("unreadCount"));
         Assert.False(reload.HasProp("alerts"));
@@ -97,9 +150,19 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
     public async Task Care_desk_pages_the_open_queue()
     {
         var (admin, _) = await app.AdminAsync("lazy-care@example.test");
-        foreach (var (tab, prop) in new[] { ("warranties", "warrantyClaims"), ("insurance", "insuranceClaims"), ("repairs", "repairs") })
+        foreach (
+            var (tab, prop) in new[]
+            {
+                ("warranties", "warrantyClaims"),
+                ("insurance", "insuranceClaims"),
+                ("repairs", "repairs"),
+            }
+        )
         {
-            using var response = await app.InertiaGetAsync(admin, $"/admin/care?tab={tab}&show=all");
+            using var response = await app.InertiaGetAsync(
+                admin,
+                $"/admin/care?tab={tab}&show=all"
+            );
             var page = await response.GetInertiaPageAsync();
             Assert.Equal("1", page.Prop($"{prop}.currentPage")?.ToString());
             Assert.Equal("all", page.Prop("show")?.ToString());
@@ -111,10 +174,16 @@ public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactor
     {
         var (customer, _) = await app.SignUpAsync("lazy-history@example.test");
         using var account = await app.InertiaGetAsync(customer, "/account/alerts");
-        Assert.Equal("true", (await account.GetInertiaPageAsync()).Raw["encryptHistory"]?.ToString());
+        Assert.Equal(
+            "true",
+            (await account.GetInertiaPageAsync()).Raw["encryptHistory"]?.ToString()
+        );
 
         var guest = app.Client();
         using var storefront = await app.InertiaGetAsync(guest, "/products");
-        Assert.NotEqual("true", (await storefront.GetInertiaPageAsync()).Raw["encryptHistory"]?.ToString());
+        Assert.NotEqual(
+            "true",
+            (await storefront.GetInertiaPageAsync()).Raw["encryptHistory"]?.ToString()
+        );
     }
 }

@@ -8,15 +8,21 @@ namespace Inkwell.Tests;
 
 public class CronTests
 {
-    private static AppUser User(string name, bool confirmed, DateTime createdAt, bool digest = true) => new()
-    {
-        UserName = name,
-        Email = $"{name}@example.com",
-        DisplayName = name,
-        EmailConfirmed = confirmed,
-        CreatedAt = createdAt,
-        Preferences = new Preferences { WeeklyDigest = digest },
-    };
+    private static AppUser User(
+        string name,
+        bool confirmed,
+        DateTime createdAt,
+        bool digest = true
+    ) =>
+        new()
+        {
+            UserName = name,
+            Email = $"{name}@example.com",
+            DisplayName = name,
+            EmailConfirmed = confirmed,
+            CreatedAt = createdAt,
+            Preferences = new Preferences { WeeklyDigest = digest },
+        };
 
     [Fact]
     public async Task Unverified_users_without_content_are_deleted()
@@ -26,8 +32,24 @@ public class CronTests
         await using (var db = s.NewDb())
         {
             var author = User("author", false, old);
-            db.Users.AddRange(User("stale", false, old), User("recent", false, s.Now), User("confirmed", true, old), author);
-            db.Posts.Add(new Post { AuthorId = author.Id, Title = "t", Body = "b", CreatedAt = old, UpdatedAt = old, ArchivedAt = old, IsPublished = false });
+            db.Users.AddRange(
+                User("stale", false, old),
+                User("recent", false, s.Now),
+                User("confirmed", true, old),
+                author
+            );
+            db.Posts.Add(
+                new Post
+                {
+                    AuthorId = author.Id,
+                    Title = "t",
+                    Body = "b",
+                    CreatedAt = old,
+                    UpdatedAt = old,
+                    ArchivedAt = old,
+                    IsPublished = false,
+                }
+            );
             await db.SaveChangesAsync();
         }
 
@@ -35,7 +57,10 @@ public class CronTests
             await CronTasks.UnverifiedUsersAsync(s.Provider, db, s.Now, default);
 
         await using (var db = s.NewDb())
-            Assert.Equal(["author", "confirmed", "recent"], await db.Users.Select(u => u.UserName!).OrderBy(n => n).ToListAsync());
+            Assert.Equal(
+                ["author", "confirmed", "recent"],
+                await db.Users.Select(u => u.UserName!).OrderBy(n => n).ToListAsync()
+            );
     }
 
     [Fact]
@@ -44,7 +69,11 @@ public class CronTests
         await using var s = await TestServices.CreateAsync();
         await using (var db = s.NewDb())
         {
-            db.Users.AddRange(User("yes", true, s.Now), User("optout", true, s.Now, digest: false), User("unconfirmed", false, s.Now));
+            db.Users.AddRange(
+                User("yes", true, s.Now),
+                User("optout", true, s.Now, digest: false),
+                User("unconfirmed", false, s.Now)
+            );
             await db.SaveChangesAsync();
         }
 
@@ -68,15 +97,47 @@ public class CronTests
         await using (var db = s.NewDb())
         {
             var u = User("a", true, s.Now);
-            var post = new Post { Author = u, AuthorId = u.Id, Title = "t", Body = "b" };
+            var post = new Post
+            {
+                Author = u,
+                AuthorId = u.Id,
+                Title = "t",
+                Body = "b",
+            };
             db.Posts.Add(post);
             await db.SaveChangesAsync();
             db.PostViews.AddRange(
-                new PostView { PostId = post.Id, VisitorHash = "old", Day = today.AddDays(-366) },
-                new PostView { PostId = post.Id, VisitorHash = "new", Day = today.AddDays(-10) });
+                new PostView
+                {
+                    PostId = post.Id,
+                    VisitorHash = "old",
+                    Day = today.AddDays(-366),
+                },
+                new PostView
+                {
+                    PostId = post.Id,
+                    VisitorHash = "new",
+                    Day = today.AddDays(-10),
+                }
+            );
             db.FeedSnapshots.AddRange(
-                new FeedSnapshot { UserId = u.Id, Mode = "for-you", ItemsJson = "[]", CreatedAt = s.Now.AddHours(-2), ExpiresAt = s.Now.AddHours(-1) },
-                new FeedSnapshot { UserId = u.Id, Mode = "following", ItemsJson = "[]", CreatedAt = s.Now, ExpiresAt = s.Now.AddMinutes(30) });
+                new FeedSnapshot
+                {
+                    UserId = u.Id,
+                    Mode = "for-you",
+                    ItemsJson = "[]",
+                    CreatedAt = s.Now.AddHours(-2),
+                    ExpiresAt = s.Now.AddHours(-1),
+                },
+                new FeedSnapshot
+                {
+                    UserId = u.Id,
+                    Mode = "following",
+                    ItemsJson = "[]",
+                    CreatedAt = s.Now,
+                    ExpiresAt = s.Now.AddMinutes(30),
+                }
+            );
             await db.SaveChangesAsync();
         }
 

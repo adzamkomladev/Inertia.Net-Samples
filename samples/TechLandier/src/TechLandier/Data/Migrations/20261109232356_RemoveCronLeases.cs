@@ -11,8 +11,7 @@ namespace TechLandier.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "CronLeases");
+            migrationBuilder.DropTable(name: "CronLeases");
         }
 
         /// <inheritdoc />
@@ -23,13 +22,20 @@ namespace TechLandier.Data.Migrations
                 columns: table => new
                 {
                     Name = table.Column<string>(type: "text", nullable: false),
-                    LastRunAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    LockedUntil = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    LastRunAt = table.Column<DateTime>(
+                        type: "timestamp with time zone",
+                        nullable: true
+                    ),
+                    LockedUntil = table.Column<DateTime>(
+                        type: "timestamp with time zone",
+                        nullable: true
+                    ),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_CronLeases", x => x.Name);
-                });
+                }
+            );
         }
     }
 }

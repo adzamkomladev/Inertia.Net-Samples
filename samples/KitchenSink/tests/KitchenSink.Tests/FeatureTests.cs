@@ -13,7 +13,9 @@ public sealed class DemoResetTests(AppFactory app) : AppTest(app)
     [Fact]
     public async Task Reset_replaces_demo_data_and_keeps_the_shared_user()
     {
-        var userId = await App.DbAsync(db => db.Users.Where(u => u.Email == DemoSeeder.DemoEmail).Select(u => u.Id).SingleAsync());
+        var userId = await App.DbAsync(db =>
+            db.Users.Where(u => u.Email == DemoSeeder.DemoEmail).Select(u => u.Id).SingleAsync()
+        );
         var oldContactId = (await App.SeedContactAsync()).Id;
         await App.DbAsync(async db =>
         {
@@ -54,8 +56,13 @@ public sealed class LinksTests(AppFactory app) : AppTest(app)
         using var response = await Client.InertiaRequestAsync(
             new HttpMethod("QUERY"),
             "/features/navigation/links",
-            new StringContent("""{"search":"Inertia"}""", System.Text.Encoding.UTF8, "application/json"),
-            AppFactory.Version);
+            new StringContent(
+                """{"search":"Inertia"}""",
+                System.Text.Encoding.UTF8,
+                "application/json"
+            ),
+            AppFactory.Version
+        );
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.GetInertiaPageAsync();
@@ -72,13 +79,20 @@ public sealed class LocationEventTests(AppFactory app) : AppTest(app)
         using var response = await Client.InertiaRequestAsync(
             HttpMethod.Get,
             "/features/events/location-event/deploy",
-            version: "stale-version");
+            version: "stale-version"
+        );
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        // Inertia.Net 1.9.8 sends the request path and query, not an absolute URL, so the client resolves it
+        // against the page's own origin and an unforwarded Host header cannot be reflected.
         Assert.Equal(
-            "http://localhost/features/events/location-event/deploy",
-            response.Headers.GetValues("X-Inertia-Location").Single());
-        Assert.Equal("new-asset-version-hash", response.Headers.GetValues("X-Inertia-Version").Single());
+            "/features/events/location-event/deploy",
+            response.Headers.GetValues("X-Inertia-Location").Single()
+        );
+        Assert.Equal(
+            "new-asset-version-hash",
+            response.Headers.GetValues("X-Inertia-Version").Single()
+        );
     }
 }
 
@@ -96,7 +110,8 @@ public sealed class PrecognitionTests(AppFactory app) : AppTest(app)
             {
                 request.Headers.TryAddWithoutValidation("Precognition", "true");
                 request.Headers.TryAddWithoutValidation("Precognition-Validate-Only", "username");
-            });
+            }
+        );
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal("true", response.Headers.GetValues("Precognition").Single());
@@ -113,7 +128,8 @@ public sealed class PrecognitionTests(AppFactory app) : AppTest(app)
             {
                 request.Headers.TryAddWithoutValidation("Precognition", "true");
                 request.Headers.TryAddWithoutValidation("Precognition-Validate-Only", "username");
-            });
+            }
+        );
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal("true", response.Headers.GetValues("Precognition").Single());
@@ -156,8 +172,10 @@ public sealed class QueryVisitTests(AppFactory app) : AppTest(app)
             new StringContent(
                 $$"""{"organizations":[{{_acme.Id}}],"favorites":true}""",
                 System.Text.Encoding.UTF8,
-                "application/json"),
-            AppFactory.Version);
+                "application/json"
+            ),
+            AppFactory.Version
+        );
 
         var page = await response.GetInertiaPageAsync();
         Assert.Equal("Features/Navigation/QueryVisits", page.Component);
@@ -172,13 +190,24 @@ public sealed class QueryVisitTests(AppFactory app) : AppTest(app)
         using var response = await Client.InertiaRequestAsync(
             new HttpMethod("QUERY"),
             "/features/navigation/query-visits",
-            new StringContent("""{"search":"Jane"}""", System.Text.Encoding.UTF8, "application/json"),
+            new StringContent(
+                """{"search":"Jane"}""",
+                System.Text.Encoding.UTF8,
+                "application/json"
+            ),
             AppFactory.Version,
             request =>
             {
-                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Component", "Features/Navigation/QueryVisits");
-                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "contacts,matches");
-            });
+                request.Headers.TryAddWithoutValidation(
+                    "X-Inertia-Partial-Component",
+                    "Features/Navigation/QueryVisits"
+                );
+                request.Headers.TryAddWithoutValidation(
+                    "X-Inertia-Partial-Data",
+                    "contacts,matches"
+                );
+            }
+        );
 
         var page = await response.GetInertiaPageAsync();
         Assert.Single(page.Prop("contacts")!.AsArray());
@@ -226,15 +255,30 @@ public sealed class LivePropsTests(AppFactory app) : AppTest(app)
         Client = await App.SignInAsync();
         App.Live.Clear();
 
-        using (var first = await PostAsync("/features/data-loading/live-props/votes", new { framework = "vue" }))
+        using (
+            var first = await PostAsync(
+                "/features/data-loading/live-props/votes",
+                new { framework = "vue" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         }
-        using (var second = await PostAsync("/features/data-loading/live-props/votes", new { framework = "vue" }))
+        using (
+            var second = await PostAsync(
+                "/features/data-loading/live-props/votes",
+                new { framework = "vue" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, second.StatusCode);
         }
-        using (var moved = await PostAsync("/features/data-loading/live-props/votes", new { framework = "react" }))
+        using (
+            var moved = await PostAsync(
+                "/features/data-loading/live-props/votes",
+                new { framework = "react" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, moved.StatusCode);
         }
@@ -254,11 +298,23 @@ public sealed class LivePropsTests(AppFactory app) : AppTest(app)
         var second = await App.SignInAsync();
         App.Live.Clear();
 
-        using (var vote = await App.PostAsync(first, "/features/data-loading/live-props/votes", new { framework = "vue" }))
+        using (
+            var vote = await App.PostAsync(
+                first,
+                "/features/data-loading/live-props/votes",
+                new { framework = "vue" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, vote.StatusCode);
         }
-        using (var vote = await App.PostAsync(second, "/features/data-loading/live-props/votes", new { framework = "svelte" }))
+        using (
+            var vote = await App.PostAsync(
+                second,
+                "/features/data-loading/live-props/votes",
+                new { framework = "svelte" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, vote.StatusCode);
         }
@@ -277,7 +333,12 @@ public sealed class LivePropsTests(AppFactory app) : AppTest(app)
         Client = await App.SignInAsync();
         App.Live.Clear();
 
-        using (var response = await PostAsync("/features/data-loading/live-props/reactions", new { reaction = "party" }))
+        using (
+            var response = await PostAsync(
+                "/features/data-loading/live-props/reactions",
+                new { reaction = "party" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         }
@@ -286,13 +347,26 @@ public sealed class LivePropsTests(AppFactory app) : AppTest(app)
         Assert.Equal(1, page.Prop("reactions.party")!.GetValue<int>());
 
         var payload = App.Live.Payloads("ReactionAdded");
-        Assert.Equal(1, payload.GetProperty("__inertia").GetProperty("props").GetProperty("reactions").GetProperty("party").GetInt32());
+        Assert.Equal(
+            1,
+            payload
+                .GetProperty("__inertia")
+                .GetProperty("props")
+                .GetProperty("reactions")
+                .GetProperty("party")
+                .GetInt32()
+        );
     }
 
     [Fact]
     public async Task Unknown_options_are_rejected()
     {
-        using (var vote = await PostAsync("/features/data-loading/live-props/votes", new { framework = "angular" }))
+        using (
+            var vote = await PostAsync(
+                "/features/data-loading/live-props/votes",
+                new { framework = "angular" }
+            )
+        )
         {
             Assert.Equal(HttpStatusCode.Redirect, vote.StatusCode);
         }
@@ -315,7 +389,10 @@ public sealed class BigIntegerTests(AppFactory app) : AppTest(app)
         var rounded = await PageAsync("/features/data-loading/big-integers?preserve=0");
         Assert.False(rounded.Prop("preserve")!.GetValue<bool>());
 
-        using var response = await PostAsync("/features/data-loading/big-integers", new { id = "900719925474099988" });
+        using var response = await PostAsync(
+            "/features/data-loading/big-integers",
+            new { id = "900719925474099988" }
+        );
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var after = await PageAsync("/features/data-loading/big-integers");
         Assert.Equal("900719925474099988", after.Flash["receivedOrderId"]!.GetValue<string>());
@@ -354,65 +431,80 @@ public sealed class ErrorPageTests(AppFactory app) : AppTest(app)
 [Collection("App")]
 public sealed class PageSmokeTests(AppFactory app) : AppTest(app)
 {
-    public static TheoryData<string, string> Pages => new()
-    {
-        { "/contacts", "Contacts/Index" },
-        { "/contacts/create", "Contacts/Create" },
-        { "/organizations", "Organizations/Index" },
-        { "/features/forms/use-form", "Features/Forms/UseForm" },
-        { "/features/forms/form-component", "Features/Forms/FormComponent" },
-        { "/features/forms/file-uploads", "Features/Forms/FileUploads" },
-        { "/features/forms/validation", "Features/Forms/Validation" },
-        { "/features/forms/precognition", "Features/Forms/Precognition" },
-        { "/features/forms/optimistic-updates", "Features/Forms/OptimisticUpdates" },
-        { "/features/forms/use-form-context", "Features/Forms/UseFormContext" },
-        { "/features/forms/dotted-keys", "Features/Forms/DottedKeys" },
-        { "/features/navigation/links", "Features/Navigation/Links" },
-        { "/features/navigation/preserve-state", "Features/Navigation/PreserveState" },
-        { "/features/navigation/preserve-scroll", "Features/Navigation/PreserveScroll" },
-        { "/features/navigation/view-transitions", "Features/Navigation/ViewTransitions" },
-        { "/features/navigation/history-management", "Features/Navigation/HistoryManagement" },
-        { "/features/navigation/async-requests", "Features/Navigation/AsyncRequests" },
-        { "/features/navigation/manual-visits", "Features/Navigation/ManualVisits" },
-        { "/features/navigation/instant-visits", "Features/Navigation/InstantVisits" },
-        { "/features/navigation/instant-visit-target?delay=0", "Features/Navigation/InstantVisitTarget" },
-        { "/features/navigation/query-visits", "Features/Navigation/QueryVisits" },
-        { "/features/navigation/redirects", "Features/Navigation/Redirects" },
-        { "/features/navigation/scroll-management", "Features/Navigation/ScrollManagement" },
-        { "/features/navigation/url-fragments", "Features/Navigation/UrlFragments" },
-        { "/features/navigation/url-fragments/preserve-target", "Features/Navigation/UrlFragments" },
-        { "/features/data-loading/deferred-props", "Features/DataLoading/DeferredProps" },
-        { "/features/data-loading/partial-reloads", "Features/DataLoading/PartialReloads" },
-        { "/features/data-loading/infinite-scroll", "Features/DataLoading/InfiniteScroll" },
-        { "/features/data-loading/when-visible", "Features/DataLoading/WhenVisible" },
-        { "/features/data-loading/polling", "Features/DataLoading/Polling" },
-        { "/features/data-loading/prop-merging", "Features/DataLoading/PropMerging" },
-        { "/features/data-loading/once-props/1", "Features/DataLoading/OnceProps" },
-        { "/features/data-loading/once-props/2", "Features/DataLoading/OnceProps" },
-        { "/features/data-loading/optional-props", "Features/DataLoading/OptionalProps" },
-        { "/features/data-loading/big-integers", "Features/DataLoading/BigIntegers" },
-        { "/features/data-loading/live-props", "Features/DataLoading/LiveProps" },
-        { "/features/prefetching/link-prefetch", "Features/Prefetching/LinkPrefetch" },
-        { "/features/prefetching/stale-while-revalidate", "Features/Prefetching/StaleWhileRevalidate" },
-        { "/features/prefetching/manual-prefetch", "Features/Prefetching/ManualPrefetch" },
-        { "/features/prefetching/cache-management", "Features/Prefetching/CacheManagement" },
-        { "/features/state/remember", "Features/State/Remember" },
-        { "/features/state/flash-data", "Features/State/FlashData" },
-        { "/features/state/shared-props", "Features/State/SharedProps" },
-        { "/features/layouts/persistent-layouts", "Features/Layouts/PersistentLayouts" },
-        { "/features/layouts/persistent-layouts/page-2", "Features/Layouts/PersistentLayoutsPageTwo" },
-        { "/features/layouts/nested-layouts", "Features/Layouts/NestedLayouts" },
-        { "/features/layouts/head", "Features/Layouts/Head" },
-        { "/features/layouts/layout-props", "Features/Layouts/LayoutProps" },
-        { "/features/events/global-events", "Features/Events/GlobalEvents" },
-        { "/features/events/once-events", "Features/Events/OnceEvents" },
-        { "/features/events/visit-callbacks", "Features/Events/VisitCallbacks" },
-        { "/features/events/progress", "Features/Events/Progress" },
-        { "/features/events/location-event", "Features/Events/LocationEvent" },
-        { "/features/errors/http-exceptions", "Features/Errors/HttpExceptions" },
-        { "/features/errors/network-errors", "Features/Errors/NetworkErrors" },
-        { "/features/http/use-http", "Features/Http/UseHttp" },
-    };
+    public static TheoryData<string, string> Pages =>
+        new()
+        {
+            { "/contacts", "Contacts/Index" },
+            { "/contacts/create", "Contacts/Create" },
+            { "/organizations", "Organizations/Index" },
+            { "/features/forms/use-form", "Features/Forms/UseForm" },
+            { "/features/forms/form-component", "Features/Forms/FormComponent" },
+            { "/features/forms/file-uploads", "Features/Forms/FileUploads" },
+            { "/features/forms/validation", "Features/Forms/Validation" },
+            { "/features/forms/precognition", "Features/Forms/Precognition" },
+            { "/features/forms/optimistic-updates", "Features/Forms/OptimisticUpdates" },
+            { "/features/forms/use-form-context", "Features/Forms/UseFormContext" },
+            { "/features/forms/dotted-keys", "Features/Forms/DottedKeys" },
+            { "/features/navigation/links", "Features/Navigation/Links" },
+            { "/features/navigation/preserve-state", "Features/Navigation/PreserveState" },
+            { "/features/navigation/preserve-scroll", "Features/Navigation/PreserveScroll" },
+            { "/features/navigation/view-transitions", "Features/Navigation/ViewTransitions" },
+            { "/features/navigation/history-management", "Features/Navigation/HistoryManagement" },
+            { "/features/navigation/async-requests", "Features/Navigation/AsyncRequests" },
+            { "/features/navigation/manual-visits", "Features/Navigation/ManualVisits" },
+            { "/features/navigation/instant-visits", "Features/Navigation/InstantVisits" },
+            {
+                "/features/navigation/instant-visit-target?delay=0",
+                "Features/Navigation/InstantVisitTarget"
+            },
+            { "/features/navigation/query-visits", "Features/Navigation/QueryVisits" },
+            { "/features/navigation/redirects", "Features/Navigation/Redirects" },
+            { "/features/navigation/scroll-management", "Features/Navigation/ScrollManagement" },
+            { "/features/navigation/url-fragments", "Features/Navigation/UrlFragments" },
+            {
+                "/features/navigation/url-fragments/preserve-target",
+                "Features/Navigation/UrlFragments"
+            },
+            { "/features/data-loading/deferred-props", "Features/DataLoading/DeferredProps" },
+            { "/features/data-loading/partial-reloads", "Features/DataLoading/PartialReloads" },
+            { "/features/data-loading/infinite-scroll", "Features/DataLoading/InfiniteScroll" },
+            { "/features/data-loading/when-visible", "Features/DataLoading/WhenVisible" },
+            { "/features/data-loading/polling", "Features/DataLoading/Polling" },
+            { "/features/data-loading/prop-merging", "Features/DataLoading/PropMerging" },
+            { "/features/data-loading/once-props/1", "Features/DataLoading/OnceProps" },
+            { "/features/data-loading/once-props/2", "Features/DataLoading/OnceProps" },
+            { "/features/data-loading/optional-props", "Features/DataLoading/OptionalProps" },
+            { "/features/data-loading/timeouts", "Features/DataLoading/Timeouts" },
+            { "/features/data-loading/server-cache", "Features/DataLoading/ServerCache" },
+            { "/features/data-loading/big-integers", "Features/DataLoading/BigIntegers" },
+            { "/features/data-loading/live-props", "Features/DataLoading/LiveProps" },
+            { "/features/prefetching/link-prefetch", "Features/Prefetching/LinkPrefetch" },
+            {
+                "/features/prefetching/stale-while-revalidate",
+                "Features/Prefetching/StaleWhileRevalidate"
+            },
+            { "/features/prefetching/manual-prefetch", "Features/Prefetching/ManualPrefetch" },
+            { "/features/prefetching/cache-management", "Features/Prefetching/CacheManagement" },
+            { "/features/state/remember", "Features/State/Remember" },
+            { "/features/state/flash-data", "Features/State/FlashData" },
+            { "/features/state/shared-props", "Features/State/SharedProps" },
+            { "/features/layouts/persistent-layouts", "Features/Layouts/PersistentLayouts" },
+            {
+                "/features/layouts/persistent-layouts/page-2",
+                "Features/Layouts/PersistentLayoutsPageTwo"
+            },
+            { "/features/layouts/nested-layouts", "Features/Layouts/NestedLayouts" },
+            { "/features/layouts/head", "Features/Layouts/Head" },
+            { "/features/layouts/layout-props", "Features/Layouts/LayoutProps" },
+            { "/features/events/global-events", "Features/Events/GlobalEvents" },
+            { "/features/events/once-events", "Features/Events/OnceEvents" },
+            { "/features/events/visit-callbacks", "Features/Events/VisitCallbacks" },
+            { "/features/events/progress", "Features/Events/Progress" },
+            { "/features/events/location-event", "Features/Events/LocationEvent" },
+            { "/features/errors/http-exceptions", "Features/Errors/HttpExceptions" },
+            { "/features/errors/network-errors", "Features/Errors/NetworkErrors" },
+            { "/features/http/use-http", "Features/Http/UseHttp" },
+        };
 
     [Theory]
     [MemberData(nameof(Pages))]

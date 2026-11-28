@@ -1,3 +1,4 @@
+using System.Net;
 using Inertia.Net.Testing;
 
 namespace KitchenSink.Tests;
@@ -18,12 +19,19 @@ public sealed class DataLoadingTests(AppFactory app) : AppTest(app)
         var partial = await page.ReloadOnlyAsync(Client, "contacts");
         Assert.Equal(2, partial.Prop("contacts")!.AsArray().Count);
 
-        using var response = await Client.InertiaGetAsync(page.Url, AppFactory.Version, request =>
-        {
-            request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Component", page.Component);
-            request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "contacts");
-            request.Headers.TryAddWithoutValidation("X-Inertia-Reset", "contacts");
-        });
+        using var response = await Client.InertiaGetAsync(
+            page.Url,
+            AppFactory.Version,
+            request =>
+            {
+                request.Headers.TryAddWithoutValidation(
+                    "X-Inertia-Partial-Component",
+                    page.Component
+                );
+                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "contacts");
+                request.Headers.TryAddWithoutValidation("X-Inertia-Reset", "contacts");
+            }
+        );
         var reset = await response.GetInertiaPageAsync();
         Assert.Single(reset.Prop("contacts")!.AsArray());
     }
@@ -36,8 +44,15 @@ public sealed class DataLoadingTests(AppFactory app) : AppTest(app)
         Assert.True(page.OnceProps.ContainsKey("expiringData"));
         Assert.True(page.OnceProps.ContainsKey("shared-once-key"));
 
-        using var response = await Client.InertiaGetAsync("/features/data-loading/once-props/2", AppFactory.Version, request =>
-            request.Headers.TryAddWithoutValidation("X-Inertia-Except-Once-Props", "staticData,freshData,expiringData,shared-once-key"));
+        using var response = await Client.InertiaGetAsync(
+            "/features/data-loading/once-props/2",
+            AppFactory.Version,
+            request =>
+                request.Headers.TryAddWithoutValidation(
+                    "X-Inertia-Except-Once-Props",
+                    "staticData,freshData,expiringData,shared-once-key"
+                )
+        );
         var second = await response.GetInertiaPageAsync();
 
         Assert.False(second.HasProp("staticData"));
@@ -58,11 +73,18 @@ public sealed class DataLoadingTests(AppFactory app) : AppTest(app)
         var heavy = await page.LoadDeferredPropsAsync(Client, "heavy");
         Assert.True(heavy.HasProp("heavyData"));
 
-        using var response = await Client.InertiaGetAsync(page.Url, AppFactory.Version, request =>
-        {
-            request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Component", page.Component);
-            request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "flakyReport");
-        });
+        using var response = await Client.InertiaGetAsync(
+            page.Url,
+            AppFactory.Version,
+            request =>
+            {
+                request.Headers.TryAddWithoutValidation(
+                    "X-Inertia-Partial-Component",
+                    page.Component
+                );
+                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "flakyReport");
+            }
+        );
         var flaky = await response.GetInertiaPageAsync();
         Assert.Contains("flakyReport", flaky.RescuedProps);
         Assert.False(flaky.HasProp("flakyReport"));
@@ -78,5 +100,56 @@ public sealed class DataLoadingTests(AppFactory app) : AppTest(app)
         var loaded = await page.ReloadOnlyAsync(Client, "section1", "section2");
         Assert.True(loaded.HasProp("section1"));
         Assert.True(loaded.HasProp("section2"));
+    }
+
+    [Fact]
+    public async Task Timeouts_rescue_the_slow_loader_and_keep_parallel_results()
+    {
+        var page = await PageAsync("/features/data-loading/timeouts");
+        new AssertableInertia(page)
+            .HasDeferred("fast")
+            .HasDeferred("timeouts", "withinLimit")
+            .HasDeferred("timeouts", "tooSlow")
+            .HasDeferred("parallel", "parallelA")
+            .HasDeferred("parallel", "parallelB");
+
+        var loaded = await page.LoadDeferredPropsAsync(Client);
+        Assert.True(loaded.HasProp("fast"));
+        Assert.True(loaded.HasProp("withinLimit"));
+        Assert.True(loaded.HasProp("parallelA"));
+        Assert.True(loaded.HasProp("parallelB"));
+        Assert.Contains("tooSlow", loaded.RescuedProps);
+        Assert.False(loaded.HasProp("tooSlow"));
+    }
+
+    [Fact]
+    public async Task Server_cache_reuses_the_value_until_it_is_invalidated()
+    {
+        // Start from a clean cache entry; the app's cache is shared by the whole fixture.
+        using (
+            var reset = await PostAsync("/features/data-loading/server-cache/invalidate", new { })
+        )
+        {
+            Assert.Equal(HttpStatusCode.Redirect, reset.StatusCode);
+        }
+
+        var page = await PageAsync("/features/data-loading/server-cache");
+        var first = page.Prop("cached.resolution")!.GetValue<int>();
+
+        var cached = await page.ReloadOnlyAsync(Client, "cached");
+        Assert.Equal(first, cached.Prop("cached.resolution")!.GetValue<int>());
+
+        using (
+            var invalidated = await PostAsync(
+                "/features/data-loading/server-cache/invalidate",
+                new { }
+            )
+        )
+        {
+            Assert.Equal(HttpStatusCode.Redirect, invalidated.StatusCode);
+        }
+
+        var after = await PageAsync("/features/data-loading/server-cache");
+        Assert.NotEqual(first, after.Prop("cached.resolution")!.GetValue<int>());
     }
 }

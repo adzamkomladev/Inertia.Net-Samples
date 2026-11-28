@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Caching.Memory;
 using CarParker.Features;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CarParker.Infrastructure;
 
@@ -19,12 +19,18 @@ public sealed class PrincipalCache(IMemoryCache cache)
 
     static string Key(Guid userId) => $"principal:{userId}";
 
-    public async Task<AuthAccount?> GetAsync(Guid userId, Func<CancellationToken, Task<AuthAccount?>> load, CancellationToken ct)
+    public async Task<AuthAccount?> GetAsync(
+        Guid userId,
+        Func<CancellationToken, Task<AuthAccount?>> load,
+        CancellationToken ct
+    )
     {
-        if (cache.TryGetValue(Key(userId), out AuthAccount? hit)) return hit;
+        if (cache.TryGetValue(Key(userId), out AuthAccount? hit))
+            return hit;
         var before = generations.GetValueOrDefault(userId);
         var account = await load(ct);
-        if (account is not null && generations.GetValueOrDefault(userId) == before) cache.Set(Key(userId), account, Ttl);
+        if (account is not null && generations.GetValueOrDefault(userId) == before)
+            cache.Set(Key(userId), account, Ttl);
         return account;
     }
 

@@ -24,10 +24,7 @@ const fmt = computed(() => props.format ?? ((v: number) => v.toLocaleString()))
         <span class="price shrink-0 font-medium">{{ fmt(row.value) }}</span>
       </div>
       <div class="bg-muted h-1.5 overflow-hidden rounded-full" aria-hidden="true">
-        <div
-          class="bg-chart-1 h-full rounded-full"
-          :style="{ width: `${(row.value / max) * 100}%` }"
-        />
+        <div class="bg-chart-1 h-full rounded-full" :style="{ width: `${(row.value / max) * 100}%` }" />
       </div>
     </li>
   </ol>

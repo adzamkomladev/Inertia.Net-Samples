@@ -27,18 +27,22 @@ const kindIcon: Record<string, any> = {
 type AlertsProps = { alerts: { data: AlertRow[]; page: number; hasMore: boolean }; unreadCount: number }
 const markRead = (alert: AlertRow) => {
   const now = new Date().toISOString()
-  router.optimistic<AlertsProps>((current) => ({
-    alerts: { ...current.alerts, data: current.alerts.data.map((x) => (x.id === alert.id ? { ...x, readAt: now } : x)) },
-    unreadCount: Math.max(0, current.unreadCount - 1),
-  })).post(`/account/alerts/${alert.id}/read`, {}, { preserveScroll: true })
+  router
+    .optimistic<AlertsProps>((current) => ({
+      alerts: { ...current.alerts, data: current.alerts.data.map((x) => (x.id === alert.id ? { ...x, readAt: now } : x)) },
+      unreadCount: Math.max(0, current.unreadCount - 1),
+    }))
+    .post(`/account/alerts/${alert.id}/read`, {}, { preserveScroll: true })
 }
 
 const markAllRead = () => {
   const now = new Date().toISOString()
-  router.optimistic<AlertsProps>((current) => ({
-    alerts: { ...current.alerts, data: current.alerts.data.map((x) => ({ ...x, readAt: x.readAt ?? now })) },
-    unreadCount: 0,
-  })).post('/account/alerts/read-all', {}, { preserveScroll: true })
+  router
+    .optimistic<AlertsProps>((current) => ({
+      alerts: { ...current.alerts, data: current.alerts.data.map((x) => ({ ...x, readAt: x.readAt ?? now })) },
+      unreadCount: 0,
+    }))
+    .post('/account/alerts/read-all', {}, { preserveScroll: true })
 }
 
 const open = (alert: AlertRow) => {
@@ -81,6 +85,11 @@ const open = (alert: AlertRow) => {
       </button>
     </div>
 
-    <EmptyState v-else :icon="BellOff" title="Inbox zero" description="Order progress, payment reminders and claim decisions will show up here the moment they happen." />
+    <EmptyState
+      v-else
+      :icon="BellOff"
+      title="Inbox zero"
+      description="Order progress, payment reminders and claim decisions will show up here the moment they happen."
+    />
   </div>
 </template>

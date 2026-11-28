@@ -22,10 +22,7 @@ defineProps<{
     };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Data Loading' },
-    { title: 'Optional Props' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Data Loading' }, { title: 'Optional Props' }];
 </script>
 
 <template>
@@ -43,10 +40,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
             <div class="grid gap-6 lg:grid-cols-3">
                 <!-- Regular prop -->
-                <FeatureCard
-                    title="Regular Prop"
-                    description="Always included in the response. Available immediately."
-                >
+                <FeatureCard title="Regular Prop" description="Always included in the response. Available immediately.">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Status</span>
@@ -54,11 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Timestamp</span>
-                            <Badge
-                                variant="outline"
-                                class="font-mono text-xs"
-                                >{{ regularData.timestamp }}</Badge
-                            >
+                            <Badge variant="outline" class="font-mono text-xs">{{ regularData.timestamp }}</Badge>
                         </div>
                         <p class="text-xs text-muted-foreground">
                             {{ regularData.message }}
@@ -69,115 +59,65 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <!-- Optional prop -->
                 <FeatureCard title="Optional Prop">
                     <template #description>
-                        <code class="text-xs">Inertia::optional()</code>. Only
-                        loaded when explicitly requested via partial reload.
+                        <code class="text-xs">Inertia::optional()</code>. Only loaded when explicitly requested via partial reload.
                     </template>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Status</span>
-                            <Badge
-                                :variant="
-                                    optionalData ? 'default' : 'secondary'
-                                "
-                            >
+                            <Badge :variant="optionalData ? 'default' : 'secondary'">
                                 {{ optionalData ? 'Loaded' : 'Not loaded' }}
                             </Badge>
                         </div>
                         <template v-if="optionalData">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >Generated At</span
-                                >
-                                <Badge
-                                    variant="outline"
-                                    class="font-mono text-xs"
-                                    >{{ optionalData.generatedAt }}</Badge
-                                >
+                                <span class="text-sm font-medium">Generated At</span>
+                                <Badge variant="outline" class="font-mono text-xs">{{ optionalData.generatedAt }}</Badge>
                             </div>
                             <div class="space-y-1">
-                                <span class="text-sm font-medium"
-                                    >Contacts</span
-                                >
-                                <div
-                                    v-for="contact in optionalData.contacts"
-                                    :key="contact.id"
-                                    class="rounded bg-muted px-2 py-1 text-xs"
-                                >
+                                <span class="text-sm font-medium">Contacts</span>
+                                <div v-for="contact in optionalData.contacts" :key="contact.id" class="rounded bg-muted px-2 py-1 text-xs">
                                     {{ contact.name }}
                                 </div>
                             </div>
                         </template>
-                        <p v-else class="text-xs text-muted-foreground">
-                            Click "Load Optional Data" to fetch this prop.
-                        </p>
+                        <p v-else class="text-xs text-muted-foreground">Click "Load Optional Data" to fetch this prop.</p>
                     </div>
                 </FeatureCard>
 
                 <!-- Deferred prop -->
                 <FeatureCard title="Deferred Prop">
                     <template #description>
-                        <code class="text-xs">Inertia::defer()</code>.
-                        Automatically loaded after the initial page render.
+                        <code class="text-xs">Inertia::defer()</code>. Automatically loaded after the initial page render.
                     </template>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Status</span>
-                            <Badge
-                                :variant="
-                                    deferredData ? 'default' : 'secondary'
-                                "
-                            >
+                            <Badge :variant="deferredData ? 'default' : 'secondary'">
                                 {{ deferredData ? 'Loaded' : 'Loading...' }}
                             </Badge>
                         </div>
                         <template v-if="deferredData">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >Generated At</span
-                                >
-                                <Badge
-                                    variant="outline"
-                                    class="font-mono text-xs"
-                                    >{{ deferredData.generatedAt }}</Badge
-                                >
+                                <span class="text-sm font-medium">Generated At</span>
+                                <Badge variant="outline" class="font-mono text-xs">{{ deferredData.generatedAt }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >Total Contacts</span
-                                >
-                                <Badge variant="secondary">{{
-                                    deferredData.totalContacts
-                                }}</Badge>
+                                <span class="text-sm font-medium">Total Contacts</span>
+                                <Badge variant="secondary">{{ deferredData.totalContacts }}</Badge>
                             </div>
                         </template>
-                        <p v-else class="text-xs text-muted-foreground">
-                            Automatically loads after the initial page render...
-                        </p>
+                        <p v-else class="text-xs text-muted-foreground">Automatically loads after the initial page render...</p>
                     </div>
                 </FeatureCard>
             </div>
 
             <!-- Controls -->
-            <FeatureCard
-                title="Controls"
-                description="Trigger different reload strategies to see how each prop type behaves."
-            >
+            <FeatureCard title="Controls" description="Trigger different reload strategies to see how each prop type behaves.">
                 <div class="space-y-4">
                     <div class="flex flex-wrap gap-2">
-                        <Button
-                            @click="router.reload({ only: ['optionalData'] })"
-                        >
-                            Load Optional Data
-                        </Button>
-                        <Button
-                            variant="outline"
-                            @click="router.reload({ only: ['regularData'] })"
-                        >
-                            Reload Regular Only
-                        </Button>
-                        <Button variant="outline" @click="router.reload()">
-                            Reload All
-                        </Button>
+                        <Button @click="router.reload({ only: ['optionalData'] })"> Load Optional Data </Button>
+                        <Button variant="outline" @click="router.reload({ only: ['regularData'] })"> Reload Regular Only </Button>
+                        <Button variant="outline" @click="router.reload()"> Reload All </Button>
                     </div>
 
                     <div
@@ -186,19 +126,15 @@ const breadcrumbs: BreadcrumbItem[] = [
                         <p><strong>Key Differences:</strong></p>
                         <ul class="mt-1 list-inside list-disc space-y-1">
                             <li>
-                                <strong>Regular</strong>: always resolved on
-                                full visits. Excluded from partial reloads
-                                unless explicitly requested.
+                                <strong>Regular</strong>: always resolved on full visits. Excluded from partial reloads unless explicitly
+                                requested.
                             </li>
                             <li>
-                                <strong>Optional</strong>: never resolved unless
-                                explicitly requested with
+                                <strong>Optional</strong>: never resolved unless explicitly requested with
                                 <code>only: ['optionalData']</code>.
                             </li>
                             <li>
-                                <strong>Deferred</strong>: not included on
-                                initial load, but automatically fetched
-                                client-side after render.
+                                <strong>Deferred</strong>: not included on initial load, but automatically fetched client-side after render.
                             </li>
                         </ul>
                     </div>

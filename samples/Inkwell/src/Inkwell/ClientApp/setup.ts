@@ -23,8 +23,8 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
  * infinite scroll, filters and form posts keep their in-place behaviour, and reduced motion opts out.
  */
 function visitOptions(_href: string, options: VisitOptions): Partial<VisitOptions> {
-  const fullVisit = (options.method ?? 'get') === 'get' && !options.only?.length && !options.except?.length
-    && !options.preserveState && !options.async
+  const fullVisit =
+    (options.method ?? 'get') === 'get' && !options.only?.length && !options.except?.length && !options.preserveState && !options.async
   return fullVisit && !reducedMotion() ? { viewTransition: true } : {}
 }
 

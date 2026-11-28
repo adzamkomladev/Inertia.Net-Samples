@@ -11,11 +11,16 @@ namespace CarParker.Infrastructure.Caching;
 public sealed class RedisInertiaCacheHealthCheck(IConnectionMultiplexer redis) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken cancellationToken = default)
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
-            await redis.GetDatabase().PingAsync().WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
+            await redis
+                .GetDatabase()
+                .PingAsync()
+                .WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
             return HealthCheckResult.Healthy();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -25,7 +30,9 @@ public sealed class RedisInertiaCacheHealthCheck(IConnectionMultiplexer redis) :
         catch (Exception exception)
         {
             return HealthCheckResult.Degraded(
-                "The Inertia cache Redis is unavailable; pages fall back to the database and SSR.", exception);
+                "The Inertia cache Redis is unavailable; pages fall back to the database and SSR.",
+                exception
+            );
         }
     }
 }

@@ -50,19 +50,31 @@
   } = $props()
 
   let q = $state(untrack(() => query))
-  $effect.pre(() => { q = query })
-  useDebouncedSearch(() => q, '/admin/incidents', () => ({ lot: filterLot ?? '', status: filterStatus ?? '' }))
+  $effect.pre(() => {
+    q = query
+  })
+  useDebouncedSearch(
+    () => q,
+    '/admin/incidents',
+    () => ({ lot: filterLot ?? '', status: filterStatus ?? '' }),
+  )
   const resolveForm = useForm({ note: '' })
   let resolving = $state<string | null>(null)
   const filter = (params: { lot?: string; status?: string }) =>
-    router.get('/admin/incidents', { lot: filterLot ?? undefined, status: filterStatus ?? undefined, q, ...params }, { preserveScroll: true })
+    router.get(
+      '/admin/incidents',
+      { lot: filterLot ?? undefined, status: filterStatus ?? undefined, q, ...params },
+      { preserveScroll: true },
+    )
   const resolve = (id: string, note: string, close: () => void) => {
     resolving = id
-    resolveForm.transform(() => ({ note })).post(`/admin/incidents/${id}/resolve`, {
-      preserveScroll: true,
-      onSuccess: close,
-      onFinish: () => (resolving = null),
-    })
+    resolveForm
+      .transform(() => ({ note }))
+      .post(`/admin/incidents/${id}/resolve`, {
+        preserveScroll: true,
+        onSuccess: close,
+        onFinish: () => (resolving = null),
+      })
   }
 </script>
 
@@ -82,7 +94,11 @@
       class="sm:w-52"
     />
     <Select
-      items={[{ value: '', label: 'All statuses' }, { value: 'open', label: 'Open' }, { value: 'resolved', label: 'Resolved' }]}
+      items={[
+        { value: '', label: 'All statuses' },
+        { value: 'open', label: 'Open' },
+        { value: 'resolved', label: 'Resolved' },
+      ]}
       value={filterStatus ?? ''}
       onValueChange={(v: string) => filter({ status: v })}
       ariaLabel="Filter by status"
@@ -94,20 +110,32 @@
   {#if incidents.length}
     <div class="flex flex-col gap-3">
       {#each incidents as incident (incident.id)}
-        <div class={['bg-card shadow-card animate-rise flex flex-col gap-3 rounded-xl p-4 ring-1 lg:flex-row lg:items-start', incident.status === 'open' ? 'ring-destructive/25' : 'ring-transparent']}>
+        <div
+          class={[
+            'bg-card shadow-card animate-rise flex flex-col gap-3 rounded-xl p-4 ring-1 lg:flex-row lg:items-start',
+            incident.status === 'open' ? 'ring-destructive/25' : 'ring-transparent',
+          ]}
+        >
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
               <StatusBadge status={incident.status} size="xs" />
               <span class="text-sm font-semibold capitalize">{incident.kind.replace('_', ' ')}</span>
               {#if incident.plateNo}
-                <span class="bg-primary/10 text-primary rounded-xl px-2 py-0.5 font-mono text-xs font-semibold">{incident.plateNo.toUpperCase()}</span>
+                <span class="bg-primary/10 text-primary rounded-xl px-2 py-0.5 font-mono text-xs font-semibold"
+                  >{incident.plateNo.toUpperCase()}</span
+                >
               {/if}
             </div>
             <p class="text-muted-foreground mt-1 text-xs">
-              {incident.lotName ?? 'Unknown lot'} · {incident.reporterName ?? 'Unknown reporter'} · {fmtStamp(incident.createdAt, incident.lotTimeZoneId)}
+              {incident.lotName ?? 'Unknown lot'} · {incident.reporterName ?? 'Unknown reporter'} · {fmtStamp(
+                incident.createdAt,
+                incident.lotTimeZoneId,
+              )}
             </p>
             {#if incident.description}<p class="mt-1 text-sm">{incident.description}</p>{/if}
-            {#if incident.note}<p class="bg-muted text-muted-foreground mt-2 w-fit rounded-lg px-2.5 py-1.5 text-xs"><span class="text-foreground font-semibold">Resolution</span> · {incident.note}</p>{/if}
+            {#if incident.note}<p class="bg-muted text-muted-foreground mt-2 w-fit rounded-lg px-2.5 py-1.5 text-xs">
+                <span class="text-foreground font-semibold">Resolution</span> · {incident.note}
+              </p>{/if}
           </div>
           {#if incident.status === 'open'}
             <NotePopover
@@ -124,7 +152,16 @@
       {/each}
     </div>
   {:else}
-    <EmptyState icon={ShieldAlert} title="Nothing to report" description="Guard consoles file incidents here — unauthorized entries, damage, patrol notes." />
+    <EmptyState
+      icon={ShieldAlert}
+      title="Nothing to report"
+      description="Guard consoles file incidents here — unauthorized entries, damage, patrol notes."
+    />
   {/if}
-  {#if page > 1 || hasMore}<Pagination href="/admin/incidents" {page} {hasMore} params={{ lot: filterLot ?? '', status: filterStatus ?? '', q }} />{/if}
+  {#if page > 1 || hasMore}<Pagination
+      href="/admin/incidents"
+      {page}
+      {hasMore}
+      params={{ lot: filterLot ?? '', status: filterStatus ?? '', q }}
+    />{/if}
 </div>

@@ -1,8 +1,8 @@
-using Inkwell.Infrastructure;
 using Inertia.Net;
+using Inkwell.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Inkwell.Tests;
@@ -14,18 +14,22 @@ public class RequestAndRenderingTests
     {
         var handler = new SsrHandler();
         using var baseFactory = new BlogFactory();
-        using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-        {
-            services.PostConfigure<InertiaOptions>(o =>
+        using var factory = baseFactory.WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
             {
-                o.Ssr.Mode = SsrMode.Preferred;
-                o.Ssr.BundlePath = null;
-                // Mock Vite SSR; managed SSR now requires a ready child process.
-                o.Vite.DevServerUrl = "http://127.0.0.1:5173";
-                o.Vite.HotFilePath = "missing-test-hot-file";
-            });
-            services.AddHttpClient("Inertia.Net.Ssr").ConfigurePrimaryHttpMessageHandler(() => handler);
-        }));
+                services.PostConfigure<InertiaOptions>(o =>
+                {
+                    o.Ssr.Mode = SsrMode.Preferred;
+                    o.Ssr.BundlePath = null;
+                    // Mock Vite SSR; managed SSR now requires a ready child process.
+                    o.Vite.DevServerUrl = "http://127.0.0.1:5173";
+                    o.Vite.HotFilePath = "missing-test-hot-file";
+                });
+                services
+                    .AddHttpClient("Inertia.Net.Ssr")
+                    .ConfigurePrimaryHttpMessageHandler(() => handler);
+            })
+        );
         using var client = factory.CreateClient();
         foreach (var path in new[] { "/login", "/register" })
         {
@@ -43,13 +47,21 @@ public class RequestAndRenderingTests
     private sealed class SsrHandler : HttpMessageHandler
     {
         public int Calls { get; private set; }
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken ct
+        )
         {
             Calls++;
-            return await Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
-            {
-                Content = new StringContent("{\"head\":[],\"body\":\"<div>ssr-test-marker</div>\"}")
-            });
+            return await Task.FromResult(
+                new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                {
+                    Content = new StringContent(
+                        "{\"head\":[],\"body\":\"<div>ssr-test-marker</div>\"}"
+                    ),
+                }
+            );
         }
     }
 
@@ -71,7 +83,10 @@ public class RequestAndRenderingTests
     [Theory]
     [InlineData(false, 404)]
     [InlineData(true, 500)]
-    public async Task Request_log_includes_status_timing_memory_and_prefetch_without_query_secrets(bool fails, int status)
+    public async Task Request_log_includes_status_timing_memory_and_prefetch_without_query_secrets(
+        bool fails,
+        int status
+    )
     {
         var log = new CaptureLog();
         var context = new DefaultHttpContext();
@@ -79,14 +94,22 @@ public class RequestAndRenderingTests
         context.Request.Path = "/missing";
         context.Request.QueryString = new QueryString("?token=secret");
         context.Request.Headers["X-Inertia-Prefetch"] = "true";
-        var middleware = new RequestLogMiddleware(async _ =>
-        {
-            if (fails) throw new InvalidOperationException("test failure");
-            context.Response.StatusCode = 404;
-            await Task.CompletedTask;
-        }, log);
-        if (fails) await Assert.ThrowsAsync<InvalidOperationException>(async () => await middleware.InvokeAsync(context));
-        else await middleware.InvokeAsync(context);
+        var middleware = new RequestLogMiddleware(
+            async _ =>
+            {
+                if (fails)
+                    throw new InvalidOperationException("test failure");
+                context.Response.StatusCode = 404;
+                await Task.CompletedTask;
+            },
+            log
+        );
+        if (fails)
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                async () => await middleware.InvokeAsync(context)
+            );
+        else
+            await middleware.InvokeAsync(context);
         Assert.Equal(status, log.Values["StatusCode"]);
         Assert.Equal("/missing", log.Values["Path"]);
         Assert.Equal(true, log.Values["Prefetch"]);
@@ -99,9 +122,22 @@ public class RequestAndRenderingTests
     private sealed class CaptureLog : ILogger<RequestLogMiddleware>
     {
         public Dictionary<string, object?> Values { get; private set; } = [];
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
         public bool IsEnabled(LogLevel level) => true;
-        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> format) =>
-            Values = ((IEnumerable<KeyValuePair<string, object?>>)(object)state!).ToDictionary(x => x.Key, x => x.Value);
+
+        public void Log<TState>(
+            LogLevel level,
+            EventId id,
+            TState state,
+            Exception? error,
+            Func<TState, Exception?, string> format
+        ) =>
+            Values = ((IEnumerable<KeyValuePair<string, object?>>)(object)state!).ToDictionary(
+                x => x.Key,
+                x => x.Value
+            );
     }
 }

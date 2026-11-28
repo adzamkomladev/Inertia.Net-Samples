@@ -12,10 +12,7 @@ defineProps<{
     timestamp: string;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'Async Requests' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'Async Requests' }];
 
 const eventLog = ref<string[]>([]);
 let requestCounter = 0;
@@ -100,8 +97,7 @@ function cancelRequest() {
                 docs="the-basics/manual-visits"
                 controller="app/Http/Controllers/Feature/NavigationController.php#L58"
             >
-                Request queuing behavior. Sync (default) vs async concurrent
-                requests.
+                Request queuing behavior. Sync (default) vs async concurrent requests.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -111,13 +107,8 @@ function cancelRequest() {
                     description="Each new request cancels any in-flight request. Click rapidly to see cancellation."
                 >
                     <div class="space-y-3">
-                        <Button @click="sendSyncRequest()">
-                            Send Sync Request
-                        </Button>
-                        <p class="text-xs text-muted-foreground">
-                            Click multiple times quickly. Previous requests get
-                            cancelled.
-                        </p>
+                        <Button @click="sendSyncRequest()"> Send Sync Request </Button>
+                        <p class="text-xs text-muted-foreground">Click multiple times quickly. Previous requests get cancelled.</p>
                     </div>
                 </FeatureCard>
 
@@ -125,19 +116,12 @@ function cancelRequest() {
                 <FeatureCard title="Async (Concurrent)">
                     <template #description>
                         With
-                        <code class="rounded bg-muted px-1 py-0.5 text-xs"
-                            >async: true</code
-                        >, requests run concurrently without cancelling each
-                        other.
+                        <code class="rounded bg-muted px-1 py-0.5 text-xs">async: true</code>, requests run concurrently without cancelling
+                        each other.
                     </template>
                     <div class="space-y-3">
-                        <Button @click="sendAsyncRequest()">
-                            Send Async Request
-                        </Button>
-                        <p class="text-xs text-muted-foreground">
-                            Click multiple times. All requests complete
-                            independently.
-                        </p>
+                        <Button @click="sendAsyncRequest()"> Send Async Request </Button>
+                        <p class="text-xs text-muted-foreground">Click multiple times. All requests complete independently.</p>
                     </div>
                 </FeatureCard>
 
@@ -145,46 +129,28 @@ function cancelRequest() {
                 <FeatureCard title="Cancel Token">
                     <template #description>
                         Use
-                        <code class="rounded bg-muted px-1 py-0.5 text-xs"
-                            >onCancelToken</code
-                        >
+                        <code class="rounded bg-muted px-1 py-0.5 text-xs">onCancelToken</code>
                         to manually cancel a specific request.
                     </template>
                     <div class="space-y-3">
                         <div class="flex gap-2">
-                            <Button @click="sendCancellable()">
-                                Send Slow Request (2s)
-                            </Button>
-                            <Button
-                                variant="destructive"
-                                @click="cancelRequest()"
-                            >
-                                Cancel
-                            </Button>
+                            <Button @click="sendCancellable()"> Send Slow Request (2s) </Button>
+                            <Button variant="destructive" @click="cancelRequest()"> Cancel </Button>
                         </div>
-                        <p class="text-xs text-muted-foreground">
-                            Start a slow request, then cancel it before it
-                            completes.
-                        </p>
+                        <p class="text-xs text-muted-foreground">Start a slow request, then cancel it before it completes.</p>
                     </div>
                 </FeatureCard>
 
                 <!-- Server State -->
                 <FeatureCard info-card title="Server Response">
                     <div class="flex items-center gap-2">
-                        <span class="text-sm text-muted-foreground"
-                            >Timestamp:</span
-                        >
+                        <span class="text-sm text-muted-foreground">Timestamp:</span>
                         <Badge variant="outline">{{ timestamp }}</Badge>
                     </div>
                 </FeatureCard>
 
                 <!-- Event Log -->
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="Request Log"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="Request Log">
                     <template #header-action>
                         <Button
                             variant="ghost"
@@ -196,27 +162,20 @@ function cancelRequest() {
                             >Clear</Button
                         >
                     </template>
-                    <div
-                        v-if="eventLog.length"
-                        class="max-h-64 space-y-1 overflow-y-auto"
-                    >
+                    <div v-if="eventLog.length" class="max-h-64 space-y-1 overflow-y-auto">
                         <div
                             v-for="(entry, i) in eventLog"
                             :key="i"
                             class="rounded bg-muted px-2 py-1 font-mono text-xs"
                             :class="{
-                                'text-red-600 dark:text-red-400':
-                                    entry.includes('Cancelled'),
-                                'text-green-600 dark:text-green-400':
-                                    entry.includes('Completed'),
+                                'text-red-600 dark:text-red-400': entry.includes('Cancelled'),
+                                'text-green-600 dark:text-green-400': entry.includes('Completed'),
                             }"
                         >
                             {{ entry }}
                         </div>
                     </div>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Click buttons above to see request flow.
-                    </p>
+                    <p v-else class="text-xs text-muted-foreground">Click buttons above to see request flow.</p>
                 </FeatureCard>
             </div>
         </div>

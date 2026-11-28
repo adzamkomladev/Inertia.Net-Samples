@@ -13,15 +13,14 @@ namespace TechLandier.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Jobs_Status_LockedUntil",
                 table: "Jobs",
-                columns: new[] { "Status", "LockedUntil" });
+                columns: new[] { "Status", "LockedUntil" }
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropIndex(
-                name: "IX_Jobs_Status_LockedUntil",
-                table: "Jobs");
+            migrationBuilder.DropIndex(name: "IX_Jobs_Status_LockedUntil", table: "Jobs");
         }
     }
 }

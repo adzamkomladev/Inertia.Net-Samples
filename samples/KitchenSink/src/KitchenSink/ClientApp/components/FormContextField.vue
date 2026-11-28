@@ -18,19 +18,9 @@ const form = useFormContext();
     <div class="space-y-2">
         <div class="flex items-center justify-between">
             <Label :for="`ctx-${name}`">{{ label }}</Label>
-            <span
-                v-if="form?.touched(name)"
-                class="text-xs text-muted-foreground"
-                >touched</span
-            >
+            <span v-if="form?.touched(name)" class="text-xs text-muted-foreground">touched</span>
         </div>
-        <Input
-            :id="`ctx-${name}`"
-            :name="name"
-            :type="type ?? 'text'"
-            :placeholder="placeholder"
-            @blur="form?.validate(name)"
-        />
+        <Input :id="`ctx-${name}`" :name="name" :type="type ?? 'text'" :placeholder="placeholder" @blur="form?.validate(name)" />
         <InputError :message="form?.errors[name]" />
     </div>
 </template>

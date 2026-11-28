@@ -8,7 +8,7 @@ One image runs everything: the web app, server-side rendering (Node in the image
 crons. It listens on **8080**, answers **`/health`**, and keeps its SQLite database and Data Protection keys on a
 volume at **`/data`**. Migrations run on every boot.
 
-Run **one instance**. SQLite, the in-process job queue, the crons and SignalR all assume a single replica.
+Run **one instance**. SQLite, the in-process job queue, the crons and the in-process SSE fan-out all assume a single replica.
 
 ## What you need
 
@@ -44,8 +44,9 @@ cp .env.example .env    # set APP_BASE_URL, ANALYTICS_SALT, S3_* and EMAIL_*
 docker compose up -d --build
 ```
 
-`docker-compose.override.yml` publishes the app on `${APP_PORT:-8080}`. Put Caddy, nginx or Traefik in front for TLS
-and WebSocket upgrades (`/realtime`).
+`docker-compose.override.yml` publishes the app on `${APP_PORT:-8080}`. Put Caddy, nginx or Traefik in front for TLS.
+The live stream is `/inertia-live` (Server-Sent Events), so turn proxy buffering off for that path; no WebSocket
+upgrade is required.
 
 Or with the image alone:
 
@@ -63,7 +64,7 @@ Either build pack works:
 - **Docker Compose:** Build Pack **Docker Compose**, Base Directory `/samples/Inkwell`, compose file
   `docker-compose.yml`. Coolify creates the `app-data` volume and lists the variables for you.
 
-Set the domain on the `app` service (port 8080). Traefik handles TLS and WebSockets.
+Set the domain on the `app` service (port 8080). Traefik handles TLS; disable response buffering for `/inertia-live`.
 
 ## Dokploy
 
@@ -93,7 +94,7 @@ The environment example contains connection/secret/provider values only. Optiona
 
 All background work runs on Runwick, which stores jobs in the app's SQLite file. Delivery is at least once with retries: handlers are idempotent, and payloads carry ids, not rendered email. Staged jobs become visible when the business transaction commits and are picked up by polling within about two seconds. Upgrading from the custom outbox: the `DropLegacyJobs` migration drops the old `Jobs` table, so any job still pending in it at deploy time is discarded (drain it first if that matters). Set JOBS_CONCURRENCY on the existing application process; no extra worker framework is needed.
 
-Realtime sends are Runwick jobs on the `events` queue and retry like any other job. Keep consumers enabled in a single-instance deployment. Consumers in another process require a SignalR backplane to reach web clients. The queue does not provide cross-process SignalR delivery. Events can be duplicated or reordered; clients must reload authoritative state on reconnect. Multiple web replicas require that backplane.
+Realtime sends are Runwick jobs on the `events` queue and retry like any other job. Keep consumers enabled in a single-instance deployment. The SSE transport is process-local: a publish reaches the clients connected to the instance that sent it. Publishing from another process, or running several web replicas, requires a live backplane (`AddRedisBackplane` or `AddPostgresBackplane`). Events can be duplicated or reordered; clients reload authoritative state on reconnect.
 
 Run recurring schedules on one designated process (CRON_ENABLED=false elsewhere). Keep periodic maintenance schedules; use queued jobs for event-driven work. `Cron:<name>` overrides are read when a Runwick schedule is first registered; later changes belong in the dashboard. Runwick shares the SQLite file with the app (`/data/app.db` in the container), so keep the volume persistent. The dashboard at `/runwick` uses the sample `Admin` / `Admin@12345` login in Development only. Outside Development it is not mapped (a startup warning says so) until `RUNWICK_ADMIN_PASSWORD` is set to something else; `RUNWICK_ADMIN_USERNAME` optionally renames the operator. The sign-in form shares the 5-per-minute auth rate limit.
 

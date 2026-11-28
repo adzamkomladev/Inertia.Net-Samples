@@ -20,13 +20,19 @@ public sealed class ReadOnlyDbFactory : IReadDbFactory
 
     public ReadOnlyDbFactory(IConfiguration config, ILogger<ReadOnlyDbFactory> log)
     {
-        var primary = config["DATABASE_URL"] ?? config.GetConnectionString("Default")
+        var primary =
+            config["DATABASE_URL"]
+            ?? config.GetConnectionString("Default")
             ?? throw new InvalidOperationException("DATABASE_URL is required.");
         var readUrl = config["Database:ReadUrl"];
         var connection = string.IsNullOrWhiteSpace(readUrl) ? primary : readUrl;
         if (string.IsNullOrWhiteSpace(readUrl))
-            log.LogWarning("DATABASE_READ_URL is not set; read-only queries fall back to the primary connection.");
-        options = new DbContextOptionsBuilder<AppDb>().UseNpgsql(DatabaseConnection.Parse(connection)).Options;
+            log.LogWarning(
+                "DATABASE_READ_URL is not set; read-only queries fall back to the primary connection."
+            );
+        options = new DbContextOptionsBuilder<AppDb>()
+            .UseNpgsql(DatabaseConnection.Parse(connection))
+            .Options;
     }
 
     public AppDb Create() => new(options);
@@ -38,7 +44,10 @@ public sealed class ReadOnlyDbFactory : IReadDbFactory
 /// </summary>
 public sealed class ReadReplicaHealthCheck(IReadDbFactory reads) : IHealthCheck
 {
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {

@@ -35,7 +35,19 @@ function Section({ title, description, children }: { title: string; description:
   )
 }
 
-function SaveButton({ processing, disabled, dirty, recentlySuccessful, label }: { processing: boolean; disabled?: boolean; dirty: boolean; recentlySuccessful: boolean; label: string }) {
+function SaveButton({
+  processing,
+  disabled,
+  dirty,
+  recentlySuccessful,
+  label,
+}: {
+  processing: boolean
+  disabled?: boolean
+  dirty: boolean
+  recentlySuccessful: boolean
+  label: string
+}) {
   return (
     <div className="flex items-center gap-3">
       <Button type="submit" className="rounded-full px-5 active:scale-[0.98]" disabled={processing || disabled || !dirty}>
@@ -43,7 +55,11 @@ function SaveButton({ processing, disabled, dirty, recentlySuccessful, label }: 
         {processing ? 'Saving…' : label}
       </Button>
       <span role="status" className="min-w-14 text-sm text-muted-foreground">
-        {dirty && !processing && <span className="inline-flex animate-in items-center gap-1.5 fade-in"><span className="size-1.5 rounded-full bg-brand" aria-hidden /> Unsaved changes</span>}
+        {dirty && !processing && (
+          <span className="inline-flex animate-in items-center gap-1.5 fade-in">
+            <span className="size-1.5 rounded-full bg-brand" aria-hidden /> Unsaved changes
+          </span>
+        )}
         {!dirty && recentlySuccessful && (
           <span className="inline-flex animate-in items-center gap-1 fade-in">
             <Check className="size-4" aria-hidden /> Saved
@@ -83,7 +99,12 @@ function ThemePreview({ value }: { value: Theme }) {
 }
 
 function ProfileSection({ profile }: Pick<SettingsPageProps, 'profile'>) {
-  const form = useForm({ displayName: profile.displayName, bio: profile.bio ?? '', avatarUploadId: null as string | null, removeAvatar: false })
+  const form = useForm({
+    displayName: profile.displayName,
+    bio: profile.bio ?? '',
+    avatarUploadId: null as string | null,
+    removeAvatar: false,
+  })
   const [preview, setPreview] = useState<string | null>(profile.avatarUrl)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -124,13 +145,23 @@ function ProfileSection({ profile }: Pick<SettingsPageProps, 'profile'>) {
           </Avatar>
           <div className="flex flex-wrap gap-2">
             <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={onFile} />
-            <Button type="button" variant="outline" size="sm" disabled={uploading || form.processing} onClick={() => fileRef.current?.click()}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={uploading || form.processing}
+              onClick={() => fileRef.current?.click()}
+            >
               {uploading && <Loader2 className="animate-spin" aria-hidden />}
               {uploading ? 'Uploading…' : 'Change avatar'}
             </Button>
             {preview && (
               <Button
-                type="button" variant="ghost" size="sm" disabled={uploading || form.processing} onClick={removeAvatar}
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={uploading || form.processing}
+                onClick={removeAvatar}
                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 Remove
@@ -138,7 +169,11 @@ function ProfileSection({ profile }: Pick<SettingsPageProps, 'profile'>) {
             )}
           </div>
         </div>
-        {form.errors.avatarUploadId && <p role="alert" className="text-sm text-destructive">{form.errors.avatarUploadId}</p>}
+        {form.errors.avatarUploadId && (
+          <p role="alert" className="text-sm text-destructive">
+            {form.errors.avatarUploadId}
+          </p>
+        )}
 
         <div className="space-y-2">
           <Label htmlFor="displayName">Display name</Label>
@@ -149,30 +184,59 @@ function ProfileSection({ profile }: Pick<SettingsPageProps, 'profile'>) {
             onChange={(e) => form.setData('displayName', e.target.value)}
             aria-invalid={!!form.errors.displayName}
           />
-          {form.errors.displayName && <p role="alert" className="text-sm text-destructive">{form.errors.displayName}</p>}
+          {form.errors.displayName && (
+            <p role="alert" className="text-sm text-destructive">
+              {form.errors.displayName}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
           <div className="flex items-baseline justify-between">
             <Label htmlFor="bio">Bio</Label>
-            <span className={cn('text-xs tabular-nums text-muted-foreground', form.data.bio.length > 260 && 'text-destructive')} aria-live="polite">{form.data.bio.length}/280</span>
+            <span
+              className={cn('text-xs tabular-nums text-muted-foreground', form.data.bio.length > 260 && 'text-destructive')}
+              aria-live="polite"
+            >
+              {form.data.bio.length}/280
+            </span>
           </div>
           <Textarea
-            id="bio" value={form.data.bio} maxLength={280} rows={3} placeholder="A line or two about you and what you write."
-            onChange={(e) => form.setData('bio', e.target.value)} aria-invalid={!!form.errors.bio} aria-describedby="bio-hint"
+            id="bio"
+            value={form.data.bio}
+            maxLength={280}
+            rows={3}
+            placeholder="A line or two about you and what you write."
+            onChange={(e) => form.setData('bio', e.target.value)}
+            aria-invalid={!!form.errors.bio}
+            aria-describedby="bio-hint"
             className="field-auto min-h-20 resize-none"
           />
-          <p id="bio-hint" className="text-sm text-pretty text-muted-foreground">Shown on your profile, in the people directory and under your essays.</p>
-          {form.errors.bio && <p role="alert" className="text-sm text-destructive">{form.errors.bio}</p>}
+          <p id="bio-hint" className="text-sm text-pretty text-muted-foreground">
+            Shown on your profile, in the people directory and under your essays.
+          </p>
+          {form.errors.bio && (
+            <p role="alert" className="text-sm text-destructive">
+              {form.errors.bio}
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input id="email" value={profile.email} readOnly disabled aria-describedby="email-hint" />
-          <p id="email-hint" className="text-sm text-muted-foreground">You sign in with this address. It can’t be changed here.</p>
+          <p id="email-hint" className="text-sm text-muted-foreground">
+            You sign in with this address. It can’t be changed here.
+          </p>
         </div>
 
-        <SaveButton processing={form.processing} disabled={uploading} dirty={form.isDirty} recentlySuccessful={form.recentlySuccessful} label="Save profile" />
+        <SaveButton
+          processing={form.processing}
+          disabled={uploading}
+          dirty={form.isDirty}
+          recentlySuccessful={form.recentlySuccessful}
+          label="Save profile"
+        />
       </Section>
     </form>
   )
@@ -186,7 +250,11 @@ const toggles = [
 ] as const
 
 function PreferencesSections({ preferences }: Pick<SettingsPageProps, 'preferences'>) {
-  const form = useForm({ ...preferences, dailyRecommendationDigest: preferences.dailyRecommendationDigest ?? false, timeZoneId: preferences.timeZoneId ?? 'UTC' })
+  const form = useForm({
+    ...preferences,
+    dailyRecommendationDigest: preferences.dailyRecommendationDigest ?? false,
+    timeZoneId: preferences.timeZoneId ?? 'UTC',
+  })
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -218,7 +286,11 @@ function PreferencesSections({ preferences }: Pick<SettingsPageProps, 'preferenc
               </Label>
             ))}
           </RadioGroup>
-          {form.errors.theme && <p role="alert" className="text-sm text-destructive">{form.errors.theme}</p>}
+          {form.errors.theme && (
+            <p role="alert" className="text-sm text-destructive">
+              {form.errors.theme}
+            </p>
+          )}
         </div>
       </Section>
 
@@ -228,7 +300,9 @@ function PreferencesSections({ preferences }: Pick<SettingsPageProps, 'preferenc
             <label key={key} htmlFor={key} className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-3 first:pt-0">
               <span className="space-y-0.5">
                 <span className="block text-sm font-medium">{label}</span>
-                <span id={`${key}-hint`} className="block text-sm text-pretty text-muted-foreground">{hint}</span>
+                <span id={`${key}-hint`} className="block text-sm text-pretty text-muted-foreground">
+                  {hint}
+                </span>
               </span>
               <Switch id={key} checked={form.data[key]} onCheckedChange={(v) => form.setData(key, v)} aria-describedby={`${key}-hint`} />
             </label>
@@ -237,12 +311,29 @@ function PreferencesSections({ preferences }: Pick<SettingsPageProps, 'preferenc
 
         <div className="space-y-2">
           <Label htmlFor="timeZoneId">Your time zone</Label>
-          <TimeZonePicker id="timeZoneId" value={form.data.timeZoneId} onChange={zone => form.setData('timeZoneId', zone)} invalid={!!form.errors.timeZoneId} describedBy="time-zone-hint" />
-          <p id="time-zone-hint" className="text-sm text-muted-foreground">Daily recommendations arrive in the morning of this time zone.</p>
-          {form.errors.timeZoneId && <p role="alert" className="text-sm text-destructive">{form.errors.timeZoneId}</p>}
+          <TimeZonePicker
+            id="timeZoneId"
+            value={form.data.timeZoneId}
+            onChange={(zone) => form.setData('timeZoneId', zone)}
+            invalid={!!form.errors.timeZoneId}
+            describedBy="time-zone-hint"
+          />
+          <p id="time-zone-hint" className="text-sm text-muted-foreground">
+            Daily recommendations arrive in the morning of this time zone.
+          </p>
+          {form.errors.timeZoneId && (
+            <p role="alert" className="text-sm text-destructive">
+              {form.errors.timeZoneId}
+            </p>
+          )}
         </div>
 
-        <SaveButton processing={form.processing} dirty={form.isDirty} recentlySuccessful={form.recentlySuccessful} label="Save preferences" />
+        <SaveButton
+          processing={form.processing}
+          dirty={form.isDirty}
+          recentlySuccessful={form.recentlySuccessful}
+          label="Save preferences"
+        />
       </Section>
     </form>
   )

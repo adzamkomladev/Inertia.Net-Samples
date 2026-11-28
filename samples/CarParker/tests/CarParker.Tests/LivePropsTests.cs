@@ -2,13 +2,13 @@ using System.Net;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
-using Inertia.Net.Testing;
-using Microsoft.AspNetCore.SignalR;
-using Microsoft.Extensions.DependencyInjection;
 using CarParker.Data;
 using CarParker.Features;
 using CarParker.Features.Alerts;
 using CarParker.Infrastructure;
+using Inertia.Net.Testing;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CarParker.Tests;
 
@@ -45,8 +45,11 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
             .HasLive("openSessions", "private:staff", "BoardChanged");
 
         using var alerts = await app.InertiaGetAsync(customer, "/account/alerts");
-        new AssertableInertia(await alerts.GetInertiaPageAsync())
-            .HasLive("alerts", $"private:users.{customerId}", "Notification");
+        new AssertableInertia(await alerts.GetInertiaPageAsync()).HasLive(
+            "alerts",
+            $"private:users.{customerId}",
+            "Notification"
+        );
     }
 
     [Fact]
@@ -55,13 +58,29 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
         var adminEmail = $"admin-{Guid.NewGuid():N}@example.test";
         var (admin, adminId) = await app.SeedUserAsync(UserRole.Admin, adminEmail);
         var staffCookie = await CookieHeaderAsync(app, adminEmail);
-        await using var adminSocket = await LiveConnection.Open(app, staffCookie, "private", "staff");
+        await using var adminSocket = await LiveConnection.Open(
+            app,
+            staffCookie,
+            "private",
+            "staff"
+        );
 
         var customerEmail = $"customer-{Guid.NewGuid():N}@example.test";
         var (customer, customerId) = await app.SeedUserAsync(UserRole.Customer, customerEmail);
         // Customers may subscribe to their own channel, never to the staff channel.
-        await using var customerSocket = await LiveConnection.Open(app, await CookieHeaderAsync(app, customerEmail), "private", $"users.{customerId}");
-        await using var refused = await LiveConnection.Open(app, await CookieHeaderAsync(app, customerEmail), "private", "staff", allowed: false);
+        await using var customerSocket = await LiveConnection.Open(
+            app,
+            await CookieHeaderAsync(app, customerEmail),
+            "private",
+            $"users.{customerId}"
+        );
+        await using var refused = await LiveConnection.Open(
+            app,
+            await CookieHeaderAsync(app, customerEmail),
+            "private",
+            "staff",
+            allowed: false
+        );
 
         await using var scope = app.Services.CreateAsyncScope();
         var hub = scope.ServiceProvider.GetRequiredService<IHubContext<ParkHub>>();
@@ -69,18 +88,38 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         var handler = new RealtimePushHandler(hub, live, db);
 
-        await handler.HandleAsync(new RealtimePush("BoardChanged", LiveJson.Parse(new { kind = "session" }), ParkHub.StaffGroup), CancellationToken.None);
+        await handler.HandleAsync(
+            new RealtimePush(
+                "BoardChanged",
+                LiveJson.Parse(new { kind = "session" }),
+                ParkHub.StaffGroup
+            ),
+            CancellationToken.None
+        );
         var frame = await adminSocket.ReadUntil("__inertia");
         Assert.Contains("BoardChanged", frame);
 
-        await handler.HandleAsync(new RealtimePush("Notification", LiveJson.Parse(new { message = "Your booking starts in one hour", href = "/account/bookings" }), UserId: customerId.ToString()), CancellationToken.None);
+        await handler.HandleAsync(
+            new RealtimePush(
+                "Notification",
+                LiveJson.Parse(
+                    new { message = "Your booking starts in one hour", href = "/account/bookings" }
+                ),
+                UserId: customerId.ToString()
+            ),
+            CancellationToken.None
+        );
         Assert.Contains("Notification", await customerSocket.ReadUntil("Notification"));
     }
 
     static async Task<string> CookieHeaderAsync(AppFactory app, string email)
     {
         var client = app.Client();
-        using var login = await app.SendAsync(client, "/login", new { email, password = AppFactory.Password });
+        using var login = await app.SendAsync(
+            client,
+            "/login",
+            new { email, password = AppFactory.Password }
+        );
         // The landing is either the inline render or the redirect; only the cookies matter here.
         var cookies = login.Headers.TryGetValues("Set-Cookie", out var values) ? values : [];
         return string.Join("; ", cookies.Select(v => v.Split(';')[0]).Where(v => v.Contains('=')));
@@ -93,24 +132,43 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 
         LiveConnection(WebSocket socket) => this.socket = socket;
 
-        public static async Task<LiveConnection> Open(AppFactory app, string cookieHeader, string type, string name, bool allowed = true)
+        public static async Task<LiveConnection> Open(
+            AppFactory app,
+            string cookieHeader,
+            string type,
+            string name,
+            bool allowed = true
+        )
         {
             var client = app.Server.CreateWebSocketClient();
             client.ConfigureRequest = request =>
             {
                 request.Headers["Origin"] = "http://localhost";
-                if (cookieHeader.Length > 0) request.Headers["Cookie"] = cookieHeader;
+                if (cookieHeader.Length > 0)
+                    request.Headers["Cookie"] = cookieHeader;
             };
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            WebSocket accepted = await client.ConnectAsync(new Uri("ws://localhost/inertia-live"), timeout.Token);
+            WebSocket accepted = await client.ConnectAsync(
+                new Uri("ws://localhost/inertia-live"),
+                timeout.Token
+            );
             await SendAsync(accepted, "{\"protocol\":\"json\",\"version\":1}\u001e");
             Assert.Contains("{}", await ReceiveUntilAsync(accepted, "{}", timeout.Token));
             var id = "sub" + Guid.CreateVersion7().ToString("N");
-            await SendAsync(accepted, $"{{\"arguments\":[\"{type}\",\"{name}\"],\"invocationId\":\"{id}\",\"target\":\"Subscribe\",\"type\":1}}\u001e");
-            var completion = await ReceiveUntilAsync(accepted, $"\"invocationId\":\"{id}\"", timeout.Token);
+            await SendAsync(
+                accepted,
+                $"{{\"arguments\":[\"{type}\",\"{name}\"],\"invocationId\":\"{id}\",\"target\":\"Subscribe\",\"type\":1}}\u001e"
+            );
+            var completion = await ReceiveUntilAsync(
+                accepted,
+                $"\"invocationId\":\"{id}\"",
+                timeout.Token
+            );
             // A full frame on failure beats a string search: it shows exactly what the hub answered.
-            Assert.True(completion.Contains(allowed ? "\"result\":true" : "\"result\":false"),
-                $"Subscribe({type}, {name}) expected {(allowed ? "acceptance" : "refusal")}, got: {completion}");
+            Assert.True(
+                completion.Contains(allowed ? "\"result\":true" : "\"result\":false"),
+                $"Subscribe({type}, {name}) expected {(allowed ? "acceptance" : "refusal")}, got: {completion}"
+            );
             return new LiveConnection(accepted);
         }
 
@@ -118,26 +176,45 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
             var bytes = Encoding.UTF8.GetBytes(frame);
-            await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, timeout.Token);
+            await socket.SendAsync(
+                new ArraySegment<byte>(bytes),
+                WebSocketMessageType.Text,
+                true,
+                timeout.Token
+            );
         }
 
-        static async Task<string> ReceiveUntilAsync(WebSocket socket, string target, CancellationToken timeout)
+        static async Task<string> ReceiveUntilAsync(
+            WebSocket socket,
+            string target,
+            CancellationToken timeout
+        )
         {
             var data = "";
             var buffer = new byte[4096];
             while (!data.Contains(target))
             {
                 var received = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), timeout);
-                if (received.MessageType == WebSocketMessageType.Close) throw new IOException("The live socket closed.");
+                if (received.MessageType == WebSocketMessageType.Close)
+                    throw new IOException("The live socket closed.");
                 data += Encoding.UTF8.GetString(buffer, 0, received.Count);
             }
             return data;
         }
 
         public async Task<string> ReadUntil(string target, int timeoutMilliseconds = 15000) =>
-            await ReceiveUntilAsync(socket, target, new CancellationTokenSource(TimeSpan.FromMilliseconds(timeoutMilliseconds)).Token);
+            await ReceiveUntilAsync(
+                socket,
+                target,
+                new CancellationTokenSource(TimeSpan.FromMilliseconds(timeoutMilliseconds)).Token
+            );
 
-        public async ValueTask DisposeAsync() => await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+        public async ValueTask DisposeAsync() =>
+            await socket.CloseAsync(
+                WebSocketCloseStatus.NormalClosure,
+                null,
+                CancellationToken.None
+            );
     }
 }
 
@@ -145,5 +222,8 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 file static class LiveJson
 {
     public static JsonElement Parse(object value) =>
-        JsonSerializer.SerializeToElement(value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        JsonSerializer.SerializeToElement(
+            value,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        );
 }

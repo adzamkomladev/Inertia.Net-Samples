@@ -12,10 +12,7 @@ defineProps<{
     items: Array<{ id: number; title: string; description: string }>;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'Scroll Management' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'Scroll Management' }];
 </script>
 
 <template>
@@ -28,8 +25,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 docs="advanced/scroll-management"
                 controller="app/Http/Controllers/Feature/NavigationController.php#L135"
             >
-                Inertia resets scroll position to the top on every page visit
-                and restores it during back/forward navigation.
+                Inertia resets scroll position to the top on every page visit and restores it during back/forward navigation.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -39,19 +35,9 @@ const breadcrumbs: BreadcrumbItem[] = [
                 >
                     <div class="space-y-4">
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                Default (resets scroll)
-                            </h4>
+                            <h4 class="text-sm font-semibold">Default (resets scroll)</h4>
                             <div class="flex items-center gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="
-                                        router.visit(
-                                            '/features/navigation/scroll-management',
-                                        )
-                                    "
-                                >
+                                <Button variant="outline" size="sm" @click="router.visit('/features/navigation/scroll-management')">
                                     router.visit()
                                 </Button>
                                 <Link
@@ -64,20 +50,15 @@ const breadcrumbs: BreadcrumbItem[] = [
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                preserveScroll: true
-                            </h4>
+                            <h4 class="text-sm font-semibold">preserveScroll: true</h4>
                             <div class="flex items-center gap-2">
                                 <Button
                                     variant="outline"
                                     size="sm"
                                     @click="
-                                        router.visit(
-                                            '/features/navigation/scroll-management',
-                                            {
-                                                preserveScroll: true,
-                                            },
-                                        )
+                                        router.visit('/features/navigation/scroll-management', {
+                                            preserveScroll: true,
+                                        })
                                     "
                                 >
                                     router.visit()
@@ -93,23 +74,15 @@ const breadcrumbs: BreadcrumbItem[] = [
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                preserveScroll: callback
-                            </h4>
-                            <p class="text-xs text-muted-foreground">
-                                Dynamically decide based on the response.
-                            </p>
+                            <h4 class="text-sm font-semibold">preserveScroll: callback</h4>
+                            <p class="text-xs text-muted-foreground">Dynamically decide based on the response.</p>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 @click="
-                                    router.visit(
-                                        '/features/navigation/scroll-management',
-                                        {
-                                            preserveScroll: (page) =>
-                                                page.props.timestamp !== null,
-                                        },
-                                    )
+                                    router.visit('/features/navigation/scroll-management', {
+                                        preserveScroll: (page) => page.props.timestamp !== null,
+                                    })
                                 "
                             >
                                 preserveScroll: callback
@@ -118,16 +91,12 @@ const breadcrumbs: BreadcrumbItem[] = [
                     </div>
                 </FeatureCard>
 
-                <FeatureCard
-                    title="Scroll Regions"
-                    description="Track scroll position for elements with overflow, not just the document."
-                >
+                <FeatureCard title="Scroll Regions" description="Track scroll position for elements with overflow, not just the document.">
                     <div class="space-y-3">
                         <p class="text-xs text-muted-foreground">
                             Add the
-                            <code>scroll-region</code> attribute to any
-                            scrollable container. Inertia will track and restore
-                            its scroll position during back/forward navigation.
+                            <code>scroll-region</code> attribute to any scrollable container. Inertia will track and restore its scroll
+                            position during back/forward navigation.
                         </p>
                         <div
                             scroll-region
@@ -139,22 +108,17 @@ const breadcrumbs: BreadcrumbItem[] = [
                                 class="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2"
                             >
                                 <div>
-                                    <span class="text-sm font-medium">{{
-                                        item.title
-                                    }}</span>
+                                    <span class="text-sm font-medium">{{ item.title }}</span>
                                     <p class="text-xs text-muted-foreground">
                                         {{ item.description }}
                                     </p>
                                 </div>
-                                <Badge variant="secondary" class="text-xs">
-                                    #{{ item.id }}
-                                </Badge>
+                                <Badge variant="secondary" class="text-xs"> #{{ item.id }} </Badge>
                             </div>
                         </div>
                         <p class="text-xs text-muted-foreground">
-                            Scroll down in the list above, navigate away, then
-                            use the browser back button. The scroll position
-                            will be restored.
+                            Scroll down in the list above, navigate away, then use the browser back button. The scroll position will be
+                            restored.
                         </p>
                     </div>
                 </FeatureCard>

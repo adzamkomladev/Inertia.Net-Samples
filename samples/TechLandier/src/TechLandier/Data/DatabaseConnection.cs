@@ -7,8 +7,11 @@ public static class DatabaseConnection
 {
     public static string Parse(string value)
     {
-        if (!value.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
-            && !value.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)) return value;
+        if (
+            !value.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+            && !value.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
+        )
+            return value;
 
         var uri = new Uri(value);
         if (string.IsNullOrEmpty(uri.Host) || uri.AbsolutePath.Length < 2)
@@ -25,14 +28,19 @@ public static class DatabaseConnection
         {
             var credentials = uri.UserInfo.Split(':', 2);
             connection.Username = Uri.UnescapeDataString(credentials[0]);
-            if (credentials.Length == 2) connection.Password = Uri.UnescapeDataString(credentials[1]);
+            if (credentials.Length == 2)
+                connection.Password = Uri.UnescapeDataString(credentials[1]);
         }
 
         foreach (var (key, option) in QueryHelpers.ParseQuery(uri.Query))
         {
             if (key.Equals("sslmode", StringComparison.OrdinalIgnoreCase))
-                connection.SslMode = Enum.Parse<SslMode>(option.ToString().Replace("-", ""), ignoreCase: true);
-            else connection[key] = option.ToString();
+                connection.SslMode = Enum.Parse<SslMode>(
+                    option.ToString().Replace("-", ""),
+                    ignoreCase: true
+                );
+            else
+                connection[key] = option.ToString();
         }
 
         return connection.ConnectionString;

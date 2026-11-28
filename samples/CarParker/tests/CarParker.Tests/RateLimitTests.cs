@@ -16,7 +16,13 @@ public sealed class RateLimitTests(AppFactory app) : IClassFixture<AppFactory>
     {
         var client = app.Client();
         const string email = "precog@example.test";
-        var body = new { name = "Precog User", email, password = AppFactory.Password, passwordConfirmation = AppFactory.Password };
+        var body = new
+        {
+            name = "Precog User",
+            email,
+            password = AppFactory.Password,
+            passwordConfirmation = AppFactory.Password,
+        };
         // Validating each field on change used to share the 10/minute auth window with the real submit.
         for (var i = 0; i < 12; i++)
         {
@@ -25,10 +31,16 @@ public sealed class RateLimitTests(AppFactory app) : IClassFixture<AppFactory>
         }
         using var response = await app.SendAsync(client, "/register", body);
         // Customer logins render the lots page inline; registration renders the verify page inline. The account exists either way.
-        var landed = response.Headers.Location?.OriginalString ?? (await response.GetInertiaPageAsync()).Url;
+        var landed =
+            response.Headers.Location?.OriginalString ?? (await response.GetInertiaPageAsync()).Url;
         Assert.Equal("/email/verify", landed);
         await using var scope = app.Services.CreateAsyncScope();
-        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<AppDb>().Users.CountDocumentsAsync(u => u.Email == email));
+        Assert.Equal(
+            1,
+            await scope
+                .ServiceProvider.GetRequiredService<AppDb>()
+                .Users.CountDocumentsAsync(u => u.Email == email)
+        );
     }
 
     [Fact]
@@ -40,11 +52,19 @@ public sealed class RateLimitTests(AppFactory app) : IClassFixture<AppFactory>
         // boundary: thirty failed sign-ins per account in the window, then the guard answers instead of the database.
         for (var i = 0; i < AuthService.AttemptsPerWindow; i++)
         {
-            using var attempt = await app.SendAsync(client, "/login", new { email, password = "wrong-password-1" });
+            using var attempt = await app.SendAsync(
+                client,
+                "/login",
+                new { email, password = "wrong-password-1" }
+            );
             Assert.NotEqual(HttpStatusCode.TooManyRequests, attempt.StatusCode);
         }
         // The guard failure comes back like any validation error: a redirect whose follow-up page carries the errors.
-        using var guarded = await app.SendAsync(client, "/login", new { email, password = "wrong-password-1" });
+        using var guarded = await app.SendAsync(
+            client,
+            "/login",
+            new { email, password = "wrong-password-1" }
+        );
         Assert.True((int)guarded.StatusCode is 302 or 303, guarded.StatusCode.ToString());
         using var next = await client.GetAsync(guarded.Headers.Location!.OriginalString);
         var page = await next.GetInertiaPageAsync();

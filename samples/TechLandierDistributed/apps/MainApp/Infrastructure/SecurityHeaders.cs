@@ -47,10 +47,16 @@ public sealed partial class SecurityHeadersMiddleware
             h.XContentTypeOptions = "nosniff";
             h.XFrameOptions = "DENY";
             h["Referrer-Policy"] = "strict-origin-when-cross-origin";
-            h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()";
+            h["Permissions-Policy"] =
+                "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()";
             h["Cross-Origin-Opener-Policy"] = "same-origin";
             // Only HTML documents carry a policy; JSON, assets and the SignalR transports do not execute anything.
-            if (ctx.Response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
+            if (
+                ctx.Response.ContentType?.StartsWith(
+                    "text/html",
+                    StringComparison.OrdinalIgnoreCase
+                ) == true
+            )
                 h.ContentSecurityPolicy = Policy(ctx, nonce);
             await Task.CompletedTask; // OnStarting callbacks must return a Task; nothing here is asynchronous
         });
@@ -68,7 +74,12 @@ public sealed partial class SecurityHeadersMiddleware
         connect.AddRange(storageOrigins);
         var images = new List<string> { "'self'", "data:", "blob:" };
         images.AddRange(storageOrigins);
-        var styles = new List<string> { "'self'", "'unsafe-inline'", "https://fonts.googleapis.com" };
+        var styles = new List<string>
+        {
+            "'self'",
+            "'unsafe-inline'",
+            "https://fonts.googleapis.com",
+        };
 
         if (development)
         {
@@ -85,16 +96,27 @@ public sealed partial class SecurityHeadersMiddleware
 
         var policy = new StringBuilder()
             .Append("default-src 'self'; ")
-            .Append("script-src ").AppendJoin(' ', scripts).Append("; ")
-            .Append("style-src ").AppendJoin(' ', styles).Append("; ")
+            .Append("script-src ")
+            .AppendJoin(' ', scripts)
+            .Append("; ")
+            .Append("style-src ")
+            .AppendJoin(' ', styles)
+            .Append("; ")
             .Append("font-src 'self' https://fonts.gstatic.com data:; ")
-            .Append("img-src ").AppendJoin(' ', images).Append("; ")
-            .Append("connect-src ").AppendJoin(' ', connect).Append("; ")
+            .Append("img-src ")
+            .AppendJoin(' ', images)
+            .Append("; ")
+            .Append("connect-src ")
+            .AppendJoin(' ', connect)
+            .Append("; ")
             .Append("manifest-src 'self'; ")
-            .Append("frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+            .Append(
+                "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+            );
         // Only when the request really arrived over HTTPS (directly or via X-Forwarded-Proto): on a plain-HTTP origin,
         // such as the local compose stack, the directive would upgrade redirects to an https:// port nothing serves.
-        if (!development && ctx.Request.IsHttps) policy.Append("; upgrade-insecure-requests");
+        if (!development && ctx.Request.IsHttps)
+            policy.Append("; upgrade-insecure-requests");
         return policy.ToString();
     }
 
@@ -104,7 +126,10 @@ public sealed partial class SecurityHeadersMiddleware
         var origins = new List<string> { "http://localhost:5173", "http://127.0.0.1:5173" };
         try
         {
-            if (File.Exists(hot) && Uri.TryCreate(File.ReadAllText(hot).Trim(), UriKind.Absolute, out var uri))
+            if (
+                File.Exists(hot)
+                && Uri.TryCreate(File.ReadAllText(hot).Trim(), UriKind.Absolute, out var uri)
+            )
                 origins.Add(uri.GetLeftPart(UriPartial.Authority));
         }
         catch (IOException)
@@ -116,14 +141,23 @@ public sealed partial class SecurityHeadersMiddleware
 
     string[] InlineScriptHashes()
     {
-        if (!File.Exists(htmlPath)) return [];
+        if (!File.Exists(htmlPath))
+            return [];
         var stamp = File.GetLastWriteTimeUtc(htmlPath);
         lock (gate)
         {
             if (stamp != hashStamp)
             {
-                inlineHashes = [.. InlineScript().Matches(File.ReadAllText(htmlPath))
-                    .Select(m => Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(m.Groups[1].Value))))];
+                inlineHashes =
+                [
+                    .. InlineScript()
+                        .Matches(File.ReadAllText(htmlPath))
+                        .Select(m =>
+                            Convert.ToBase64String(
+                                SHA256.HashData(Encoding.UTF8.GetBytes(m.Groups[1].Value))
+                            )
+                        ),
+                ];
                 hashStamp = stamp;
             }
             return inlineHashes;

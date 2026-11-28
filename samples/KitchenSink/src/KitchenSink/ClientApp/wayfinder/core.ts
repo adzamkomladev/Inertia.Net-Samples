@@ -28,16 +28,11 @@ type Param = {
     optional?: boolean;
 };
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-const isOptions = (value: unknown): value is QueryOptions =>
-    isObject(value) && ('query' in value || 'mergeQuery' in value);
+const isOptions = (value: unknown): value is QueryOptions => isObject(value) && ('query' in value || 'mergeQuery' in value);
 
-const appendQuery = (
-    search: URLSearchParams,
-    values: Record<string, unknown> | undefined,
-) => {
+const appendQuery = (search: URLSearchParams, values: Record<string, unknown> | undefined) => {
     if (!values) return;
 
     for (const [key, value] of Object.entries(values)) {
@@ -72,32 +67,18 @@ const currentSearch = () => {
     return new URLSearchParams(window.location.search);
 };
 
-const resolveParam = (
-    param: Param,
-    index: number,
-    args: unknown[],
-    named: Record<string, unknown> | null,
-) => {
+const resolveParam = (param: Param, index: number, args: unknown[], named: Record<string, unknown> | null) => {
     if (named && param.name in named) return named[param.name];
     if (named && index === 0 && 'id' in named) return named.id;
 
     return args[index];
 };
 
-export const route = (
-    method: RouteMethod,
-    pattern: string,
-    params: Param[] = [],
-): RouteFn => {
+export const route = (method: RouteMethod, pattern: string, params: Param[] = []): RouteFn => {
     const build = (...args: any[]): RouteResult => {
-        const options: QueryOptions | undefined = isOptions(args.at(-1))
-            ? (args.at(-1) as QueryOptions)
-            : undefined;
+        const options: QueryOptions | undefined = isOptions(args.at(-1)) ? (args.at(-1) as QueryOptions) : undefined;
         const rest = options ? args.slice(0, -1) : args;
-        const named =
-            rest.length === 1 && isObject(rest[0]) && !isOptions(rest[0])
-                ? rest[0]
-                : null;
+        const named = rest.length === 1 && isObject(rest[0]) && !isOptions(rest[0]) ? rest[0] : null;
         const positional = named ? [] : rest;
 
         let url = pattern;
@@ -112,14 +93,10 @@ export const route = (
                     continue;
                 }
 
-                throw new Error(
-                    `Missing route parameter "${param.name}" for ${method.toUpperCase()} ${pattern}.`,
-                );
+                throw new Error(`Missing route parameter "${param.name}" for ${method.toUpperCase()} ${pattern}.`);
             }
 
-            const stringValue = isObject(value) && 'id' in value
-                ? String(value.id)
-                : String(value);
+            const stringValue = isObject(value) && 'id' in value ? String(value.id) : String(value);
 
             url = url
                 .replace(`/{${param.name}?}`, `/${encodeURIComponent(stringValue)}`)

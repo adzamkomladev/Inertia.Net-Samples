@@ -43,38 +43,82 @@ public sealed class RealtimeEvents(JobEnqueuer jobs, ILogger<RealtimeEvents> log
     static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
     // shortcut: live delivery is process-local; add a SignalR backplane when running multiple instances.
-    public async Task SpotChangedAsync(Guid lotId, Guid spotId, string state, CancellationToken ct = default) =>
-        await SendAsync([Push(null, null, "SpotChanged", new SpotChangeEvent(lotId, spotId, state)), Push(null, null, "LotPulse", new { lotId })], ct);
+    public async Task SpotChangedAsync(
+        Guid lotId,
+        Guid spotId,
+        string state,
+        CancellationToken ct = default
+    ) =>
+        await SendAsync(
+            [
+                Push(null, null, "SpotChanged", new SpotChangeEvent(lotId, spotId, state)),
+                Push(null, null, "LotPulse", new { lotId }),
+            ],
+            ct
+        );
 
-    public async Task LotChangedAsync(Guid lotId, CancellationToken ct = default) => await SendAsync([Push(null, null, "LotPulse", new { lotId })], ct);
+    public async Task LotChangedAsync(Guid lotId, CancellationToken ct = default) =>
+        await SendAsync([Push(null, null, "LotPulse", new { lotId })], ct);
 
     /// <summary>kind: session | refund | incident | claim</summary>
     public async Task BoardChangedAsync(string kind, CancellationToken ct = default) =>
         await SendAsync([Push(ParkHub.StaffGroup, null, "BoardChanged", new { kind })], ct);
 
-    public async Task NotifyUserAsync(Guid userId, string message, string? href = null, CancellationToken ct = default) =>
+    public async Task NotifyUserAsync(
+        Guid userId,
+        string message,
+        string? href = null,
+        CancellationToken ct = default
+    ) =>
         await SendAsync([Push(null, userId.ToString(), "Notification", new { message, href })], ct);
 
     /// <summary>One batched dispatch for many recipients (cron sweeps).</summary>
-    public async Task NotifyUsersAsync(IEnumerable<(Guid UserId, string Message, string? Href)> notices, CancellationToken ct = default) =>
-        await SendAsync(notices.Select(n => Push(null, n.UserId.ToString(), "Notification", new { message = n.Message, href = n.Href })).ToList(), ct);
+    public async Task NotifyUsersAsync(
+        IEnumerable<(Guid UserId, string Message, string? Href)> notices,
+        CancellationToken ct = default
+    ) =>
+        await SendAsync(
+            notices
+                .Select(n =>
+                    Push(
+                        null,
+                        n.UserId.ToString(),
+                        "Notification",
+                        new { message = n.Message, href = n.Href }
+                    )
+                )
+                .ToList(),
+            ct
+        );
 
-    public async Task NotifyStaffAsync(string message, string? href = null, CancellationToken ct = default) =>
-        await SendAsync([Push(ParkHub.StaffGroup, null, "Notification", new { message, href })], ct);
+    public async Task NotifyStaffAsync(
+        string message,
+        string? href = null,
+        CancellationToken ct = default
+    ) =>
+        await SendAsync(
+            [Push(ParkHub.StaffGroup, null, "Notification", new { message, href })],
+            ct
+        );
 
     static RealtimePush Push(string? group, string? userId, string method, object payload) =>
         new(method, JsonSerializer.SerializeToElement(payload, Web), group, userId);
 
     async Task SendAsync(IReadOnlyList<RealtimePush> pushes, CancellationToken ct)
     {
-        if (pushes.Count == 0) return;
-        try { await jobs.DispatchManyAsync(pushes, ct); }
+        if (pushes.Count == 0)
+            return;
+        try
+        {
+            await jobs.DispatchManyAsync(pushes, ct);
+        }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogWarning(ex, "Could not dispatch {Count} realtime push job(s)", pushes.Count);
         }
     }
 }
+
 public sealed class RealtimeOriginMiddleware(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context)
@@ -87,12 +131,23 @@ public sealed class RealtimeOriginMiddleware(RequestDelegate next)
             {
                 "wss" => "https",
                 "ws" => "http",
-                var scheme => scheme
+                var scheme => scheme,
             };
-            var unsafeMethod = !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method);
+            var unsafeMethod =
+                !HttpMethods.IsGet(context.Request.Method)
+                && !HttpMethods.IsHead(context.Request.Method);
             // CORS does not protect WebSockets. Cookie-authenticated transport accepts only same-origin browser writes.
-            if ((unsafeMethod && origin.Length == 0) || (origin.Length > 0 &&
-                !string.Equals(origin, originScheme + "://" + context.Request.Host, StringComparison.OrdinalIgnoreCase)))
+            if (
+                (unsafeMethod && origin.Length == 0)
+                || (
+                    origin.Length > 0
+                    && !string.Equals(
+                        origin,
+                        originScheme + "://" + context.Request.Host,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+            )
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
                 return;

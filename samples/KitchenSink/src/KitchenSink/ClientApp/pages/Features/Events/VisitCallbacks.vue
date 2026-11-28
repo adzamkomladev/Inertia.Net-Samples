@@ -8,17 +8,12 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Events & Lifecycle' },
-    { title: 'Visit Callbacks' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Events & Lifecycle' }, { title: 'Visit Callbacks' }];
 
 const eventLog = ref<string[]>([]);
 
 function log(event: string, detail?: string) {
-    eventLog.value.unshift(
-        `${new Date().toLocaleTimeString()} - ${event}${detail ? ': ' + detail : ''}`,
-    );
+    eventLog.value.unshift(`${new Date().toLocaleTimeString()} - ${event}${detail ? ': ' + detail : ''}`);
     if (eventLog.value.length > 20) eventLog.value.pop();
 }
 
@@ -106,138 +101,79 @@ function triggerWithCancelToken() {
                 controller="app/Http/Controllers/Feature/EventController.php#L22"
             >
                 Per-visit event hooks passed as options to
-                <code class="text-xs">router.visit()</code>,
-                <code class="text-xs">router.post()</code>, etc.
+                <code class="text-xs">router.visit()</code>, <code class="text-xs">router.post()</code>, etc.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
-                <FeatureCard
-                    title="Trigger Callbacks"
-                    description="Each button demonstrates different visit callback behaviors."
-                >
+                <FeatureCard title="Trigger Callbacks" description="Each button demonstrates different visit callback behaviors.">
                     <div class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <Button size="sm" @click="triggerWithCallbacks">
-                                Full Lifecycle
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="triggerWithCancel"
-                            >
-                                Cancel via onBefore
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="triggerWithCancelToken"
-                            >
-                                Cancel via Token
-                            </Button>
+                            <Button size="sm" @click="triggerWithCallbacks"> Full Lifecycle </Button>
+                            <Button variant="outline" size="sm" @click="triggerWithCancel"> Cancel via onBefore </Button>
+                            <Button variant="outline" size="sm" @click="triggerWithCancelToken"> Cancel via Token </Button>
                         </div>
-                        <p class="text-xs text-muted-foreground">
-                            Watch the event log to see the callback sequence.
-                        </p>
+                        <p class="text-xs text-muted-foreground">Watch the event log to see the callback sequence.</p>
                     </div>
                 </FeatureCard>
 
-                <FeatureCard
-                    info-card
-                    title="Available Callbacks"
-                    description="All per-visit event hooks."
-                >
+                <FeatureCard info-card title="Available Callbacks" description="All per-visit event hooks.">
                     <div class="space-y-2 text-xs">
                         <div class="flex justify-between">
                             <code>onBefore</code>
-                            <span class="text-muted-foreground"
-                                >Return false to cancel</span
-                            >
+                            <span class="text-muted-foreground">Return false to cancel</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onCancelToken</code>
-                            <span class="text-muted-foreground"
-                                >Receive cancel token</span
-                            >
+                            <span class="text-muted-foreground">Receive cancel token</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onStart</code>
-                            <span class="text-muted-foreground"
-                                >Request started</span
-                            >
+                            <span class="text-muted-foreground">Request started</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onProgress</code>
-                            <span class="text-muted-foreground"
-                                >Upload progress</span
-                            >
+                            <span class="text-muted-foreground">Upload progress</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onSuccess</code>
-                            <span class="text-muted-foreground"
-                                >2xx response</span
-                            >
+                            <span class="text-muted-foreground">2xx response</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onError</code>
-                            <span class="text-muted-foreground"
-                                >422 validation errors</span
-                            >
+                            <span class="text-muted-foreground">422 validation errors</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onHttpException</code>
-                            <span class="text-muted-foreground"
-                                >Non-Inertia responses</span
-                            >
+                            <span class="text-muted-foreground">Non-Inertia responses</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onNetworkError</code>
-                            <span class="text-muted-foreground"
-                                >Network failures</span
-                            >
+                            <span class="text-muted-foreground">Network failures</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onCancel</code>
-                            <span class="text-muted-foreground"
-                                >Visit was cancelled</span
-                            >
+                            <span class="text-muted-foreground">Visit was cancelled</span>
                         </div>
                         <div class="flex justify-between">
                             <code>onFinish</code>
-                            <span class="text-muted-foreground"
-                                >Always runs last</span
-                            >
+                            <span class="text-muted-foreground">Always runs last</span>
                         </div>
                     </div>
                 </FeatureCard>
 
                 <FeatureCard info-card class="lg:col-span-2" title="Event Log">
                     <template #header-action>
-                        <Button variant="ghost" size="sm" @click="eventLog = []"
-                            >Clear</Button
-                        >
+                        <Button variant="ghost" size="sm" @click="eventLog = []">Clear</Button>
                     </template>
-                    <div
-                        v-if="eventLog.length"
-                        class="max-h-64 space-y-1 overflow-y-auto"
-                    >
-                        <div
-                            v-for="(entry, i) in eventLog"
-                            :key="i"
-                            class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                        >
+                    <div v-if="eventLog.length" class="max-h-64 space-y-1 overflow-y-auto">
+                        <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                             {{ entry }}
                         </div>
                     </div>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Click a button to see visit callbacks.
-                    </p>
+                    <p v-else class="text-xs text-muted-foreground">Click a button to see visit callbacks.</p>
                 </FeatureCard>
 
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="Code Example"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="Code Example">
                     <CodeBlock
                         code="
                         router.post('/endpoint', data, {

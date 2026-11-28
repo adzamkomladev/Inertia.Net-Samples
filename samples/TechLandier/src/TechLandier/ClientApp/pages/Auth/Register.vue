@@ -16,8 +16,7 @@ const fields: { name: Field; label: string; type: string; autocomplete: string }
 
 const form = useForm('post', '/register', { name: '', email: '', password: '', passwordConfirmation: '' })
 
-const submit = () =>
-  form.submit({ onError: () => form.reset('password', 'passwordConfirmation') })
+const submit = () => form.submit({ onError: () => form.reset('password', 'passwordConfirmation') })
 </script>
 
 <template>

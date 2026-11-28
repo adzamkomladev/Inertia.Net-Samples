@@ -25,7 +25,10 @@ export default function Register() {
 
   const input = (f: (typeof fields)[number]) => {
     const props = {
-      id: f.name, autoComplete: f.autoComplete, required: true, value: form.data[f.name],
+      id: f.name,
+      autoComplete: f.autoComplete,
+      required: true,
+      value: form.data[f.name],
       onChange: (e: ChangeEvent<HTMLInputElement>) => form.setData(f.name, e.target.value),
       onBlur: () => form.validate(f.name),
       'aria-invalid': !!form.errors[f.name],
@@ -44,9 +47,14 @@ export default function Register() {
             <Label htmlFor={f.name}>{f.label}</Label>
             {input(f)}
             {f.name === 'password' && <StrengthMeter password={form.data.password} />}
-            {f.name === 'passwordConfirmation' && form.data.passwordConfirmation && form.data.passwordConfirmation === form.data.password && !form.errors.passwordConfirmation && (
-              <p className="flex animate-rise items-center gap-1.5 text-xs text-muted-foreground"><Check className="size-3.5 text-brand" aria-hidden /> Passwords match</p>
-            )}
+            {f.name === 'passwordConfirmation' &&
+              form.data.passwordConfirmation &&
+              form.data.passwordConfirmation === form.data.password &&
+              !form.errors.passwordConfirmation && (
+                <p className="flex animate-rise items-center gap-1.5 text-xs text-muted-foreground">
+                  <Check className="size-3.5 text-brand" aria-hidden /> Passwords match
+                </p>
+              )}
             {form.errors[f.name] && (
               <p id={`${f.name}-error`} role="alert" className="text-sm text-destructive">
                 {form.errors[f.name]}

@@ -12,6 +12,7 @@ public sealed class AppUser : IdentityUser<Guid>
     public DateTime? NextDigestAtUtc { get; set; }
     public string DisplayName { get; set; } = "";
     public string? AvatarUrl { get; set; }
+
     /// <summary>Short public profile line, at most 280 characters.</summary>
     public string? Bio { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -23,6 +24,7 @@ public sealed class Preferences
 {
     public bool DailyRecommendationDigest { get; set; }
     public string TimeZoneId { get; set; } = "UTC";
+
     /// <summary>"system", "light" or "dark".</summary>
     public string Theme { get; set; } = "system";
     public bool EmailOnComment { get; set; } = true;

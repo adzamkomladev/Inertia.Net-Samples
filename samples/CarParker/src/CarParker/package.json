@@ -4,10 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite",
-    "build": "svelte-check --tsconfig ./tsconfig.json --threshold error && bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts",
+    "build": "bun run typecheck && bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts",
     "check:ssr": "bun --bun scripts/check-ssr-dev.mjs",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.json --threshold error",
-    "types": "dotnet run -- --inertia-types"
+    "typecheck": "bun --bun cross-env SVN_ENGINE=tsrs svelte-check-native --tsconfig ./tsconfig.json --threshold error",
+    "types": "dotnet run -- --inertia-types",
+    "lint": "bun --bun oxlint",
+    "format": "bun --bun oxfmt",
+    "format:check": "bun --bun oxfmt --check"
   },
   "dependencies": {
     "@inertiajs/svelte": "^3.11.0",
@@ -28,9 +31,13 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.4",
-    "svelte-check": "^4.7.6",
+    "cross-env": "^10.1.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "svelte-check-native": "^1.12.2",
     "tailwindcss": "^4.3.3",
-    "typescript": "~5.9",
+    "tsrs": "^7.1.0-beta.tsrs5",
+    "typescript": "^6.0.3",
     "vite": "^8.3.3"
   }
 }

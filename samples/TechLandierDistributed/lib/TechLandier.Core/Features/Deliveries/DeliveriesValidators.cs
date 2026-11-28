@@ -10,5 +10,7 @@ public static class DeliveriesValidators
         value?.Trim().Length > max ? (field, $"Keep it under {max} characters.") : null;
 
     public static (string Field, string Message)? CapacityError(int? capacity) =>
-        capacity is < 1 or > RiderCapacity.Max ? ("capacity", $"Capacity must be between 1 and {RiderCapacity.Max}.") : null;
+        capacity is < 1 or > RiderCapacity.Max
+            ? ("capacity", $"Capacity must be between 1 and {RiderCapacity.Max}.")
+            : null;
 }

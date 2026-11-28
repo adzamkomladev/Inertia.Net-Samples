@@ -51,21 +51,37 @@
     const y = (d: AnalyticsSeriesPoint) => value(d)
     const tooltip = (d: AnalyticsSeriesPoint, i: number | Date) =>
       `<div class="bg-popover text-popover-foreground rounded-lg px-3 py-2 text-sm shadow-pop ring-1 ring-foreground/10"><div class="text-muted-foreground">${dayOf(i)}</div><div class="font-semibold">${label}: ${format(value(d))}</div></div>`
-    const components = kind === 'bar'
-      ? [new GroupedBar<AnalyticsSeriesPoint>({ x, y, color, roundedCorners: 2, barPadding: 0.25 })]
-      : [
-          new Area<AnalyticsSeriesPoint>({ x, y, color, opacity: 0.12 }),
-          new Line<AnalyticsSeriesPoint>({ x, y, color, lineWidth: 2.5 }),
-        ]
-    const container = new XYContainer<AnalyticsSeriesPoint>(el, {
-      components,
-      xAxis: new Axis<AnalyticsSeriesPoint>({ type: 'x', x, tickFormat: (i: number | Date) => (Number.isInteger(i) ? dayOf(i) : ''), numTicks: Math.min(series.length, 6), gridLine: false, tickLine: false, domainLine: false }),
-      yAxis: new Axis<AnalyticsSeriesPoint>({ type: 'y', numTicks: 4, tickFormat: (v: number | Date) => format(Number(v)), domainLine: false, tickLine: false }),
-      crosshair: new Crosshair<AnalyticsSeriesPoint>({ x, y: [y], template: tooltip, color: [color] }),
-      tooltip: new Tooltip({}),
-      margin: { left: 0, right: 8, top: 8 },
-      yDomain: [0, max],
-    }, series)
+    const components =
+      kind === 'bar'
+        ? [new GroupedBar<AnalyticsSeriesPoint>({ x, y, color, roundedCorners: 2, barPadding: 0.25 })]
+        : [new Area<AnalyticsSeriesPoint>({ x, y, color, opacity: 0.12 }), new Line<AnalyticsSeriesPoint>({ x, y, color, lineWidth: 2.5 })]
+    const container = new XYContainer<AnalyticsSeriesPoint>(
+      el,
+      {
+        components,
+        xAxis: new Axis<AnalyticsSeriesPoint>({
+          type: 'x',
+          x,
+          tickFormat: (i: number | Date) => (Number.isInteger(i) ? dayOf(i) : ''),
+          numTicks: Math.min(series.length, 6),
+          gridLine: false,
+          tickLine: false,
+          domainLine: false,
+        }),
+        yAxis: new Axis<AnalyticsSeriesPoint>({
+          type: 'y',
+          numTicks: 4,
+          tickFormat: (v: number | Date) => format(Number(v)),
+          domainLine: false,
+          tickLine: false,
+        }),
+        crosshair: new Crosshair<AnalyticsSeriesPoint>({ x, y: [y], template: tooltip, color: [color] }),
+        tooltip: new Tooltip({}),
+        margin: { left: 0, right: 8, top: 8 },
+        yDomain: [0, max],
+      },
+      series,
+    )
     return () => container.destroy()
   })
 </script>

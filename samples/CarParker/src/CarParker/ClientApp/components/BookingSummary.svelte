@@ -18,16 +18,23 @@
    * best tier still open, for the phone sticky bar.
    */
   export function refundRule(firstStart: Date | null, tz: string, payAtGate: boolean, now = Date.now()): { line: string; short: string } {
-    if (payAtGate) return { line: 'Nothing is charged until you arrive, so cancelling costs nothing.', short: 'Pay at the gate · free to cancel' }
+    if (payAtGate)
+      return { line: 'Nothing is charged until you arrive, so cancelling costs nothing.', short: 'Pay at the gate · free to cancel' }
     if (!firstStart) {
-      return { line: 'Free cancellation until 24 h before you arrive · half refund until 4 h before · no refund after', short: 'Free cancellation until 24 h before' }
+      return {
+        line: 'Free cancellation until 24 h before you arrive · half refund until 4 h before · no refund after',
+        short: 'Free cancellation until 24 h before',
+      }
     }
     const { fullUntil, halfUntil } = refundCutoffs(firstStart)
     const half = zonedParts(halfUntil, tz)
     if (now < fullUntil.getTime()) {
       const full = fmtDayTime(fullUntil.toISOString(), tz)
       const halfLabel = zonedParts(fullUntil, tz).date === half.date ? fmtTime(halfUntil.toISOString(), tz) : `${half.weekday} ${half.time}`
-      return { line: `Free cancellation until ${full} · half refund until ${halfLabel} · no refund after`, short: `Free cancellation until ${full}` }
+      return {
+        line: `Free cancellation until ${full} · half refund until ${halfLabel} · no refund after`,
+        short: `Free cancellation until ${full}`,
+      }
     }
     if (now < halfUntil.getTime()) {
       const until = fmtDayTime(halfUntil.toISOString(), tz)
@@ -90,7 +97,8 @@
   </p>
   {#if when}
     <p class="mt-1.5 flex items-center gap-2 text-sm font-semibold tabular-nums">
-      <Clock3 class="size-4 shrink-0" aria-hidden="true" /> {when}
+      <Clock3 class="size-4 shrink-0" aria-hidden="true" />
+      {when}
     </p>
   {/if}
 
@@ -115,7 +123,9 @@
       <div class="flex items-baseline justify-between gap-3">
         <dt>
           Spot Cover
-          <span class="text-muted-foreground block text-xs">{tariff.insurancePercent}% of parking, min {money(tariff.insuranceMinCents)}</span>
+          <span class="text-muted-foreground block text-xs"
+            >{tariff.insurancePercent}% of parking, min {money(tariff.insuranceMinCents)}</span
+          >
         </dt>
         <dd class="font-semibold tabular-nums">{money(quote.coverCents)}</dd>
       </div>
@@ -138,7 +148,9 @@
     </p>
     <p class="text-muted-foreground flex items-start gap-2">
       <CreditCard class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-      {payAtGate ? 'Pay when you arrive at the gate.' : 'Charged when you reserve. Refunds are reviewed, then paid back to the same card or wallet.'}
+      {payAtGate
+        ? 'Pay when you arrive at the gate.'
+        : 'Charged when you reserve. Refunds are reviewed, then paid back to the same card or wallet.'}
     </p>
   </div>
 </div>

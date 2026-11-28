@@ -10,7 +10,13 @@ public sealed class RateLimitTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Precognition_field_checks_do_not_spend_the_registration_attempts()
     {
         var client = app.Client();
-        var body = new { name = "Precog User", email = "precog@example.test", password = "correct-horse-battery", passwordConfirmation = "correct-horse-battery" };
+        var body = new
+        {
+            name = "Precog User",
+            email = "precog@example.test",
+            password = "correct-horse-battery",
+            passwordConfirmation = "correct-horse-battery",
+        };
         // Validating each field on change used to share the 10/minute auth window with the real submit.
         for (var i = 0; i < 12; i++)
         {
@@ -18,6 +24,10 @@ public sealed class RateLimitTests(AppFactory app) : IClassFixture<AppFactory>
             Assert.NotEqual(HttpStatusCode.TooManyRequests, check.StatusCode);
         }
         using (await app.SendAsync(client, "/register", body)) { }
-        Assert.True(await app.QueryAsync(async db => await db.Users.AnyAsync(u => u.Email == "precog@example.test")));
+        Assert.True(
+            await app.QueryAsync(async db =>
+                await db.Users.AnyAsync(u => u.Email == "precog@example.test")
+            )
+        );
     }
 }

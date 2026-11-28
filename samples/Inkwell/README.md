@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.9.5 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.10.1 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -14,10 +14,10 @@ settings and notification sound.
   profiles; likes, reposts, bookmarks, archives, threaded responses.
 - SQLite FTS5 search ranked with bm25 and highlighted snippets.
 - Cookie-free page-view analytics with salted daily hashes.
-- Live post counters over a raw SignalR hub, and self-refreshing live props (notification bell,
-  analytics dashboards) over Inertia.Net 1.6's liveProps transport; weekly and daily recommendation emails.
+- Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
+  no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.9.5
+## How it uses Inertia.Net 1.10.1
 
 | Feature | Where |
 |---|---|
@@ -25,8 +25,10 @@ settings and notification sound.
 | Page records + generated types | `FeedIndexPage` and `UsersIndexPage` name their components once; `ClientApp/types/inertia.d.ts` follows the C# props and `ClientApp/types/routes.ts` follows the named endpoints |
 | Scoped service loaders | Shared `auth` and `notifications` use `Prop<TService, T>`, so request loads share the request's `DbContext` and stale refreshes get their own scope |
 | `UseInertiaRedirects()` | Cookie auth redirects Inertia visits to login/verify instead of a bare 401/403 |
+| Live props over **SSE** | Notification badge/inbox, analytics dashboards, post counters and feed events on one `/inertia-live` stream (no SignalR client) |
 | `Defer` with groups | Post responses; analytics summary and charts |
-| `.Parallel()` | Analytics props, each loader on its own `DbContext` from `IDbContextFactory<AppDb>` |
+| `.Timeout()` + `.Parallel()` | Analytics props, each loader on its own `DbContext` from `IDbContextFactory<AppDb>`; top posts is bounded at 5 s |
+| `Props.CacheMaxBytes`, `Vite.PageModule`, `Vite.StartDevServer` | Bounded prop cache, first-visit page preload and `dotnet watch` development |
 | `.Cache(key, ttl, staleFor, tags)` | Analytics props, keyed by user, post, range and window; tagged per user/post and served stale while one request refreshes |
 | `IInertiaCache` invalidation | Creating, updating or deleting a post removes that author's analytics entries immediately |
 | `Once` | Shared `appName` |

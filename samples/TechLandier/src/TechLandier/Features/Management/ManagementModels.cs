@@ -10,7 +10,26 @@ public sealed class StoreSettings
     public string TimeZoneId { get; set; } = "Africa/Accra";
     public string HoursJson { get; set; } = "[]";
 }
-public sealed record BusinessHours(int Day, bool Closed, string Opens, string Closes, bool DeliveryClosed, string DeliveryOpens, string DeliveryCloses);
-public sealed record StoreSettingsView(string Name, string Email, string Phone, string Address, string TimeZoneId, List<BusinessHours> Hours);
+
+public sealed record BusinessHours(
+    int Day,
+    bool Closed,
+    string Opens,
+    string Closes,
+    bool DeliveryClosed,
+    string DeliveryOpens,
+    string DeliveryCloses
+);
+
+public sealed record StoreSettingsView(
+    string Name,
+    string Email,
+    string Phone,
+    string Address,
+    string TimeZoneId,
+    List<BusinessHours> Hours
+);
+
 public sealed record TeamMember(Guid Id, string Name, string Email, string Role);
+
 public sealed record TeamInput(string? Name, string? Email, string? Password);

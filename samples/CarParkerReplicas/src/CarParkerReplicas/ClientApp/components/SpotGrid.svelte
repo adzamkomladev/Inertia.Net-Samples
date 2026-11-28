@@ -74,7 +74,7 @@
         const all = [...sections.values()].flat()
         return {
           level,
-          free: all.filter(s => s.state === 'free').length,
+          free: all.filter((s) => s.state === 'free').length,
           sections: [...sections.entries()].map(([name, list]) => {
             const sorted = [...list].sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
             const half = Math.ceil(sorted.length / 2)
@@ -90,21 +90,21 @@
     return tally
   })
 
-  const presentTypes = $derived(Object.keys(typeMeta).filter(type => spots.some(s => s.type === type)))
+  const presentTypes = $derived(Object.keys(typeMeta).filter((type) => spots.some((s) => s.type === type)))
 
   let picked = $state<number | null>(null)
-  const selectedLevel = $derived(spots.find(s => s.id === selectedId)?.level)
+  const selectedLevel = $derived(spots.find((s) => s.id === selectedId)?.level)
   const activeLevel = $derived(
-    picked !== null && levels.some(l => l.level === picked)
+    picked !== null && levels.some((l) => l.level === picked)
       ? picked
-      : (selectedLevel ?? levels.find(l => l.free > 0)?.level ?? levels[0]?.level ?? 0),
+      : (selectedLevel ?? levels.find((l) => l.free > 0)?.level ?? levels[0]?.level ?? 0),
   )
-  const active = $derived(levels.find(l => l.level === activeLevel))
+  const active = $derived(levels.find((l) => l.level === activeLevel))
 
   const tabKeys = (event: KeyboardEvent) => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (!step) return
-    const index = levels.findIndex(l => l.level === activeLevel)
+    const index = levels.findIndex((l) => l.level === activeLevel)
     const next = levels[(index + step + levels.length) % levels.length]
     if (next) picked = next.level
     event.preventDefault()
@@ -147,7 +147,10 @@
           {#each section.rows as row, rowIndex (rowIndex)}
             {#if rowIndex === 1 && row.length}
               <!-- Driving aisle between the facing rows -->
-              <div class="text-muted-foreground/70 my-1.5 flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase" aria-hidden="true">
+              <div
+                class="text-muted-foreground/70 my-1.5 flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase"
+                aria-hidden="true"
+              >
                 <span class="border-muted-foreground/30 h-0 flex-1 border-t-2 border-dashed"></span>
                 Aisle
                 <span class="border-muted-foreground/30 h-0 flex-1 border-t-2 border-dashed"></span>

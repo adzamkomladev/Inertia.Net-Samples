@@ -32,7 +32,7 @@
 
   const lots = $derived((page.props as { lots?: LotOption[] }).lots ?? [])
   const lotId = $derived((page.props as { lotId?: string | null }).lotId ?? '')
-  const items = $derived(lots.map(lot => ({ value: lot.id, label: lot.name })))
+  const items = $derived(lots.map((lot) => ({ value: lot.id, label: lot.name })))
 
   const onLotChange = (value: string) => {
     if (value && value !== lotId) router.get('/guard', { lot: value }, { preserveScroll: true })
@@ -44,7 +44,11 @@
   ]
 </script>
 
-<a href="#main" class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+<a
+  href="#main"
+  class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  >Skip to content</a
+>
 
 <div class="bg-background flex min-h-screen flex-col">
   <header class="bg-gate text-gate-foreground pt-safe sticky top-0 z-40">
@@ -55,7 +59,7 @@
 
       {#if lotId && items.length}
         <Select
-          items={items}
+          {items}
           value={lotId}
           onValueChange={onLotChange}
           ariaLabel="Active lot"
@@ -73,11 +77,15 @@
             class={cn(
               'hidden min-h-12 items-center rounded-lg px-4 text-base font-semibold transition-colors sm:flex',
               tab.match(page.url) ? 'bg-background text-foreground' : 'text-gate-foreground/80 hover:bg-white/10',
-            )}
-          >{tab.label}</Link>
+            )}>{tab.label}</Link
+          >
         {/each}
         <NotificationBell /><ThemeToggle class="text-gate-foreground/80 hover:text-gate-foreground hover:bg-white/10 size-12" />
-        <Link href="/" class="text-gate-foreground/80 hover:bg-white/10 inline-flex size-12 items-center justify-center rounded-lg" aria-label="Public site">
+        <Link
+          href="/"
+          class="text-gate-foreground/80 hover:bg-white/10 inline-flex size-12 items-center justify-center rounded-lg"
+          aria-label="Public site"
+        >
           <Home class="size-5" aria-hidden="true" />
         </Link>
       </nav>
@@ -94,7 +102,16 @@
     <ul class="grid grid-cols-2">
       {#each tabs as tab (tab.href)}
         <li>
-          <Link href={tab.href} prefetch="hover" cacheFor="30s" aria-current={tab.match(page.url) ? 'page' : undefined} class={cn('flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold', tab.match(page.url) ? 'text-white' : 'text-gate-foreground/65')}>
+          <Link
+            href={tab.href}
+            prefetch="hover"
+            cacheFor="30s"
+            aria-current={tab.match(page.url) ? 'page' : undefined}
+            class={cn(
+              'flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold',
+              tab.match(page.url) ? 'text-white' : 'text-gate-foreground/65',
+            )}
+          >
             <tab.icon class="size-5" aria-hidden="true" />{tab.label}
           </Link>
         </li>

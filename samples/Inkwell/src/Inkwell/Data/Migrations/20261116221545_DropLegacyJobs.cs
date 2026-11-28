@@ -11,8 +11,7 @@ namespace Inkwell.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Jobs");
+            migrationBuilder.DropTable(name: "Jobs");
         }
 
         /// <inheritdoc />
@@ -31,17 +30,19 @@ namespace Inkwell.Data.Migrations
                     RunAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Status = table.Column<int>(type: "INTEGER", nullable: false),
                     Type = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Jobs", x => x.Id);
-                });
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Jobs_Status_RunAt",
                 table: "Jobs",
-                columns: new[] { "Status", "RunAt" });
+                columns: new[] { "Status", "RunAt" }
+            );
         }
     }
 }

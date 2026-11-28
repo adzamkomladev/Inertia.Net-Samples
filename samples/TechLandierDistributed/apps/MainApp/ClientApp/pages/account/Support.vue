@@ -33,9 +33,11 @@ const query = ref('')
 const counts = computed(() => ({ open: props.tickets.filter((t) => !isDone(t)).length, done: props.tickets.filter(isDone).length }))
 const rows = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return props.tickets.filter((t) =>
-    (view.value === 'all' || (view.value === 'open') !== isDone(t))
-    && (!q || [t.number, t.subject, t.orderNumber ?? '', label(t.category)].some((v) => v.toLowerCase().includes(q))))
+  return props.tickets.filter(
+    (t) =>
+      (view.value === 'all' || (view.value === 'open') !== isDone(t)) &&
+      (!q || [t.number, t.subject, t.orderNumber ?? '', label(t.category)].some((v) => v.toLowerCase().includes(q))),
+  )
 })
 const lastMessage = (t: AccountTicketRow) => t.messages.at(-1)
 
@@ -44,10 +46,18 @@ const lastMessage = (t: AccountTicketRow) => t.messages.at(-1)
 const openId = ref<string | null>(null)
 // Read from props so the thread refreshes after a reply or a realtime reload.
 const active = computed(() => props.tickets.find((t) => t.id === openId.value) ?? null)
-const threadOpen = computed({ get: () => active.value !== null, set: (v) => { if (!v) openId.value = null } })
+const threadOpen = computed({
+  get: () => active.value !== null,
+  set: (v) => {
+    if (!v) openId.value = null
+  },
+})
 
 const replyForm = useForm({ message: '' })
-watch(openId, () => { replyForm.reset(); replyForm.clearErrors() })
+watch(openId, () => {
+  replyForm.reset()
+  replyForm.clearErrors()
+})
 function reply() {
   if (!active.value) return
   replyForm.post(`/account/support/${active.value.id}/reply`, { preserveScroll: true, onSuccess: () => replyForm.reset() })
@@ -57,11 +67,17 @@ function reply() {
 
 const newOpen = ref(false)
 const form = useForm({ subject: '', category: 'product_fault', message: '', orderNumber: '' })
-watch(newOpen, (v) => { if (v) form.clearErrors() })
+watch(newOpen, (v) => {
+  if (v) form.clearErrors()
+})
 function create() {
   form.post('/account/support', {
     preserveScroll: true,
-    onSuccess: () => { form.reset(); newOpen.value = false; view.value = 'open' },
+    onSuccess: () => {
+      form.reset()
+      newOpen.value = false
+      view.value = 'open'
+    },
   })
 }
 </script>
@@ -79,7 +95,8 @@ function create() {
     <section class="surface overflow-hidden">
       <div class="flex flex-col gap-3 border-b p-3 sm:flex-row sm:items-center">
         <SegmentedControl
-          v-model="view" label="Ticket status"
+          v-model="view"
+          label="Ticket status"
           :options="[
             { value: 'open', label: `Open · ${counts.open}` },
             { value: 'done', label: `Resolved · ${counts.done}` },
@@ -93,8 +110,11 @@ function create() {
       </div>
 
       <TransitionGroup
-        v-if="rows.length" tag="ul" class="divide-y"
-        enter-active-class="transition duration-300 ease-(--ease-out-soft)" enter-from-class="opacity-0 -translate-y-1"
+        v-if="rows.length"
+        tag="ul"
+        class="divide-y"
+        enter-active-class="transition duration-300 ease-(--ease-out-soft)"
+        enter-from-class="opacity-0 -translate-y-1"
       >
         <li v-for="t in rows" :key="t.id">
           <button
@@ -116,17 +136,27 @@ function create() {
               </p>
             </div>
             <div class="flex items-center justify-between gap-3 sm:justify-end">
-              <span class="text-muted-foreground text-xs capitalize">{{ label(t.category) }}<template v-if="t.orderNumber"> · {{ t.orderNumber }}</template></span>
+              <span class="text-muted-foreground text-xs capitalize"
+                >{{ label(t.category) }}<template v-if="t.orderNumber"> · {{ t.orderNumber }}</template></span
+              >
               <SlaDue :due-at="t.dueAt" :done="isDone(t)" />
-              <ChevronRight class="text-muted-foreground hidden size-4 transition-transform group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
+              <ChevronRight
+                class="text-muted-foreground hidden size-4 transition-transform group-hover:translate-x-0.5 sm:block"
+                aria-hidden="true"
+              />
             </div>
           </button>
         </li>
       </TransitionGroup>
       <EmptyState
-        v-else :icon="query ? Search : LifeBuoy"
+        v-else
+        :icon="query ? Search : LifeBuoy"
         :title="query ? 'No tickets match' : view === 'open' ? 'Nothing open' : 'No tickets yet'"
-        :description="query ? 'Try a ticket number, subject or order.' : 'Wrong item, late delivery, warranty question — open a ticket and it lands in the queue with a response deadline.'"
+        :description="
+          query
+            ? 'Try a ticket number, subject or order.'
+            : 'Wrong item, late delivery, warranty question — open a ticket and it lands in the queue with a response deadline.'
+        "
       >
         <Button v-if="!query" variant="outline" @click="newOpen = true"><Plus /> New ticket</Button>
       </EmptyState>
@@ -160,9 +190,14 @@ function create() {
           <form v-if="active.status !== 'closed'" class="w-full space-y-2" @submit.prevent="reply">
             <Label for="ticket-reply" class="sr-only">Reply</Label>
             <Textarea
-              id="ticket-reply" v-model="replyForm.message" rows="3" maxlength="1200" :aria-invalid="!!replyForm.errors.message"
+              id="ticket-reply"
+              v-model="replyForm.message"
+              rows="3"
+              maxlength="1200"
+              :aria-invalid="!!replyForm.errors.message"
               :placeholder="isDone(active) ? 'Replying reopens this ticket…' : 'Anything the team should know…'"
-              @keydown.ctrl.enter="reply" @keydown.meta.enter="reply"
+              @keydown.ctrl.enter="reply"
+              @keydown.meta.enter="reply"
             />
             <div class="flex items-center gap-2">
               <FieldError :message="replyForm.errors.message" />
@@ -188,7 +223,13 @@ function create() {
       <form id="new-ticket" class="flex-1 space-y-5 overflow-y-auto p-4" novalidate @submit.prevent="create">
         <div class="space-y-2">
           <Label for="s-subject">Subject</Label>
-          <Input id="s-subject" v-model="form.subject" maxlength="120" placeholder="One line that says the problem" :aria-invalid="!!form.errors.subject" />
+          <Input
+            id="s-subject"
+            v-model="form.subject"
+            maxlength="120"
+            placeholder="One line that says the problem"
+            :aria-invalid="!!form.errors.subject"
+          />
           <FieldError :message="form.errors.subject" />
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
@@ -203,13 +244,26 @@ function create() {
           </div>
           <div class="space-y-2">
             <Label for="s-order">Order <span class="text-muted-foreground font-normal">(optional)</span></Label>
-            <Input id="s-order" v-model="form.orderNumber" maxlength="16" placeholder="TL-2026-…" :aria-invalid="!!form.errors.orderNumber" />
+            <Input
+              id="s-order"
+              v-model="form.orderNumber"
+              maxlength="16"
+              placeholder="TL-2026-…"
+              :aria-invalid="!!form.errors.orderNumber"
+            />
             <FieldError :message="form.errors.orderNumber" />
           </div>
         </div>
         <div class="space-y-2">
           <Label for="s-msg">What happened</Label>
-          <Textarea id="s-msg" v-model="form.message" rows="6" maxlength="1500" placeholder="Details, what you've tried, and what you'd like us to do." :aria-invalid="!!form.errors.message" />
+          <Textarea
+            id="s-msg"
+            v-model="form.message"
+            rows="6"
+            maxlength="1500"
+            placeholder="Details, what you've tried, and what you'd like us to do."
+            :aria-invalid="!!form.errors.message"
+          />
           <div class="flex gap-2">
             <FieldError :message="form.errors.message" />
             <span class="text-muted-foreground ml-auto text-xs tabular-nums">{{ form.message.length }}/1500</span>

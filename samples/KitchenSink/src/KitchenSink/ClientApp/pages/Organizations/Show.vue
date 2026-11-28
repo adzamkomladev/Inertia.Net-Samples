@@ -41,22 +41,14 @@ const breadcrumbs: BreadcrumbItem[] = [
             <Card>
                 <CardHeader>
                     <div class="flex items-center gap-3">
-                        <div
-                            class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10"
-                        >
+                        <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
                             <Building2 class="size-6 shrink-0 text-primary" />
                         </div>
                         <div>
-                            <CardTitle class="text-2xl tracking-tight">{{
-                                organization.name
-                            }}</CardTitle>
+                            <CardTitle class="text-2xl tracking-tight">{{ organization.name }}</CardTitle>
                             <Badge variant="outline" class="mt-1">
                                 {{ organization.contacts_count }}
-                                {{
-                                    organization.contacts_count === 1
-                                        ? 'contact'
-                                        : 'contacts'
-                                }}
+                                {{ organization.contacts_count === 1 ? 'contact' : 'contacts' }}
                             </Badge>
                         </div>
                     </div>
@@ -66,43 +58,21 @@ const breadcrumbs: BreadcrumbItem[] = [
                         :action="organizationRoutes.update(organization.id).url"
                         method="put"
                         set-defaults-on-success
-                        #default="{
-                            errors,
-                            processing,
-                            isDirty,
-                            recentlySuccessful,
-                        }"
+                        #default="{ errors, processing, isDirty, recentlySuccessful }"
                     >
                         <div class="flex max-w-md items-end gap-3">
                             <div class="flex-1 space-y-2">
-                                <label for="name" class="text-sm font-medium"
-                                    >Organization Name</label
-                                >
-                                <Input
-                                    id="name"
-                                    name="name"
-                                    :default-value="organization.name"
-                                />
-                                <p
-                                    v-if="errors.name"
-                                    class="text-sm text-red-600"
-                                >
+                                <label for="name" class="text-sm font-medium">Organization Name</label>
+                                <Input id="name" name="name" :default-value="organization.name" />
+                                <p v-if="errors.name" class="text-sm text-red-600">
                                     {{ errors.name }}
                                 </p>
                             </div>
-                            <Button
-                                type="submit"
-                                :disabled="processing || !isDirty"
-                            >
+                            <Button type="submit" :disabled="processing || !isDirty">
                                 {{ processing ? 'Saving...' : 'Update' }}
                             </Button>
                         </div>
-                        <p
-                            v-if="recentlySuccessful"
-                            class="mt-2 text-sm text-green-600"
-                        >
-                            Saved!
-                        </p>
+                        <p v-if="recentlySuccessful" class="mt-2 text-sm text-green-600">Saved!</p>
                     </Form>
                 </CardContent>
             </Card>
@@ -113,12 +83,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                     <CardTitle>Members</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <InfiniteScroll
-                        data="contacts"
-                        :buffer="300"
-                        preserve-url
-                        class="space-y-2"
-                    >
+                    <InfiniteScroll data="contacts" :buffer="300" preserve-url class="space-y-2">
                         <Link
                             v-for="contact in props.contacts.data"
                             :key="contact.id"
@@ -128,18 +93,11 @@ const breadcrumbs: BreadcrumbItem[] = [
                             <div
                                 class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary"
                             >
-                                {{ contact.first_name[0]
-                                }}{{ contact.last_name[0] }}
+                                {{ contact.first_name[0] }}{{ contact.last_name[0] }}
                             </div>
                             <div class="min-w-0 flex-1">
-                                <span class="text-sm font-medium"
-                                    >{{ contact.first_name }}
-                                    {{ contact.last_name }}</span
-                                >
-                                <div
-                                    v-if="contact.email"
-                                    class="truncate text-xs text-muted-foreground"
-                                >
+                                <span class="text-sm font-medium">{{ contact.first_name }} {{ contact.last_name }}</span>
+                                <div v-if="contact.email" class="truncate text-xs text-muted-foreground">
                                     {{ contact.email }}
                                 </div>
                             </div>
@@ -147,17 +105,12 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                         <template #loading>
                             <div class="flex justify-center py-4">
-                                <div class="text-sm text-muted-foreground">
-                                    Loading more...
-                                </div>
+                                <div class="text-sm text-muted-foreground">Loading more...</div>
                             </div>
                         </template>
                     </InfiniteScroll>
 
-                    <div
-                        v-if="props.contacts.data.length === 0"
-                        class="py-4 text-center text-sm text-muted-foreground"
-                    >
+                    <div v-if="props.contacts.data.length === 0" class="py-4 text-center text-sm text-muted-foreground">
                         No contacts in this organization.
                     </div>
                 </CardContent>

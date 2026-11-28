@@ -18,7 +18,12 @@ public sealed class PropCacheInvalidatorTests(AppFactory app) : IClassFixture<Ap
         var invalidator = scope.ServiceProvider.GetRequiredService<IPropCacheInvalidator>();
         Assert.IsType<InertiaPropCacheInvalidator>(invalidator);
 
-        await cache.SetPropAsync("adapter:probe", new { name = "probe" }, TimeSpan.FromMinutes(1), tags: ["adapter"]);
+        await cache.SetPropAsync(
+            "adapter:probe",
+            new { name = "probe" },
+            TimeSpan.FromMinutes(1),
+            tags: ["adapter"]
+        );
         var key = new InertiaCacheKey(InertiaCacheEntryKind.Prop, "adapter:probe");
         Assert.NotNull(await store.GetAsync(key, CancellationToken.None));
 
@@ -45,8 +50,12 @@ public sealed class PropCacheInvalidatorTests(AppFactory app) : IClassFixture<Ap
             return null;
         }
 
-        public async ValueTask SetAsync(InertiaCacheKey key, byte[] value, InertiaCacheEntryOptions options, CancellationToken ct) =>
-            await Task.CompletedTask;
+        public async ValueTask SetAsync(
+            InertiaCacheKey key,
+            byte[] value,
+            InertiaCacheEntryOptions options,
+            CancellationToken ct
+        ) => await Task.CompletedTask;
 
         public async ValueTask RemoveAsync(InertiaCacheKey key, CancellationToken ct) =>
             await Task.CompletedTask;

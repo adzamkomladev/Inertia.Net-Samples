@@ -13,7 +13,10 @@ public class ImageSnifferTests
     [Fact]
     public void Png_and_jpeg_are_detected()
     {
-        Assert.Equal(("image/png", "png"), ImageSniffer.Detect(Pad(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)));
+        Assert.Equal(
+            ("image/png", "png"),
+            ImageSniffer.Detect(Pad(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A))
+        );
         Assert.Equal(("image/jpeg", "jpg"), ImageSniffer.Detect(Pad(0xFF, 0xD8, 0xFF, 0xE0)));
     }
 
@@ -55,15 +58,29 @@ public class AnalyticsTests(BlogFactory f) : IClassFixture<BlogFactory>
         f.WithDb(db =>
         {
             for (var i = 0; i < 3; i++)
-                db.Database.ExecuteSqlRaw("INSERT INTO PostViews (PostId, VisitorHash, Day) VALUES ({0}, {1}, {2})", postId, "h" + i, today);
+                db.Database.ExecuteSqlRaw(
+                    "INSERT INTO PostViews (PostId, VisitorHash, Day) VALUES ({0}, {1}, {2})",
+                    postId,
+                    "h" + i,
+                    today
+                );
             return 0;
         });
 
         var page = await (await c.GetAsync("/analytics")).GetInertiaPageAsync();
-        new AssertableInertia(page).Component("Analytics/Index").Where("range", 30).HasDeferred("summary", "summary").HasDeferred("charts", "series").Missing("summary");
+        new AssertableInertia(page)
+            .Component("Analytics/Index")
+            .Where("range", 30)
+            .HasDeferred("summary", "summary")
+            .HasDeferred("charts", "series")
+            .Missing("summary");
 
         var loaded = await page.LoadDeferredPropsAsync(c.Http);
-        new AssertableInertia(loaded).Where("summary.views", 3).Where("summary.posts", 1).Has("series", 30).Has("topPosts");
+        new AssertableInertia(loaded)
+            .Where("summary.views", 3)
+            .Where("summary.posts", 1)
+            .Has("series", 30)
+            .Has("topPosts");
     }
 
     [Fact]
@@ -100,6 +117,12 @@ public class AnalyticsTests(BlogFactory f) : IClassFixture<BlogFactory>
     public async Task Anonymous_is_redirected_to_login()
     {
         using var r = await f.NewClient().GetAsync("/analytics");
-        Assert.True(r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.Unauthorized, r.StatusCode.ToString());
+        Assert.True(
+            r.StatusCode
+                is HttpStatusCode.Redirect
+                    or HttpStatusCode.SeeOther
+                    or HttpStatusCode.Unauthorized,
+            r.StatusCode.ToString()
+        );
     }
 }

@@ -1,17 +1,18 @@
-using System.Net.WebSockets;
+using System.Net;
 using System.Text;
+using System.Text.Json;
 using Inertia.Net.Testing;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
-using TechLandier.Infrastructure;
 using TechLandier.Data;
+using TechLandier.Infrastructure;
+
 namespace TechLandier.Tests;
 
 /// <summary>
 /// Live props deliver on the channels their listeners declare: the notification bell on the owner's
 /// per-user channel, admin dashboards on the admins channel, and order timelines on the public
-/// per-order channel the tracking pages declare.
+/// per-order channel the tracking pages declare. Delivery crosses the PostgreSQL backplane.
 /// </summary>
 public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 {
@@ -35,8 +36,11 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 
         // The admin order board refreshes its listed page props too.
         using var orders = await app.InertiaGetAsync(admin, "/admin/orders");
-        new AssertableInertia(await orders.GetInertiaPageAsync())
-            .HasLive("orders", "private:admins", "AdminPulse");
+        new AssertableInertia(await orders.GetInertiaPageAsync()).HasLive(
+            "orders",
+            "private:admins",
+            "AdminPulse"
+        );
 
         // The delivery board listens on the same channel.
         using var deliveries = await app.InertiaGetAsync(admin, "/admin/deliveries");
@@ -48,21 +52,31 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
         // A distinct inbox (the handlers test owns livecustomer@example.test in the shared fixture).
         var (customer, customerId) = await app.SignUpAsync("livealerts@example.test");
         using var alerts = await app.InertiaGetAsync(customer, "/account/alerts");
-        new AssertableInertia(await alerts.GetInertiaPageAsync())
-            .HasLive("alerts", $"private:users.{customerId}", "Notification");
+        new AssertableInertia(await alerts.GetInertiaPageAsync()).HasLive(
+            "alerts",
+            $"private:users.{customerId}",
+            "Notification"
+        );
     }
 
     [Fact]
     public async Task Handlers_publish_to_the_channels_the_pages_listen_on()
     {
-        var (admin, adminId) = await app.AdminAsync("livehandler@example.test");
+        var (admin, _) = await app.AdminAsync("livehandler@example.test");
 
         // The admins channel reaches a signed-in admin; a customer cannot join it.
-        await using var adminSocket = await LiveConnection.Open(app, await CookieHeaderAsync(app, "livehandler@example.test"), "private", "admins");
+        await using var adminStream = await SseConnection.Open(admin, [("private", "admins")]);
         var (customer, customerId) = await app.SignUpAsync("livecustomer@example.test");
-        await using var refused = await LiveConnection.Open(app, await CookieHeaderAsync(app, "livecustomer@example.test"), "private", "admins", allowed: false);
-        // The customer socket uses their own signed-in session, as a browser page would.
-        await using var customerSocket = await LiveConnection.Open(app, app.CookieHeader(customer), "private", $"users.{customerId}");
+        await using var customerStream = await SseConnection.Open(
+            customer,
+            [("private", "admins")],
+            refused: true
+        );
+        // The customer stream uses their own signed-in session, as a browser page would.
+        await using var customerInbox = await SseConnection.Open(
+            customer,
+            [("private", $"users.{customerId}")]
+        );
 
         await using var scope = app.Services.CreateAsyncScope();
         var hub = scope.ServiceProvider.GetRequiredService<IHubContext<StoreHub>>();
@@ -72,80 +86,147 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
         gate.Reset(); // parallel fixtures share the process's gate; this test drives its own pushes
         var handler = new RealtimePushHandler(hub, live, gate, db);
 
-        await handler.HandleAsync(new RealtimePush("OrderChanged", Json.Parse(new { orderNumber = "TL-X", status = "paid", paymentStatus = "settle" }), "admins"), CancellationToken.None);
-        Assert.Contains("AdminPulse", await adminSocket.ReceiveUntil("AdminPulse"));
+        await handler.HandleAsync(
+            new RealtimePush(
+                "OrderChanged",
+                Json.Parse(
+                    new
+                    {
+                        orderNumber = "TL-X",
+                        status = "paid",
+                        paymentStatus = "settle",
+                    }
+                ),
+                "admins"
+            ),
+            CancellationToken.None
+        );
+        Assert.Contains("AdminPulse", await adminStream.ReadInertiaAsync("AdminPulse"));
 
-        await handler.HandleAsync(new RealtimePush("Notification", Json.Parse(new { title = "Installment received", body = "Part 1/3 paid.", href = "/account/credit" }), UserId: customerId.ToString()), CancellationToken.None);
-        var frame = await customerSocket.ReceiveUntil("__inertia");
-        Assert.Contains("Notification", frame);
+        await handler.HandleAsync(
+            new RealtimePush(
+                "Notification",
+                Json.Parse(
+                    new
+                    {
+                        title = "Installment received",
+                        body = "Part 1/3 paid.",
+                        href = "/account/credit",
+                    }
+                ),
+                UserId: customerId.ToString()
+            ),
+            CancellationToken.None
+        );
+        Assert.Contains("Notification", await customerInbox.ReadInertiaAsync("Notification"));
 
         // Guests may join the public per-order channel.
-        await using var guest = await LiveConnection.Open(app, "", "public", "orders.TL-X");
-        await handler.HandleAsync(new RealtimePush("OrderTimelineUpdated", Json.Parse(new { orderNumber = "TL-X" }), UserId: customerId.ToString()), CancellationToken.None);
-        Assert.Contains("OrderTimelineUpdated", await guest.ReceiveUntil("OrderTimelineUpdated"));
+        var guest = app.Client();
+        await using var guestStream = await SseConnection.Open(guest, [("public", "orders.TL-X")]);
+        await handler.HandleAsync(
+            new RealtimePush(
+                "OrderTimelineUpdated",
+                Json.Parse(new { orderNumber = "TL-X" }),
+                UserId: customerId.ToString()
+            ),
+            CancellationToken.None
+        );
+        Assert.Contains(
+            "OrderTimelineUpdated",
+            await guestStream.ReadInertiaAsync("OrderTimelineUpdated")
+        );
     }
 
-    static async Task<string> CookieHeaderAsync(AppFactory app, string email)
+    /// <summary>An EventSource-style reader over the app's real SSE endpoint.</summary>
+    sealed class SseConnection : IAsyncDisposable
     {
-        var client = app.Client();
-        using var login = await app.SendAsync(client, "/login", new { email, password = "correct-horse-battery" });
-        // The live hub is a raw WebSocket, so the session cookie must come from the client's jar:
-        // the redirect that follows the login POST carries no Set-Cookie of its own.
-        return app.CookieHeader(client);
-    }
+        readonly HttpResponseMessage _response;
+        readonly StreamReader _reader;
+        readonly CancellationTokenSource _timeout = new(TimeSpan.FromSeconds(30));
 
-    /// <summary>The /inertia-live hub over WebSockets: handshake, Subscribe(type, name), receive frames.</summary>
-    sealed class LiveConnection : IAsyncDisposable
-    {
-        readonly WebSocket socket;
+        public IReadOnlyList<string> Refused { get; private set; } = [];
 
-        LiveConnection(WebSocket socket) => this.socket = socket;
+        private SseConnection(HttpResponseMessage response, StreamReader reader) =>
+            (_response, _reader) = (response, reader);
 
-        public static async Task<LiveConnection> Open(AppFactory app, string cookieHeader, string type, string name, bool allowed = true)
+        public static async Task<SseConnection> Open(
+            HttpClient client,
+            (string Type, string Name)[] channels,
+            bool refused = false
+        )
         {
-            var client = app.Server.CreateWebSocketClient();
-            client.ConfigureRequest = request =>
+            var query = string.Join(
+                "&",
+                channels.Select(c => $"channel={c.Type}:{Uri.EscapeDataString(c.Name)}")
+            );
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"/inertia-live?{query}");
+            request.Headers.Add("Origin", "http://localhost");
+            request.Headers.Accept.ParseAdd("text/event-stream");
+            var response = await client.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead
+            );
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var connection = new SseConnection(
+                response,
+                new StreamReader(await response.Content.ReadAsStreamAsync())
+            );
+            var connected = await connection.ReadEventAsync("connected");
+            using var json = JsonDocument.Parse(connected);
+            connection.Refused = json
+                .RootElement.GetProperty("refused")
+                .EnumerateArray()
+                .Select(x => x.GetString()!)
+                .ToArray();
+            foreach (var channel in channels)
             {
-                request.Headers["Origin"] = "http://localhost";
-                if (cookieHeader.Length > 0) request.Headers["Cookie"] = cookieHeader;
-            };
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            WebSocket socket = await client.ConnectAsync(new Uri("ws://localhost/inertia-live"), timeout.Token);
-            await SendAsync(socket, "{\"protocol\":\"json\",\"version\":1}\u001e");
-            Assert.Contains("{}", await ReceiveUntilAsync(socket, "{}", timeout.Token));
-            var id = "sub" + Guid.CreateVersion7().ToString("N");
-            await SendAsync(socket, $"{{\"arguments\":[\"{type}\",\"{name}\"],\"invocationId\":\"{id}\",\"target\":\"Subscribe\",\"type\":1}}\u001e");
-            var completion = await ReceiveUntilAsync(socket, $"\"invocationId\":\"{id}\"", timeout.Token);
-            // A full frame on failure beats a string search: it shows exactly what the hub answered.
-            Assert.True(completion.Contains(allowed ? "\"result\":true" : "\"result\":false"),
-                $"Subscribe({type}, {name}) expected {(allowed ? "acceptance" : "refusal")}, got: {completion}");
-            return new LiveConnection(socket);
-        }
-
-        static async Task SendAsync(WebSocket socket, string frame)
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-            var bytes = Encoding.UTF8.GetBytes(frame);
-            await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, timeout.Token);
-        }
-
-        static async Task<string> ReceiveUntilAsync(WebSocket socket, string target, CancellationToken timeout)
-        {
-            var data = "";
-            var buffer = new byte[4096];
-            while (!data.Contains(target))
-            {
-                var received = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), timeout);
-                if (received.MessageType == WebSocketMessageType.Close) throw new IOException("The live socket closed.");
-                data += Encoding.UTF8.GetString(buffer, 0, received.Count);
+                var key = $"{channel.Type}:{channel.Name}";
+                Assert.Equal(refused, connection.Refused.Contains(key));
             }
-            return data;
+            return connection;
         }
 
-        public async Task<string> ReceiveUntil(string target, int timeoutMilliseconds = 15000) =>
-            await ReceiveUntilAsync(socket, target, new CancellationTokenSource(TimeSpan.FromMilliseconds(timeoutMilliseconds)).Token);
+        public async Task<string> ReadInertiaAsync(string target) =>
+            await ReadEventAsync("inertia", target);
 
-        public async ValueTask DisposeAsync() => await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+        async Task<string> ReadEventAsync(string eventName, string? target = null)
+        {
+            var data = new StringBuilder();
+            var current = "";
+            while (!_timeout.IsCancellationRequested)
+            {
+                var line = await _reader.ReadLineAsync(_timeout.Token);
+                if (line is null)
+                    throw new IOException("The SSE stream ended.");
+                if (line.Length == 0)
+                {
+                    if (
+                        current == eventName
+                        && (
+                            target is null
+                            || data.ToString().Contains(target, StringComparison.Ordinal)
+                        )
+                    )
+                        return data.ToString();
+                    current = "";
+                    data.Clear();
+                    continue;
+                }
+                if (line.StartsWith("event:", StringComparison.Ordinal))
+                    current = line[6..].Trim();
+                else if (line.StartsWith("data:", StringComparison.Ordinal))
+                    data.Append(line[5..].Trim());
+            }
+            throw new TimeoutException($"No SSE {eventName} event containing '{target}'.");
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await _timeout.CancelAsync();
+            _reader.Dispose();
+            _response.Dispose();
+            _timeout.Dispose();
+        }
     }
 }
 
@@ -153,5 +234,8 @@ public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 file static class Json
 {
     public static System.Text.Json.JsonElement Parse(object value) =>
-        System.Text.Json.JsonSerializer.SerializeToElement(value, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+        System.Text.Json.JsonSerializer.SerializeToElement(
+            value,
+            new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        );
 }

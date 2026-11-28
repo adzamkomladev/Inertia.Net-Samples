@@ -14,20 +14,14 @@ import type { App } from '@/wayfinder/types';
 defineProps<{
     contacts: {
         data: Array<
-            Pick<
-                App.Models.Contact,
-                'id' | 'first_name' | 'last_name' | 'email' | 'is_favorite'
-            > & {
+            Pick<App.Models.Contact, 'id' | 'first_name' | 'last_name' | 'email' | 'is_favorite'> & {
                 organization?: Pick<App.Models.Organization, 'name'> | null;
             }
         >;
     };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Data Loading' },
-    { title: 'Infinite Scroll' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Data Loading' }, { title: 'Infinite Scroll' }];
 
 const mode = ref<'auto' | 'manual' | 'manual-after' | 'reset'>('auto');
 const infiniteScrollRef = ref<InstanceType<typeof InfiniteScroll> | null>(null);
@@ -57,41 +51,14 @@ function applyFilter() {
             </FeatureHeader>
 
             <!-- Mode selector -->
-            <FeatureCard
-                title="Scroll Mode"
-                description="Switch between InfiniteScroll modes. The list below updates accordingly."
-            >
+            <FeatureCard title="Scroll Mode" description="Switch between InfiniteScroll modes. The list below updates accordingly.">
                 <div class="flex flex-wrap gap-2">
-                    <Button
-                        :variant="mode === 'auto' ? 'default' : 'outline'"
-                        size="sm"
-                        @click="mode = 'auto'"
-                    >
-                        Auto (default)
-                    </Button>
-                    <Button
-                        :variant="mode === 'manual' ? 'default' : 'outline'"
-                        size="sm"
-                        @click="mode = 'manual'"
-                    >
-                        Manual
-                    </Button>
-                    <Button
-                        :variant="
-                            mode === 'manual-after' ? 'default' : 'outline'
-                        "
-                        size="sm"
-                        @click="mode = 'manual-after'"
-                    >
+                    <Button :variant="mode === 'auto' ? 'default' : 'outline'" size="sm" @click="mode = 'auto'"> Auto (default) </Button>
+                    <Button :variant="mode === 'manual' ? 'default' : 'outline'" size="sm" @click="mode = 'manual'"> Manual </Button>
+                    <Button :variant="mode === 'manual-after' ? 'default' : 'outline'" size="sm" @click="mode = 'manual-after'">
                         Manual After 2 Pages
                     </Button>
-                    <Button
-                        :variant="mode === 'reset' ? 'default' : 'outline'"
-                        size="sm"
-                        @click="mode = 'reset'"
-                    >
-                        Reset on Filter
-                    </Button>
+                    <Button :variant="mode === 'reset' ? 'default' : 'outline'" size="sm" @click="mode = 'reset'"> Reset on Filter </Button>
                 </div>
             </FeatureCard>
 
@@ -101,46 +68,26 @@ function applyFilter() {
                 title="Auto Mode"
                 description="Loads more items automatically as you scroll near the bottom. The buffer (200px) triggers loading before you reach the end for a smoother experience."
             >
-                <InfiniteScroll
-                    data="contacts"
-                    class="space-y-2"
-                    :buffer="200"
-                    preserve-url
-                >
+                <InfiniteScroll data="contacts" class="space-y-2" :buffer="200" preserve-url>
                     <div
                         v-for="contact in contacts.data"
                         :key="contact.id"
                         class="flex items-center justify-between rounded border border-black/10 px-3 py-2 dark:border-white/10"
                     >
                         <div>
-                            <p class="text-sm font-medium">
-                                {{ contact.first_name }} {{ contact.last_name }}
-                            </p>
+                            <p class="text-sm font-medium">{{ contact.first_name }} {{ contact.last_name }}</p>
                             <p class="text-xs text-muted-foreground">
                                 {{ contact.email }}
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Badge
-                                v-if="contact.organization"
-                                variant="outline"
-                                class="text-xs"
-                                >{{ contact.organization.name }}</Badge
-                            >
-                            <span
-                                v-if="contact.is_favorite"
-                                class="text-yellow-500"
-                                >&#9733;</span
-                            >
+                            <Badge v-if="contact.organization" variant="outline" class="text-xs">{{ contact.organization.name }}</Badge>
+                            <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
 
                     <template #loading>
-                        <div
-                            class="py-3 text-center text-sm text-muted-foreground"
-                        >
-                            Loading more contacts...
-                        </div>
+                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
                     </template>
                 </InfiniteScroll>
             </FeatureCard>
@@ -151,57 +98,31 @@ function applyFilter() {
                 title="Manual Mode"
                 description="Click the button to load more items. No automatic loading."
             >
-                <InfiniteScroll
-                    ref="infiniteScrollRef"
-                    data="contacts"
-                    class="space-y-2"
-                    manual
-                    preserve-url
-                >
+                <InfiniteScroll ref="infiniteScrollRef" data="contacts" class="space-y-2" manual preserve-url>
                     <div
                         v-for="contact in contacts.data"
                         :key="contact.id"
                         class="flex items-center justify-between rounded border border-black/10 px-3 py-2 dark:border-white/10"
                     >
                         <div>
-                            <p class="text-sm font-medium">
-                                {{ contact.first_name }} {{ contact.last_name }}
-                            </p>
+                            <p class="text-sm font-medium">{{ contact.first_name }} {{ contact.last_name }}</p>
                             <p class="text-xs text-muted-foreground">
                                 {{ contact.email }}
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Badge
-                                v-if="contact.organization"
-                                variant="outline"
-                                class="text-xs"
-                                >{{ contact.organization.name }}</Badge
-                            >
-                            <span
-                                v-if="contact.is_favorite"
-                                class="text-yellow-500"
-                                >&#9733;</span
-                            >
+                            <Badge v-if="contact.organization" variant="outline" class="text-xs">{{ contact.organization.name }}</Badge>
+                            <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
 
                     <template #next="{ loading, fetch, hasMore }">
                         <div v-if="hasMore" class="pt-3 text-center">
-                            <Button
-                                variant="outline"
-                                :disabled="loading"
-                                @click="fetch"
-                            >
+                            <Button variant="outline" :disabled="loading" @click="fetch">
                                 {{ loading ? 'Loading...' : 'Load More' }}
                             </Button>
                         </div>
-                        <p
-                            v-else
-                            class="pt-3 text-center text-sm text-muted-foreground"
-                        >
-                            No more contacts.
-                        </p>
+                        <p v-else class="pt-3 text-center text-sm text-muted-foreground">No more contacts.</p>
                     </template>
                 </InfiniteScroll>
             </FeatureCard>
@@ -212,58 +133,31 @@ function applyFilter() {
                 title="Manual After 2 Pages"
                 description="Auto-loads for the first 2 pages, then switches to a manual button."
             >
-                <InfiniteScroll
-                    data="contacts"
-                    class="space-y-2"
-                    :manual-after="2"
-                    preserve-url
-                >
+                <InfiniteScroll data="contacts" class="space-y-2" :manual-after="2" preserve-url>
                     <div
                         v-for="contact in contacts.data"
                         :key="contact.id"
                         class="flex items-center justify-between rounded border border-black/10 px-3 py-2 dark:border-white/10"
                     >
                         <div>
-                            <p class="text-sm font-medium">
-                                {{ contact.first_name }} {{ contact.last_name }}
-                            </p>
+                            <p class="text-sm font-medium">{{ contact.first_name }} {{ contact.last_name }}</p>
                             <p class="text-xs text-muted-foreground">
                                 {{ contact.email }}
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Badge
-                                v-if="contact.organization"
-                                variant="outline"
-                                class="text-xs"
-                                >{{ contact.organization.name }}</Badge
-                            >
-                            <span
-                                v-if="contact.is_favorite"
-                                class="text-yellow-500"
-                                >&#9733;</span
-                            >
+                            <Badge v-if="contact.organization" variant="outline" class="text-xs">{{ contact.organization.name }}</Badge>
+                            <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
 
                     <template #loading>
-                        <div
-                            class="py-3 text-center text-sm text-muted-foreground"
-                        >
-                            Loading more contacts...
-                        </div>
+                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
                     </template>
 
                     <template #next="{ loading, fetch, hasMore, manualMode }">
-                        <div
-                            v-if="manualMode && hasMore"
-                            class="pt-3 text-center"
-                        >
-                            <Button
-                                variant="outline"
-                                :disabled="loading"
-                                @click="fetch"
-                            >
+                        <div v-if="manualMode && hasMore" class="pt-3 text-center">
+                            <Button variant="outline" :disabled="loading" @click="fetch">
                                 {{ loading ? 'Loading...' : 'Load More' }}
                             </Button>
                         </div>
@@ -274,12 +168,9 @@ function applyFilter() {
             <!-- Reset mode -->
             <FeatureCard v-if="mode === 'reset'" title="Reset on Filter Change">
                 <template #description>
-                    Use <code class="text-xs">reset: ['contacts']</code> to
-                    clear loaded pages when filters change.
+                    Use <code class="text-xs">reset: ['contacts']</code> to clear loaded pages when filters change.
                 </template>
-                <div
-                    class="mb-4 flex items-center gap-2 rounded-md bg-muted p-3"
-                >
+                <div class="mb-4 flex items-center gap-2 rounded-md bg-muted p-3">
                     <input
                         id="favorites-filter"
                         type="checkbox"
@@ -287,9 +178,7 @@ function applyFilter() {
                         @change="applyFilter"
                         class="size-4 rounded border"
                     />
-                    <label for="favorites-filter" class="text-sm">
-                        Show favorites only
-                    </label>
+                    <label for="favorites-filter" class="text-sm"> Show favorites only </label>
                 </div>
 
                 <InfiniteScroll data="contacts" class="space-y-2" preserve-url>
@@ -299,34 +188,19 @@ function applyFilter() {
                         class="flex items-center justify-between rounded border border-black/10 px-3 py-2 dark:border-white/10"
                     >
                         <div>
-                            <p class="text-sm font-medium">
-                                {{ contact.first_name }} {{ contact.last_name }}
-                            </p>
+                            <p class="text-sm font-medium">{{ contact.first_name }} {{ contact.last_name }}</p>
                             <p class="text-xs text-muted-foreground">
                                 {{ contact.email }}
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <Badge
-                                v-if="contact.organization"
-                                variant="outline"
-                                class="text-xs"
-                                >{{ contact.organization.name }}</Badge
-                            >
-                            <span
-                                v-if="contact.is_favorite"
-                                class="text-yellow-500"
-                                >&#9733;</span
-                            >
+                            <Badge v-if="contact.organization" variant="outline" class="text-xs">{{ contact.organization.name }}</Badge>
+                            <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
 
                     <template #loading>
-                        <div
-                            class="py-3 text-center text-sm text-muted-foreground"
-                        >
-                            Loading more contacts...
-                        </div>
+                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
                     </template>
                 </InfiniteScroll>
 
@@ -340,8 +214,7 @@ function applyFilter() {
 })"
                     />
                     <p class="text-sm text-muted-foreground">
-                        Without <code>reset</code>, new filtered results would
-                        merge with stale pages.
+                        Without <code>reset</code>, new filtered results would merge with stale pages.
                     </p>
                 </div>
             </FeatureCard>

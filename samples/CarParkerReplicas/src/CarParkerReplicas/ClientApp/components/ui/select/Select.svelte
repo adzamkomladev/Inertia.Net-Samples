@@ -26,8 +26,8 @@
 
   // bits-ui treats '' as "nothing selected" and shows no label, so an empty option value ("Any", "All") rides as a sentinel.
   const NONE = '__none__'
-  const inner = $derived(value === '' || value == null ? (items.some(i => i.value === '') ? NONE : undefined) : value)
-  const innerItems = $derived(items.map(i => (i.value === '' ? { ...i, value: NONE } : i)))
+  const inner = $derived(value === '' || value == null ? (items.some((i) => i.value === '') ? NONE : undefined) : value)
+  const innerItems = $derived(items.map((i) => (i.value === '' ? { ...i, value: NONE } : i)))
   const change = (next: string) => {
     value = next === NONE ? '' : next
     onValueChange?.(value)

@@ -8,13 +8,9 @@ const contacts = {
     edit: route('get', '/contacts/{contact}/edit', [{ name: 'contact' }]),
     update: route('put', '/contacts/{contact}', [{ name: 'contact' }]),
     destroy: route('delete', '/contacts/{contact}', [{ name: 'contact' }]),
-    favorite: route('post', '/contacts/{contact}/favorite', [
-        { name: 'contact' },
-    ]),
+    favorite: route('post', '/contacts/{contact}/favorite', [{ name: 'contact' }]),
     notes: {
-        store: route('post', '/contacts/{contact}/notes', [
-            { name: 'contact' },
-        ]),
+        store: route('post', '/contacts/{contact}/notes', [{ name: 'contact' }]),
     },
 };
 

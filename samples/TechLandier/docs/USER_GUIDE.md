@@ -78,4 +78,4 @@ You cannot remove your own administrator access. Public registration never grant
 Use the header speaker button to enable notification chimes. This is an opt-in browser preference; click or
 interact with the page after a reload to unlock browser audio. Sound accompanies live events, not every historical
 alert. Check the alerts inbox for saved notifications. Workers must be running for queued realtime delivery;
-see [DEPLOY.md](DEPLOY.md) for worker and SignalR deployment requirements.
+see [DEPLOY.md](DEPLOY.md) for worker, SSE and SignalR deployment requirements.

@@ -1,9 +1,11 @@
 using System.Net;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Inkwell.Data;
 using Inkwell.Features.Team;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
 namespace Inkwell.Tests;
+
 public sealed class TeamTests(BlogFactory app) : IClassFixture<BlogFactory>
 {
     [Fact]
@@ -15,7 +17,9 @@ public sealed class TeamTests(BlogFactory app) : IClassFixture<BlogFactory>
         await client.LoginOkAsync(email);
         using var denied = await client.GetAsync("/admin/team");
         Assert.NotEqual(HttpStatusCode.OK, denied.StatusCode);
-        app.WithDb(db => db.Users.Where(u => u.Id == id).ExecuteUpdate(s => s.SetProperty(u => u.IsAdmin, true)));
+        app.WithDb(db =>
+            db.Users.Where(u => u.Id == id).ExecuteUpdate(s => s.SetProperty(u => u.IsAdmin, true))
+        );
         using var allowed = await client.GetAsync("/admin/team");
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
         await using var scope = app.Services.CreateAsyncScope();

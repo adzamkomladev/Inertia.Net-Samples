@@ -32,6 +32,12 @@
   ]
 </script>
 
-<ConsoleShell {nav} label="Account" homeHref="/account" width="max-w-5xl" quick={['/account', '/account/bookings', '/account/payments', '/account/alerts']}>
+<ConsoleShell
+  {nav}
+  label="Account"
+  homeHref="/account"
+  width="max-w-5xl"
+  quick={['/account', '/account/bookings', '/account/payments', '/account/alerts']}
+>
   {@render children?.()}
 </ConsoleShell>

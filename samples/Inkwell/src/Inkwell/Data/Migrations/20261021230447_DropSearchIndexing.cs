@@ -11,12 +11,13 @@ namespace Inkwell.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "SearchIndexStates");
+            migrationBuilder.DropTable(name: "SearchIndexStates");
 
             // Raw SQL: EF would rebuild Posts for DropColumn, which drops the PostsFts triggers with the old table.
             migrationBuilder.Sql("ALTER TABLE \"Posts\" DROP COLUMN \"IndexVersion\";");
-            migrationBuilder.Sql("DELETE FROM \"Jobs\" WHERE \"Type\" IN ('SyncSearchPost', 'SyncSearchPostsBatch', 'ReindexSearchBatch');");
+            migrationBuilder.Sql(
+                "DELETE FROM \"Jobs\" WHERE \"Type\" IN ('SyncSearchPost', 'SyncSearchPostsBatch', 'ReindexSearchBatch');"
+            );
         }
 
         /// <inheritdoc />
@@ -27,7 +28,8 @@ namespace Inkwell.Data.Migrations
                 table: "Posts",
                 type: "INTEGER",
                 nullable: false,
-                defaultValue: 0L);
+                defaultValue: 0L
+            );
 
             migrationBuilder.CreateTable(
                 name: "SearchIndexStates",
@@ -39,23 +41,26 @@ namespace Inkwell.Data.Migrations
                     LockedUntil = table.Column<DateTime>(type: "TEXT", nullable: true),
                     RequestedVersion = table.Column<long>(type: "INTEGER", nullable: false),
                     TaskId = table.Column<long>(type: "INTEGER", nullable: true),
-                    TaskVersion = table.Column<long>(type: "INTEGER", nullable: true)
+                    TaskVersion = table.Column<long>(type: "INTEGER", nullable: true),
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SearchIndexStates", x => x.PostId);
-                });
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_SearchIndexStates_LockedUntil",
                 table: "SearchIndexStates",
-                column: "LockedUntil");
+                column: "LockedUntil"
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_SearchIndexStates_PostId",
                 table: "SearchIndexStates",
                 column: "PostId",
-                filter: "\"RequestedVersion\" > \"AppliedVersion\"");
+                filter: "\"RequestedVersion\" > \"AppliedVersion\""
+            );
         }
     }
 }

@@ -143,7 +143,9 @@ moves costs two admin reload waves instead of one per move. Channels:
 The Realtime tier maps the hub at `/inertia-live` next to `/realtime` (HAProxy routes both to the realtime backend);
 its authorizer admits each signed-in user to their own `users.{id}` channel by `UserIdentifier` and admins to the
 `admins` channel by role claim; public order channels are open, because event payloads carry no values and the page
-reload still authorizes the data it returns. Publishes go through the same Redis backplane as the raw sends, so the
+reload still authorizes the data it returns. The live transport sets `AllowExternalHubLifetimeManager = true` because
+the raw hub already uses SignalR's Redis backplane; without it, Inertia.Net 1.10 refuses to start rather than deliver
+every event twice. Publishes go through the same Redis backplane as the raw sends, so the
 Worker reaches every realtime replica; per-user cache invalidation still precedes each enqueue.
 
 ## Background delivery and feature boundaries

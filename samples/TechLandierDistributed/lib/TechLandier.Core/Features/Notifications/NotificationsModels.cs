@@ -24,12 +24,21 @@ public sealed class Alert
     public required string Kind { get; set; }
     public required string Title { get; set; }
     public required string Body { get; set; }
+
     /// In-app destination, e.g. "/account/orders/TL-2026-00001".
     public string? Href { get; set; }
     public DateTime? ReadAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-public sealed record AlertRow(Guid Id, string Kind, string Title, string Body, string? Href, DateTime? ReadAt, DateTime CreatedAt);
+public sealed record AlertRow(
+    Guid Id,
+    string Kind,
+    string Title,
+    string Body,
+    string? Href,
+    DateTime? ReadAt,
+    DateTime CreatedAt
+);
 
 public sealed record NotificationSummary(int UnreadCount, List<AlertRow> Items);

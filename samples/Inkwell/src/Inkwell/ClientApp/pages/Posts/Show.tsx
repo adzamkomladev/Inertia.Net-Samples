@@ -9,11 +9,24 @@ import PostActionBar from '@/components/posts/PostActionBar'
 import VirtualComments from '@/components/posts/VirtualComments'
 import { fullDate, readMinutes } from '@/components/posts/time'
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -54,7 +67,13 @@ function ShareButton({ title }: { title: string }) {
     }
   }
   return (
-    <Button variant="ghost" size="icon" className="size-11 rounded-full text-muted-foreground" aria-label={copied ? 'Link copied' : 'Share post'} onClick={share}>
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-11 rounded-full text-muted-foreground"
+      aria-label={copied ? 'Link copied' : 'Share post'}
+      onClick={share}
+    >
       {copied ? <Check className="animate-pop text-brand" /> : <Share2 />}
     </Button>
   )
@@ -62,7 +81,10 @@ function ShareButton({ title }: { title: string }) {
 
 function AuthorCard({ author }: { author: UserSummary }) {
   return (
-    <aside aria-label="About the author" className="flex animate-rise flex-col gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-start">
+    <aside
+      aria-label="About the author"
+      className="flex animate-rise flex-col gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-start"
+    >
       <Link href={`/users/${author.id}`} className="shrink-0 rounded-full">
         <Avatar className="size-14">
           {author.avatarUrl && <AvatarImage src={author.avatarUrl} alt="" />}
@@ -71,9 +93,13 @@ function AuthorCard({ author }: { author: UserSummary }) {
       </Link>
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Written by</p>
-        <Link href={`/users/${author.id}`} className="block font-serif text-xl font-semibold hover:underline">{author.name}</Link>
+        <Link href={`/users/${author.id}`} className="block font-serif text-xl font-semibold hover:underline">
+          {author.name}
+        </Link>
         {author.bio && <p className="text-[15px] leading-relaxed text-muted-foreground">{author.bio}</p>}
-        <p className="text-sm text-muted-foreground tabular-nums">{author.followerCount.toLocaleString()} {author.followerCount === 1 ? 'follower' : 'followers'}</p>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {author.followerCount.toLocaleString()} {author.followerCount === 1 ? 'follower' : 'followers'}
+        </p>
       </div>
       {!author.isSelf && <FollowButton user={author} className="self-start" />}
     </aside>
@@ -83,7 +109,7 @@ function AuthorCard({ author }: { author: UserSummary }) {
 function CommentsSkeleton() {
   return (
     <div className="divide-y" aria-busy="true">
-      {[0, 1, 2].map(i => (
+      {[0, 1, 2].map((i) => (
         <div key={i} className="flex gap-3 py-4">
           <Skeleton className="size-9 shrink-0 rounded-full" />
           <div className="flex-1 space-y-2">
@@ -102,13 +128,27 @@ function OwnerMenu({ base, onDelete }: { base: string; onDelete: () => void }) {
     <AlertDialog>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-11 rounded-full text-muted-foreground" aria-label="Post options"><Ellipsis /></Button>
+          <Button variant="ghost" size="icon" className="size-11 rounded-full text-muted-foreground" aria-label="Post options">
+            <Ellipsis />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild><Link href={`${base}/edit`}><Pencil /> Edit</Link></DropdownMenuItem>
-          <DropdownMenuItem asChild><Link href={`${base}/analytics`}><BarChart3 /> Analytics</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={`${base}/edit`}>
+              <Pencil /> Edit
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href={`${base}/analytics`}>
+              <BarChart3 /> Analytics
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <AlertDialogTrigger asChild><DropdownMenuItem variant="destructive" onSelect={e => e.preventDefault()}><Trash2 /> Delete</DropdownMenuItem></AlertDialogTrigger>
+          <AlertDialogTrigger asChild>
+            <DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}>
+              <Trash2 /> Delete
+            </DropdownMenuItem>
+          </AlertDialogTrigger>
         </DropdownMenuContent>
       </DropdownMenu>
       <AlertDialogContent>
@@ -141,14 +181,22 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
     e?.preventDefault()
     if (form.processing || !form.data.body.trim()) return
     form.post(`${base}/comments`, {
-      preserveScroll: true, preserveState: true,
+      preserveScroll: true,
+      preserveState: true,
       // The redirect back does not carry the optional comments prop, so fetch just that page of responses.
-      onSuccess: () => { form.reset(); toast.success('Response posted'); router.reload({ only: ['comments'] }) },
+      onSuccess: () => {
+        form.reset()
+        toast.success('Response posted')
+        router.reload({ only: ['comments'] })
+      },
     })
   }
   // Ctrl/Cmd+Enter sends, like most writing tools.
   const sendOnShortcut = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); comment() }
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault()
+      comment()
+    }
   }
 
   return (
@@ -156,7 +204,9 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
       <div aria-hidden className="reading-progress fixed inset-x-0 top-0 z-40 h-0.5 bg-brand" />
       <article className="flex flex-col gap-8 sm:gap-10">
         <header className="flex flex-col gap-5 sm:gap-6">
-          <h1 className="font-serif text-[2.35rem] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[3.1rem]">{post.title}</h1>
+          <h1 className="font-serif text-[2.35rem] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[3.1rem]">
+            {post.title}
+          </h1>
 
           <div className="flex items-center gap-3">
             <Link href={`/users/${post.author.id}`} className="shrink-0 rounded-full">
@@ -166,10 +216,13 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
               </Avatar>
             </Link>
             <div className="flex min-w-0 flex-col text-sm">
-              <Link href={`/users/${post.author.id}`} className="truncate font-medium hover:underline">{post.author.name}</Link>
+              <Link href={`/users/${post.author.id}`} className="truncate font-medium hover:underline">
+                {post.author.name}
+              </Link>
               <p className="text-muted-foreground">
                 <time dateTime={post.createdAt}>{fullDate(post.createdAt)}</time>
-                <span aria-hidden> · </span>{readMinutes(post.body)} min read
+                <span aria-hidden> · </span>
+                {readMinutes(post.body)} min read
               </p>
             </div>
             <div className="ml-auto flex items-center">
@@ -193,9 +246,14 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
 
         {!!post.topics?.length && (
           <ul className="flex flex-wrap gap-2">
-            {post.topics.map(topic => (
+            {post.topics.map((topic) => (
               <li key={topic}>
-                <Link href={`/posts?topic=${encodeURIComponent(topic)}`} className="block rounded-full bg-muted px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground hover:text-background">{topic}</Link>
+                <Link
+                  href={`/posts?topic=${encodeURIComponent(topic)}`}
+                  className="block rounded-full bg-muted px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground hover:text-background"
+                >
+                  {topic}
+                </Link>
               </li>
             ))}
           </ul>
@@ -211,7 +269,9 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
         </WhenVisible>
 
         <section id="comments" aria-labelledby="comments-heading" className="flex scroll-mt-20 flex-col gap-6 border-t pt-10">
-          <h2 id="comments-heading" className="font-serif text-2xl font-semibold">Responses <span className="font-sans text-base font-normal text-muted-foreground tabular-nums">{post.commentCount}</span></h2>
+          <h2 id="comments-heading" className="font-serif text-2xl font-semibold">
+            Responses <span className="font-sans text-base font-normal text-muted-foreground tabular-nums">{post.commentCount}</span>
+          </h2>
           {post.archivedAt ? (
             <p className="text-sm text-muted-foreground">Comments are closed while this post is archived.</p>
           ) : user?.verified ? (
@@ -222,17 +282,37 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
               </Avatar>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Textarea
-                  aria-label="Add a comment" placeholder="Add to the conversation" rows={2} maxLength={5000} value={form.data.body}
-                  aria-invalid={!!form.errors.body} onChange={(e) => form.setData('body', e.target.value)} onKeyDown={sendOnShortcut}
+                  aria-label="Add a comment"
+                  placeholder="Add to the conversation"
+                  rows={2}
+                  maxLength={5000}
+                  value={form.data.body}
+                  aria-invalid={!!form.errors.body}
+                  onChange={(e) => form.setData('body', e.target.value)}
+                  onKeyDown={sendOnShortcut}
                   className="field-auto max-h-60 min-h-20 resize-none text-[15px]"
                 />
-                {form.errors.body && <p role="alert" className="text-sm text-destructive">{form.errors.body}</p>}
+                {form.errors.body && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {form.errors.body}
+                  </p>
+                )}
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-xs text-muted-foreground">
-                    <span className="hidden sm:inline"><kbd className="rounded border px-1 font-sans">Ctrl</kbd> + <kbd className="rounded border px-1 font-sans">Enter</kbd> to send · </span>
-                    <span className={cn('tabular-nums', form.data.body.length > 4800 && 'text-destructive')}>{form.data.body.length.toLocaleString()}/5,000</span>
+                    <span className="hidden sm:inline">
+                      <kbd className="rounded border px-1 font-sans">Ctrl</kbd> + <kbd className="rounded border px-1 font-sans">Enter</kbd>{' '}
+                      to send ·{' '}
+                    </span>
+                    <span className={cn('tabular-nums', form.data.body.length > 4800 && 'text-destructive')}>
+                      {form.data.body.length.toLocaleString()}/5,000
+                    </span>
                   </p>
-                  <Button type="submit" size="sm" className="rounded-full active:scale-[0.98]" disabled={form.processing || !form.data.body.trim()}>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="rounded-full active:scale-[0.98]"
+                    disabled={form.processing || !form.data.body.trim()}
+                  >
                     {form.processing && <Loader2 className="animate-spin" />} {form.processing ? 'Posting…' : 'Reply'}
                   </Button>
                 </div>
@@ -240,11 +320,17 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
             </form>
           ) : user ? (
             <p className="text-sm text-muted-foreground">
-              Verify your email to join the conversation. <Link href="/email/verify" className="text-brand underline underline-offset-4">Verify now</Link>
+              Verify your email to join the conversation.{' '}
+              <Link href="/email/verify" className="text-brand underline underline-offset-4">
+                Verify now
+              </Link>
             </p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              <Link href="/login" className="text-brand underline underline-offset-4">Log in</Link> to join the conversation.
+              <Link href="/login" className="text-brand underline underline-offset-4">
+                Log in
+              </Link>{' '}
+              to join the conversation.
             </p>
           )}
 

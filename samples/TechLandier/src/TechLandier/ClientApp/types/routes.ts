@@ -5,7 +5,7 @@
 export const routeConfig = { base: '' }
 
 export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'query'
-export type RouteDefinition<M extends Method = Method> = { url: string; method: M }
+export type RouteDefinition<M extends Method = Method> = { url: string; method: M; component?: string }
 type QueryScalar = string | number | boolean
 export type RouteOptions = { query?: Record<string, QueryScalar | QueryScalar[] | null | undefined> }
 type Part = string | [name: string, optional: boolean, fallback: string | null, catchAll: boolean]
@@ -877,11 +877,11 @@ const r81 = Object.assign(
 
 const r82_url = (options?: RouteOptions): string => build([['about']], [], undefined, options)
 const r82 = Object.assign(
-  (options?: RouteOptions): RouteDefinition<'get'> => ({ url: r82_url(options), method: 'get' }),
+  (options?: RouteOptions): RouteDefinition<'get'> => ({ url: r82_url(options), method: 'get', component: 'pages/About' }),
   {
     url: r82_url,
     definition: { methods: ['get'] as const, url: '/about' },
-    get: (options?: RouteOptions): RouteDefinition<'get'> => ({ url: r82_url(options), method: 'get' }),
+    get: (options?: RouteOptions): RouteDefinition<'get'> => ({ url: r82_url(options), method: 'get', component: 'pages/About' }),
   },
 )
 

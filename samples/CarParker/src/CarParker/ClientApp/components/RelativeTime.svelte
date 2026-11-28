@@ -10,7 +10,11 @@
   const absolute = $derived(new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso)))
 
   const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60],
+    ['month', 2_592_000],
+    ['week', 604_800],
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
   ]
 
   const text = $derived.by(() => {

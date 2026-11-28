@@ -20,7 +20,7 @@ namespace Inkwell.Data.Migrations
                     Title = table.Column<string>(type: "TEXT", maxLength: 250, nullable: false),
                     Href = table.Column<string>(type: "TEXT", maxLength: 250, nullable: false),
                     At = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    ReadAt = table.Column<DateTime>(type: "TEXT", nullable: true)
+                    ReadAt = table.Column<DateTime>(type: "TEXT", nullable: true),
                 },
                 constraints: table =>
                 {
@@ -30,20 +30,22 @@ namespace Inkwell.Data.Migrations
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        onDelete: ReferentialAction.Cascade
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Notifications_UserId_At",
                 table: "Notifications",
-                columns: new[] { "UserId", "At" });
+                columns: new[] { "UserId", "At" }
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "Notifications");
+            migrationBuilder.DropTable(name: "Notifications");
         }
     }
 }

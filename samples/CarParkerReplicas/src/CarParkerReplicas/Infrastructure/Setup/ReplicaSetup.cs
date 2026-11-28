@@ -1,8 +1,8 @@
 using System.Globalization;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.StackExchangeRedis;
-using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using StackExchange.Redis;
 
@@ -28,7 +28,8 @@ public static class ReplicaSetup
         Namespace(builder.Configuration, builder.Environment.EnvironmentName);
 
     public static string Namespace(IConfiguration configuration, string environmentName) =>
-        configuration["Replicas:Namespace"] is { } configured && !string.IsNullOrWhiteSpace(configured)
+        configuration["Replicas:Namespace"] is { } configured
+        && !string.IsNullOrWhiteSpace(configured)
             ? configured.Trim()
             : $"{SampleName}:{environmentName.ToLowerInvariant()}";
 
@@ -45,7 +46,8 @@ public static class ReplicaSetup
     public static RedisUrlSettings? Validate(IConfiguration configuration)
     {
         var redis = Redis(configuration);
-        if (Enabled(configuration) && redis is null) throw new InvalidOperationException(RedisUrlMissingMessage);
+        if (Enabled(configuration) && redis is null)
+            throw new InvalidOperationException(RedisUrlMissingMessage);
         return redis;
     }
 
@@ -55,20 +57,36 @@ public static class ReplicaSetup
     /// </summary>
     public static void AddSharedRedis(WebApplicationBuilder builder)
     {
-        var redis = Redis(builder.Configuration)
-            ?? throw new InvalidOperationException("REDIS_URL is required to use Redis-backed shared state.");
-        if (builder.Services.Any(service => service.ServiceType == typeof(IConnectionMultiplexer))) return;
+        var redis =
+            Redis(builder.Configuration)
+            ?? throw new InvalidOperationException(
+                "REDIS_URL is required to use Redis-backed shared state."
+            );
+        if (builder.Services.Any(service => service.ServiceType == typeof(IConnectionMultiplexer)))
+            return;
 
         var applicationName = Namespace(builder);
         var options = redis.ToConfigurationOptions();
-        builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(options));
+        builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+            ConnectionMultiplexer.Connect(options)
+        );
         builder.Services.AddDataProtection().SetApplicationName(applicationName);
-        builder.Services.AddOptions<KeyManagementOptions>()
-            .Configure<IConnectionMultiplexer>((keyOptions, connection) =>
-                keyOptions.XmlRepository = new RedisXmlRepository(
-                    () => connection.GetDatabase(), applicationName + ":keys"));
-        builder.Services.AddHealthChecks()
-            .AddCheck<ReplicaRedisHealthCheck>("redis", failureStatus: HealthStatus.Unhealthy, tags: ["ready"]);
+        builder
+            .Services.AddOptions<KeyManagementOptions>()
+            .Configure<IConnectionMultiplexer>(
+                (keyOptions, connection) =>
+                    keyOptions.XmlRepository = new RedisXmlRepository(
+                        () => connection.GetDatabase(),
+                        applicationName + ":keys"
+                    )
+            );
+        builder
+            .Services.AddHealthChecks()
+            .AddCheck<ReplicaRedisHealthCheck>(
+                "redis",
+                failureStatus: HealthStatus.Unhealthy,
+                tags: ["ready"]
+            );
     }
 
     /// <summary>Adds SignalR and, when configured, the Redis backplane and shared Redis services.</summary>
@@ -76,21 +94,28 @@ public static class ReplicaSetup
     {
         // The live-props transport (InertiaSetup) pins its source-generated context into the hub payload resolver
         // chain. Keep a reflection resolver behind it so the app's own hubs keep sending typed payloads.
-        var signalR = builder.Services.AddSignalR().AddJsonProtocol(o =>
-        {
-            var chain = o.PayloadSerializerOptions.TypeInfoResolverChain;
-            if (!chain.OfType<DefaultJsonTypeInfoResolver>().Any()) chain.Add(new DefaultJsonTypeInfoResolver());
-        });
+        var signalR = builder
+            .Services.AddSignalR()
+            .AddJsonProtocol(o =>
+            {
+                var chain = o.PayloadSerializerOptions.TypeInfoResolverChain;
+                if (!chain.OfType<DefaultJsonTypeInfoResolver>().Any())
+                    chain.Add(new DefaultJsonTypeInfoResolver());
+            });
         var redis = Validate(builder.Configuration);
-        if (redis is null) return builder;
+        if (redis is null)
+            return builder;
 
         AddSharedRedis(builder);
-        if (!Enabled(builder.Configuration)) return builder;
+        if (!Enabled(builder.Configuration))
+            return builder;
 
         signalR.AddStackExchangeRedis(options =>
         {
             options.Configuration = redis.ToConfigurationOptions();
-            options.Configuration.ChannelPrefix = RedisChannel.Literal(Namespace(builder) + ":signalr");
+            options.Configuration.ChannelPrefix = RedisChannel.Literal(
+                Namespace(builder) + ":signalr"
+            );
         });
         return builder;
     }
@@ -103,7 +128,8 @@ public sealed class RedisUrlSettings(
     int database,
     bool useTls,
     string? username,
-    string? password)
+    string? password
+)
 {
     public string Host { get; } = host;
     public int Port { get; } = port;
@@ -114,16 +140,30 @@ public sealed class RedisUrlSettings(
 
     public static RedisUrlSettings Parse(string value)
     {
-        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        if (
+            !Uri.TryCreate(value, UriKind.Absolute, out var uri)
             || (uri.Scheme != "redis" && uri.Scheme != "rediss")
             || string.IsNullOrWhiteSpace(uri.Host)
-            || !string.IsNullOrEmpty(uri.Fragment))
-            throw new FormatException("Redis URL must be an absolute redis:// or rediss:// URL without a fragment.");
+            || !string.IsNullOrEmpty(uri.Fragment)
+        )
+            throw new FormatException(
+                "Redis URL must be an absolute redis:// or rediss:// URL without a fragment."
+            );
 
         var databaseText = uri.AbsolutePath.Trim('/');
         var database = 0;
-        if (databaseText.Length > 0
-            && (!int.TryParse(databaseText, NumberStyles.None, CultureInfo.InvariantCulture, out database) || database < 0))
+        if (
+            databaseText.Length > 0
+            && (
+                !int.TryParse(
+                    databaseText,
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out database
+                )
+                || database < 0
+            )
+        )
             throw new FormatException("Redis URL database path must be a non-negative integer.");
 
         var username = (string?)null;
@@ -150,8 +190,10 @@ public sealed class RedisUrlSettings(
                 var pieces = parameter.Split('=', 2);
                 var key = Uri.UnescapeDataString(pieces[0]);
                 var setting = pieces.Length == 2 ? Uri.UnescapeDataString(pieces[1]) : "";
-                if (!string.Equals(key, "ssl", StringComparison.OrdinalIgnoreCase)
-                    && !string.Equals(key, "tls", StringComparison.OrdinalIgnoreCase))
+                if (
+                    !string.Equals(key, "ssl", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(key, "tls", StringComparison.OrdinalIgnoreCase)
+                )
                     throw new FormatException("Redis URL contains an unsupported query parameter.");
                 if (!bool.TryParse(setting, out useTls))
                     throw new FormatException("Redis URL TLS query value must be true or false.");
@@ -159,15 +201,22 @@ public sealed class RedisUrlSettings(
         }
 
         var port = uri.Port > 0 ? uri.Port : 6379;
-        return new RedisUrlSettings(uri.Host, port, database, useTls,
-            string.IsNullOrEmpty(username) ? null : username, password);
+        return new RedisUrlSettings(
+            uri.Host,
+            port,
+            database,
+            useTls,
+            string.IsNullOrEmpty(username) ? null : username,
+            password
+        );
     }
 
     public static RedisUrlSettings? FromConfiguration(IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var value = configuration["Redis:Url"];
-        if (string.IsNullOrWhiteSpace(value)) value = configuration["REDIS_URL"];
+        if (string.IsNullOrWhiteSpace(value))
+            value = configuration["REDIS_URL"];
         return string.IsNullOrWhiteSpace(value) ? null : Parse(value);
     }
 
@@ -190,17 +239,23 @@ public sealed class RedisUrlSettings(
         return options;
     }
 
-    public override string ToString() => $"redis{(UseTls ? "s" : "")}://{Host}:{Port}/{Database} (credentials redacted)";
+    public override string ToString() =>
+        $"redis{(UseTls ? "s" : "")}://{Host}:{Port}/{Database} (credentials redacted)";
 }
 
 public sealed class ReplicaRedisHealthCheck(IConnectionMultiplexer redis) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken cancellationToken = default)
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
-            await redis.GetDatabase().PingAsync().WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
+            await redis
+                .GetDatabase()
+                .PingAsync()
+                .WaitAsync(TimeSpan.FromSeconds(2), cancellationToken);
             return HealthCheckResult.Healthy();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

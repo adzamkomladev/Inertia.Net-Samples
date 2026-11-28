@@ -9,10 +9,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'State Management' },
-    { title: 'Remember' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'State Management' }, { title: 'Remember' }];
 
 const form = useRemember(
     {
@@ -49,20 +46,11 @@ const counter = useRemember({ count: 0 }, 'remember-counter');
                     <div class="space-y-4">
                         <div class="space-y-2">
                             <Label for="name">Name</Label>
-                            <Input
-                                id="name"
-                                v-model="form.name"
-                                placeholder="John Doe"
-                            />
+                            <Input id="name" v-model="form.name" placeholder="John Doe" />
                         </div>
                         <div class="space-y-2">
                             <Label for="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="text"
-                                v-model="form.email"
-                                placeholder="john@example.com"
-                            />
+                            <Input id="email" type="text" v-model="form.email" placeholder="john@example.com" />
                         </div>
                         <div class="space-y-2">
                             <Label for="notes">Notes</Label>
@@ -95,8 +83,7 @@ const counter = useRemember({ count: 0 }, 'remember-counter');
                             </Button>
                         </div>
                         <p class="text-xs text-muted-foreground">
-                            Fill fields, click "Navigate Away", then press
-                            browser Back. Fields will be restored.
+                            Fill fields, click "Navigate Away", then press browser Back. Fields will be restored.
                         </p>
                     </div>
                 </FeatureCard>
@@ -105,28 +92,13 @@ const counter = useRemember({ count: 0 }, 'remember-counter');
                 <FeatureCard info-card title="Remembered Counter">
                     <template #description>
                         A separate
-                        <code class="text-xs">useRemember()</code> instance with
-                        its own key.
+                        <code class="text-xs">useRemember()</code> instance with its own key.
                     </template>
                     <div class="space-y-4">
                         <div class="flex items-center gap-4">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="counter.count--"
-                                >-</Button
-                            >
-                            <Badge
-                                variant="secondary"
-                                class="px-4 py-1 text-lg"
-                                >{{ counter.count }}</Badge
-                            >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="counter.count++"
-                                >+</Button
-                            >
+                            <Button variant="outline" size="sm" @click="counter.count--">-</Button>
+                            <Badge variant="secondary" class="px-4 py-1 text-lg">{{ counter.count }}</Badge>
+                            <Button variant="outline" size="sm" @click="counter.count++">+</Button>
                         </div>
                         <Link
                             href="/contacts"
@@ -135,22 +107,15 @@ const counter = useRemember({ count: 0 }, 'remember-counter');
                             Navigate Away
                         </Link>
                         <p class="text-xs text-muted-foreground">
-                            Increment the counter, click "Navigate Away", then
-                            press browser Back. The counter value is restored.
+                            Increment the counter, click "Navigate Away", then press browser Back. The counter value is restored.
                         </p>
 
                         <div
                             class="rounded-lg border border-black/5 bg-neutral-50/80 p-3 font-mono text-xs dark:border-white/5 dark:bg-neutral-900/80"
                         >
                             <p><strong>Manual API:</strong></p>
-                            <p class="mt-1">
-                                <code>router.remember(data, 'key')</code>. Save
-                                state
-                            </p>
-                            <p>
-                                <code>router.restore('key')</code>. Restore
-                                state
-                            </p>
+                            <p class="mt-1"><code>router.remember(data, 'key')</code>. Save state</p>
+                            <p><code>router.restore('key')</code>. Restore state</p>
                         </div>
                     </div>
                 </FeatureCard>

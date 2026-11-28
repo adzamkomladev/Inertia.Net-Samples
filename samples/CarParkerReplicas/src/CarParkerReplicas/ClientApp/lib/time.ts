@@ -23,9 +23,15 @@ const parse = (iso: string | null | undefined): Date | null => {
 /** Wall-clock parts of an instant in a zone. */
 export function zonedParts(date: Date, tz = 'UTC') {
   const parts = fmt(tz, {
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    weekday: 'short',
   }).formatToParts(date)
-  const get = (type: string) => parts.find(p => p.type === type)?.value ?? ''
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
   return {
     date: `${get('year')}-${get('month')}-${get('day')}`,
     time: `${get('hour')}:${get('minute')}`,
@@ -92,7 +98,9 @@ export function zoneLabel(tz: string, at: Date | string = new Date()): string {
   if (!tz || tz === 'UTC' || tz === 'Etc/UTC') return 'UTC'
   const date = typeof at === 'string' ? (parse(at) ?? new Date()) : at
   const city = (tz.split('/').pop() ?? tz).replace(/_/g, ' ')
-  const short = fmt(tz, { timeZoneName: 'short' }).formatToParts(date).find(p => p.type === 'timeZoneName')?.value
+  const short = fmt(tz, { timeZoneName: 'short' })
+    .formatToParts(date)
+    .find((p) => p.type === 'timeZoneName')?.value
   return short ? `${city} time (${short})` : `${city} time`
 }
 
@@ -100,7 +108,11 @@ export function zoneLabel(tz: string, at: Date | string = new Date()): string {
 export function shortZone(tz: string, at: Date | string = new Date()): string {
   if (!tz || tz === 'UTC' || tz === 'Etc/UTC') return 'UTC'
   const date = typeof at === 'string' ? (parse(at) ?? new Date()) : at
-  return fmt(tz, { timeZoneName: 'short' }).formatToParts(date).find(p => p.type === 'timeZoneName')?.value ?? tz
+  return (
+    fmt(tz, { timeZoneName: 'short' })
+      .formatToParts(date)
+      .find((p) => p.type === 'timeZoneName')?.value ?? tz
+  )
 }
 
 /** "14 Nov 2026 · 09:30 EST": a staff timestamp on the lot's clock, with the zone so mixed-lot lists stay unambiguous. */
@@ -136,7 +148,9 @@ export function zonedToUtc(date: string, time: string, tz: string): Date {
     // Offsets in force around this wall time (a transition has at most two); each gives one candidate instant.
     const before = offsetAt(wall - 1.5 * DAY)
     const after = offsetAt(wall + 1.5 * DAY)
-    const candidates = [...new Set([before, after])].map(offset => wall - offset).filter(instant => offsetAt(instant) === wall - instant)
+    const candidates = [...new Set([before, after])]
+      .map((offset) => wall - offset)
+      .filter((instant) => offsetAt(instant) === wall - instant)
     if (candidates.length) return Math.max(...candidates)
     // In a spring-forward gap no instant shows this wall time; move on by the gap, like the server.
     return resolve(wall + (after - before))

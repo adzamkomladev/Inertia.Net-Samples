@@ -7,10 +7,12 @@
   /** Light/dark toggle for the deck shell; persists via the same `theme` cookie the server reads. */
   let { class: className }: { class?: string } = $props()
 
-  const read = () => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'))
+  const read = () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   let dark = $state(false)
   // Match the server-set class after hydration (SSR renders both icons, one hidden).
-  $effect(() => { dark = read() })
+  $effect(() => {
+    dark = read()
+  })
 
   const toggle = () => {
     dark = !dark

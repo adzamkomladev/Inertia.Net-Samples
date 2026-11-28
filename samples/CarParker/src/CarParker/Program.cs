@@ -15,32 +15,37 @@ builder.Configuration.ApplyPlainNames();
 builder.AddBlogData().AddBlogAuth().AddBlogInertia().AddBlogFeatures().AddStoreRunwick();
 
 var app = builder.Build();
-if (await Cli.TryRunAsync(app, args)) return;
+if (await Cli.TryRunAsync(app, args))
+    return;
+
 // Runwick dashboard/API are terminal branches: map them before Inertia's version check.
 app.MapRunwickDashboard(RunwickSetup.DashboardPath);
 app.MapRunwickManagement(RunwickSetup.ManagementPath);
 app.MapRunwickManagementLogin();
 app.UseBlogPipeline();
 app.MapHub<ParkHub>("/realtime", options => options.CloseOnAuthenticationExpiration = true);
+
 // Live props: the guard/admin consoles and notification badges refresh over this hub (Inertia.Net.Live.SignalR).
 app.MapInertiaLiveHub();
 
 app.Map("/error", () => Render("Error", new InertiaProps { ["status"] = 500 }).WithStatusCode(500)); // any method: the exception handler re-executes the original request
 app.MapHealthChecks("/health");
+
 // The client heartbeat proves the session is alive; unnamed so the route generator skips it.
 app.MapGet("/ping", () => Results.NoContent());
 app.MapInertiaDevTools(); // The Inertia DevTools extension reads GET /_inertia/devtools/entries/{id} (Development only)
 
 app.MapAuth();
-app.MapLots();       // also owns GET / (home)
-app.MapBookings();   // customer /account area
+app.MapLots(); // also owns GET / (home)
+app.MapBookings(); // customer /account area
 app.MapBookingDocuments(); // PDF receipts
-app.MapEmailPreviews();    // Development-only /dev/emails
+app.MapEmailPreviews(); // Development-only /dev/emails
 app.MapGuard();
 app.MapAdmin();
 app.MapPreferences();
 app.MapUploads();
-if (RunwickSetup.DemoEnabled(app.Configuration, app.Environment)) app.MapRunwickDemoJobs();
+if (RunwickSetup.DemoEnabled(app.Configuration, app.Environment))
+    app.MapRunwickDemoJobs();
 
 CronSetup.WarmScheduleEvaluation(app.Configuration); // see the method: keeps Runwick's startup schedule budget from tripping on a cold start
 app.Run();

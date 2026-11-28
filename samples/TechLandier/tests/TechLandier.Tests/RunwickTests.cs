@@ -20,14 +20,20 @@ public sealed class RunwickTests(AppFactory app) : IClassFixture<AppFactory>
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var jobId = Guid.Parse(json.RootElement.GetProperty("jobId").GetString()!);
 
-        Assert.True(await WaitForSucceededAsync(jobId, TimeSpan.FromSeconds(30)), "Runwick did not finish the demo job.");
+        Assert.True(
+            await WaitForSucceededAsync(jobId, TimeSpan.FromSeconds(30)),
+            "Runwick did not finish the demo job."
+        );
     }
 
     [Fact]
     public async Task Batch_trigger_accepts_one_hundred_jobs()
     {
         using var client = app.Client();
-        using var response = await client.PostAsync("/demo/jobs/100ms/batch?count=100", content: null);
+        using var response = await client.PostAsync(
+            "/demo/jobs/100ms/batch?count=100",
+            content: null
+        );
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(100, json.RootElement.GetProperty("requested").GetInt32());
@@ -42,9 +48,13 @@ public sealed class RunwickTests(AppFactory app) : IClassFixture<AppFactory>
         await connection.OpenAsync();
         while (DateTime.UtcNow < deadline)
         {
-            await using var command = new NpgsqlCommand("SELECT state FROM runwick.jobs WHERE job_id = @id", connection);
+            await using var command = new NpgsqlCommand(
+                "SELECT state FROM runwick.jobs WHERE job_id = @id",
+                connection
+            );
             command.Parameters.AddWithValue("id", jobId);
-            if (await command.ExecuteScalarAsync() is "succeeded") return true;
+            if (await command.ExecuteScalarAsync() is "succeeded")
+                return true;
             await Task.Delay(100);
         }
         return false;

@@ -13,10 +13,23 @@ const emit = defineEmits<{ go: [index: number] }>()
       <component
         :is="i < current ? 'button' : 'span'"
         :type="i < current ? 'button' : undefined"
-        :class="cn('flex items-center gap-2 rounded-full py-1 pr-3 pl-1 font-medium transition-colors', i < current && 'hover:bg-card pointer-coarse:min-h-11', i === current ? 'bg-card' : i > current && 'text-muted-foreground')"
+        :class="
+          cn(
+            'flex items-center gap-2 rounded-full py-1 pr-3 pl-1 font-medium transition-colors',
+            i < current && 'hover:bg-card pointer-coarse:min-h-11',
+            i === current ? 'bg-card' : i > current && 'text-muted-foreground',
+          )
+        "
         @click="i < current && emit('go', i)"
       >
-        <span :class="cn('flex size-6 items-center justify-center rounded-full text-xs', i <= current ? 'bg-primary text-primary-foreground' : 'bg-muted')">
+        <span
+          :class="
+            cn(
+              'flex size-6 items-center justify-center rounded-full text-xs',
+              i <= current ? 'bg-primary text-primary-foreground' : 'bg-muted',
+            )
+          "
+        >
           <Check v-if="i < current" class="size-3.5" :stroke-width="3" aria-label="Completed" />
           <template v-else>{{ i + 1 }}</template>
         </span>

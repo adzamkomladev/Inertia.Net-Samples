@@ -162,7 +162,7 @@ deletion before removing the asset row, so a failure in between leaves a row the
 
 ## Live props (Inertia.Net.Live.SignalR, `/inertia-live`)
 
-The live transport of Inertia.Net 1.6 refreshes the props this table's events used to reload by hand:
+The live transport of Inertia.Net 1.10 refreshes the props this table's events used to reload by hand:
 
 | Prop | Channel | Event |
 |---|---|---|

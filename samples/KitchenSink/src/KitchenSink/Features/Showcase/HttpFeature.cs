@@ -9,17 +9,18 @@ public static class HttpFeature
         var group = endpoints.MapGroup("/features/http").RequireAuthorization();
 
         group.MapGet("/use-http", () => Inertia.Net.Inertia.Render("Features/Http/UseHttp"));
-        group.MapPost("/use-http/api", async (HttpContext context, CancellationToken cancellationToken) =>
-        {
-            var input = await RequestInput.ReadAsync(context.Request, cancellationToken);
-            var name = input.String("name") ?? "World";
-
-            return Results.Json(new
+        group.MapPost(
+            "/use-http/api",
+            async (HttpContext context, CancellationToken cancellationToken) =>
             {
-                message = $"Hello, {name}!",
-                timestamp = DateTime.UtcNow.ToString("O"),
-            });
-        });
+                var input = await RequestInput.ReadAsync(context.Request, cancellationToken);
+                var name = input.String("name") ?? "World";
+
+                return Results.Json(
+                    new { message = $"Hello, {name}!", timestamp = DateTime.UtcNow.ToString("O") }
+                );
+            }
+        );
 
         return endpoints;
     }

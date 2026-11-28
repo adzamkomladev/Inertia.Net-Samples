@@ -4,7 +4,7 @@ Feature routes own HTTP and Inertia responses. Services return POCOs/records; ty
 
 ## Pagination
 
-Inertia.Net 1.6.3 pagination: routes bind `PageRequest`/`CursorRequest` (query `page`/`perPage`/`cursor`, clamped by
+Inertia.Net pagination: routes bind `PageRequest`/`CursorRequest` (query `page`/`perPage`/`cursor`, clamped by
 configured defaults), services page with the `Inertia.Net.EntityFrameworkCore` helpers, and paged props keep their
 names and `data` wrappers.
 
@@ -76,7 +76,7 @@ a verified admin and exits (nonzero on validation failure). New demo databases m
 as an admin. Demo passwords are `Password@12345`; a one-time credentials checkpoint updates seeded passwords on resume
 without changing live accounts, removing content or regranting removed administrator privileges.
 
-The account header includes an opt-in speaker control for existing SignalR Notification events. Browser audio unlocks
+The account header includes an opt-in speaker control for live Notification events. Browser audio unlocks
 through user interaction; no operating-system notification permission is required. Blog profile, appearance, notification
 and digest scheduling settings remain in `/settings`; store/delivery/repair concepts do not apply to Inkwell.
 
@@ -89,10 +89,11 @@ notification refreshes this prop and the inbox when open; reconnect also refresh
 always use the authenticated user, never a user ID supplied by the client. Partial reloads preserve in-progress
 navigation and forms.
 
-The summary and the inbox rows are Inertia live props (Inertia.Net 1.6): the pages declare a listener for the
+The summary and the inbox rows are Inertia live props (Inertia.Net 1.10): the pages declare a listener for the
 `Notification` event on the per-user private channel `users.{userId}` (throttle 200 ms), and every publish point
 (notification creation, mark-read elsewhere) removes the cache entry before queuing, so each refresh reads fresh rows.
-The raw `/realtime` hub keeps the `Notification` message for the toast and opt-in speaker only.
+The same publish carries `{ notification: { message, href } }` values, which the client hook uses for the toast and
+opt-in speaker. Post counters, `NewPost` and `PostRemoved` ride the public `posts` channel of the same SSE stream.
 
 `GET /notifications` renders `Notifications/Index { items }` (latest 100). Each item is `{ id, kind: 'like'|'comment'|'notice', title, href, at, readAt, actor: { id, name, avatarUrl } | null, postTitle | null }`; the client groups consecutive rows of one kind on one post (`Ann and 2 others liked …`). The `NotificationActors` migration adds `Kind`, `ActorId` (set null on user delete) and `PostId` (cascade) and backfills kind/post from existing rows. `POST /notifications/read-all` marks all
 owned rows read. The additive NotificationInbox migration creates the Notifications table with a user/time index and

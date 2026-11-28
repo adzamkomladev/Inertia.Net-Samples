@@ -15,18 +15,19 @@ namespace Inkwell.Data.Migrations
                 table: "Posts",
                 type: "INTEGER",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             // Backfill the denormalized counter from the existing repost rows.
-            migrationBuilder.Sql("""UPDATE "Posts" SET "RepostCount" = (SELECT COUNT(*) FROM "Reposts" WHERE "Reposts"."PostId" = "Posts"."Id")""");
+            migrationBuilder.Sql(
+                """UPDATE "Posts" SET "RepostCount" = (SELECT COUNT(*) FROM "Reposts" WHERE "Reposts"."PostId" = "Posts"."Id")"""
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "RepostCount",
-                table: "Posts");
+            migrationBuilder.DropColumn(name: "RepostCount", table: "Posts");
         }
     }
 }

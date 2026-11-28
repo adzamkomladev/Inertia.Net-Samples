@@ -12,10 +12,17 @@ const tone = computed(() => (ratio.value >= 1 ? 'bg-destructive' : ratio.value >
 <template>
   <div :class="cn('flex items-center gap-2', compact ? 'w-24' : 'w-full')" :title="`${active} of ${capacity} runs`">
     <div
-      class="bg-muted h-1.5 flex-1 overflow-hidden rounded-full" role="meter"
-      :aria-valuenow="active" aria-valuemin="0" :aria-valuemax="capacity" :aria-label="`Load ${active} of ${capacity}`"
+      class="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
+      role="meter"
+      :aria-valuenow="active"
+      aria-valuemin="0"
+      :aria-valuemax="capacity"
+      :aria-label="`Load ${active} of ${capacity}`"
     >
-      <div :class="cn('h-full rounded-full transition-[width] duration-500 ease-(--ease-out-soft)', tone)" :style="{ width: `${ratio * 100}%` }" />
+      <div
+        :class="cn('h-full rounded-full transition-[width] duration-500 ease-(--ease-out-soft)', tone)"
+        :style="{ width: `${ratio * 100}%` }"
+      />
     </div>
     <span class="price text-muted-foreground shrink-0 text-xs tabular-nums">{{ active }}/{{ capacity }}</span>
   </div>

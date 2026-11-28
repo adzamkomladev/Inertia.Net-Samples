@@ -59,7 +59,9 @@ const policies = [
 
     <div class="mt-10 divide-y border-y">
       <details v-for="p in policies" :id="p.id" :key="p.id" class="group scroll-mt-24" :open="openId === p.id">
-        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+        <summary
+          class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden"
+        >
           {{ p.title }}
           <ChevronDown class="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
@@ -72,7 +74,9 @@ const policies = [
     <ul v-if="zones.length" class="mt-4 divide-y border-y">
       <li v-for="z in zones" :key="z.name" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-3 text-sm">
         <span class="font-medium">{{ z.name }}</span>
-        <span class="text-muted-foreground">{{ z.etaText }}<template v-if="z.allowPayOnDelivery"> · cash on delivery available</template></span>
+        <span class="text-muted-foreground"
+          >{{ z.etaText }}<template v-if="z.allowPayOnDelivery"> · cash on delivery available</template></span
+        >
         <span class="price ml-auto font-medium">{{ z.fee === 0 ? 'Free' : money(z.fee) }}</span>
       </li>
     </ul>

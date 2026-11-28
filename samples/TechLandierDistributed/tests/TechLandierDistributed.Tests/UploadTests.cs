@@ -1,6 +1,3 @@
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using TechLandier.Data;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
@@ -8,6 +5,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using TechLandier.Data;
 using TechLandier.Features;
 using TechLandier.Infrastructure;
 
@@ -17,6 +17,7 @@ namespace TechLandier.Tests;
 public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
 {
     readonly UploadFactory app;
+
     public UploadTests(UploadFactory app) => this.app = app;
 
     [Fact]
@@ -25,7 +26,9 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
         var (client, _) = await app.SignUpAsync("upload-length@example.test");
         var presign = await PresignAsync(client, "image/png", 1234);
         var url = new Uri(presign.GetProperty("url").GetString()!);
-        var signed = Uri.UnescapeDataString(System.Web.HttpUtility.ParseQueryString(url.Query)["X-Amz-SignedHeaders"] ?? "");
+        var signed = Uri.UnescapeDataString(
+            System.Web.HttpUtility.ParseQueryString(url.Query)["X-Amz-SignedHeaders"] ?? ""
+        );
         Assert.Contains("content-length", signed.Split(';'));
         Assert.Contains("content-type", signed.Split(';'));
     }
@@ -34,12 +37,35 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
     public async Task Confirm_accepts_a_real_image()
     {
         var (client, _) = await app.SignUpAsync("upload-ok@example.test");
-        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 0x49, 0x48, 0x44, 0x52];
+        byte[] png =
+        [
+            0x89,
+            0x50,
+            0x4E,
+            0x47,
+            0x0D,
+            0x0A,
+            0x1A,
+            0x0A,
+            0,
+            0,
+            0,
+            0x0D,
+            0x49,
+            0x48,
+            0x44,
+            0x52,
+        ];
         var assetId = await UploadAsync(client, "image/png", png);
 
         using var confirm = await ConfirmAsync(client, assetId);
         Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
-        Assert.Equal(AssetStatus.Ready, await app.QueryAsync(async db => (await db.Assets.SingleAsync(a => a.Id == assetId)).Status));
+        Assert.Equal(
+            AssetStatus.Ready,
+            await app.QueryAsync(async db =>
+                (await db.Assets.SingleAsync(a => a.Id == assetId)).Status
+            )
+        );
     }
 
     [Fact]
@@ -51,7 +77,9 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
 
         using var confirm = await ConfirmAsync(client, assetId);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, confirm.StatusCode);
-        Assert.False(await app.QueryAsync(async db => await db.Assets.AnyAsync(a => a.Id == assetId)));
+        Assert.False(
+            await app.QueryAsync(async db => await db.Assets.AnyAsync(a => a.Id == assetId))
+        );
     }
 
     [Fact]
@@ -72,34 +100,117 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
     public async Task Pdf_uploads_are_no_longer_accepted()
     {
         var (client, _) = await app.SignUpAsync("upload-pdf@example.test");
-        using var response = await app.SendAsync(client, "/uploads/presign", new { contentType = "application/pdf", size = 1000, fileName = "a.pdf" });
+        using var response = await app.SendAsync(
+            client,
+            "/uploads/presign",
+            new
+            {
+                contentType = "application/pdf",
+                size = 1000,
+                fileName = "a.pdf",
+            }
+        );
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
     }
 
     [Fact]
     public async Task Unverified_accounts_cannot_upload()
     {
-        var (client, userId) = await app.SignUpAsync("upload-unverified@example.test", verified: false);
-        using var response = await app.SendAsync(client, "/uploads/presign", new { contentType = "image/png", size = 1000, fileName = "a.png" });
+        var (client, userId) = await app.SignUpAsync(
+            "upload-unverified@example.test",
+            verified: false
+        );
+        using var response = await app.SendAsync(
+            client,
+            "/uploads/presign",
+            new
+            {
+                contentType = "image/png",
+                size = 1000,
+                fileName = "a.png",
+            }
+        );
         Assert.DoesNotContain("assetId", await response.Content.ReadAsStringAsync());
-        Assert.False(await app.QueryAsync(async db => await db.Assets.AnyAsync(a => a.OwnerId == userId)));
+        Assert.False(
+            await app.QueryAsync(async db => await db.Assets.AnyAsync(a => a.OwnerId == userId))
+        );
     }
 
     [Theory]
     [InlineData("image/png", new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, true)]
     [InlineData("image/jpeg", new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, true)]
-    [InlineData("image/gif", new byte[] { (byte)'G', (byte)'I', (byte)'F', (byte)'8', (byte)'9', (byte)'a' }, true)]
+    [InlineData(
+        "image/gif",
+        new byte[] { (byte)'G', (byte)'I', (byte)'F', (byte)'8', (byte)'9', (byte)'a' },
+        true
+    )]
     [InlineData("image/png", new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, false)]
-    [InlineData("image/jpeg", new byte[] { (byte)'<', (byte)'h', (byte)'t', (byte)'m', (byte)'l' }, false)]
-    [InlineData("image/webp", new byte[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0, 0, 0, 0, (byte)'W', (byte)'E', (byte)'B', (byte)'P' }, true)]
-    [InlineData("image/webp", new byte[] { (byte)'R', (byte)'I', (byte)'F', (byte)'F', 0, 0, 0, 0, (byte)'A', (byte)'V', (byte)'I', (byte)' ' }, false)]
-    [InlineData("application/pdf", new byte[] { (byte)'%', (byte)'P', (byte)'D', (byte)'F' }, false)]
-    public void Signatures_must_match_the_declared_type(string contentType, byte[] head, bool expected) =>
-        Assert.Equal(expected, UploadsValidators.MatchesSignature(contentType, head));
+    [InlineData(
+        "image/jpeg",
+        new byte[] { (byte)'<', (byte)'h', (byte)'t', (byte)'m', (byte)'l' },
+        false
+    )]
+    [InlineData(
+        "image/webp",
+        new byte[]
+        {
+            (byte)'R',
+            (byte)'I',
+            (byte)'F',
+            (byte)'F',
+            0,
+            0,
+            0,
+            0,
+            (byte)'W',
+            (byte)'E',
+            (byte)'B',
+            (byte)'P',
+        },
+        true
+    )]
+    [InlineData(
+        "image/webp",
+        new byte[]
+        {
+            (byte)'R',
+            (byte)'I',
+            (byte)'F',
+            (byte)'F',
+            0,
+            0,
+            0,
+            0,
+            (byte)'A',
+            (byte)'V',
+            (byte)'I',
+            (byte)' ',
+        },
+        false
+    )]
+    [InlineData(
+        "application/pdf",
+        new byte[] { (byte)'%', (byte)'P', (byte)'D', (byte)'F' },
+        false
+    )]
+    public void Signatures_must_match_the_declared_type(
+        string contentType,
+        byte[] head,
+        bool expected
+    ) => Assert.Equal(expected, UploadsValidators.MatchesSignature(contentType, head));
 
     async Task<JsonElement> PresignAsync(HttpClient client, string contentType, long size)
     {
-        using var response = await app.SendAsync(client, "/uploads/presign", new { contentType, size, fileName = "file" });
+        using var response = await app.SendAsync(
+            client,
+            "/uploads/presign",
+            new
+            {
+                contentType,
+                size,
+                fileName = "file",
+            }
+        );
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).Clone();
     }
@@ -115,7 +226,10 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
     async Task<HttpResponseMessage> ConfirmAsync(HttpClient client, Guid assetId) =>
         await app.SendAsync(client, $"/uploads/{assetId}/confirm", new { });
 
-    async Task<string> KeyAsync(Guid assetId) => await app.QueryAsync(async db => (await db.Assets.AsNoTracking().SingleAsync(a => a.Id == assetId)).Key);
+    async Task<string> KeyAsync(Guid assetId) =>
+        await app.QueryAsync(async db =>
+            (await db.Assets.AsNoTracking().SingleAsync(a => a.Id == assetId)).Key
+        );
 
     /// The app pointed at a minimal S3 API (HEAD, ranged GET, PUT, delete) served from memory.
     public sealed class UploadFactory : AppFactory
@@ -169,7 +283,10 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
                     ctx.Response.ContentLength = body.Length;
                     return;
                 }
-                if (ctx.Request.Headers.Range.ToString() is { Length: > 0 } range && range.StartsWith("bytes="))
+                if (
+                    ctx.Request.Headers.Range.ToString() is { Length: > 0 } range
+                    && range.StartsWith("bytes=")
+                )
                 {
                     var bounds = range["bytes=".Length..].Split('-');
                     var from = int.Parse(bounds[0]);
@@ -185,7 +302,8 @@ public sealed class UploadTests : IClassFixture<UploadTests.UploadFactory>
             Url = server.Urls.First();
         }
 
-        public void Store(string key, byte[] body, string contentType) => objects[key] = (body, contentType);
+        public void Store(string key, byte[] body, string contentType) =>
+            objects[key] = (body, contentType);
 
         public async ValueTask DisposeAsync() => await server.DisposeAsync();
     }

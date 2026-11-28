@@ -5,7 +5,11 @@ using StackExchange.Redis;
 namespace CarParker.Infrastructure;
 
 // One atomic counter and expiry per policy/identity, shared by every app process.
-public sealed class RedisFixedWindowRateLimiter(IConnectionMultiplexer redis, string key, int permitLimit) : RateLimiter
+public sealed class RedisFixedWindowRateLimiter(
+    IConnectionMultiplexer redis,
+    string key,
+    int permitLimit
+) : RateLimiter
 {
     const string Script = """
         local count = tonumber(redis.call('GET', KEYS[1]) or '0')
@@ -18,25 +22,42 @@ public sealed class RedisFixedWindowRateLimiter(IConnectionMultiplexer redis, st
         """;
 
     long lastActivity = Stopwatch.GetTimestamp();
-    public override TimeSpan? IdleDuration => Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity));
+    public override TimeSpan? IdleDuration =>
+        Stopwatch.GetElapsedTime(Interlocked.Read(ref lastActivity));
+
     public override RateLimiterStatistics? GetStatistics() => null;
 
     protected override RateLimitLease AttemptAcquireCore(int permitCount)
     {
-        if (permitCount == 0) return new Lease(true, TimeSpan.Zero);
-        Interlocked.Exchange(ref lastActivity, Stopwatch.GetTimestamp());
-        try { return Result(redis.GetDatabase().ScriptEvaluate(Script, [key], [permitCount, permitLimit])); }
-        catch (RedisException) { return new Lease(false, TimeSpan.FromSeconds(1)); }
-    }
-
-    protected override async ValueTask<RateLimitLease> AcquireAsyncCore(int permitCount, CancellationToken cancellationToken)
-    {
-        if (permitCount == 0) return new Lease(true, TimeSpan.Zero);
+        if (permitCount == 0)
+            return new Lease(true, TimeSpan.Zero);
         Interlocked.Exchange(ref lastActivity, Stopwatch.GetTimestamp());
         try
         {
-            var result = await redis.GetDatabase()
-                .ScriptEvaluateAsync(Script, [key], [permitCount, permitLimit]).WaitAsync(cancellationToken);
+            return Result(
+                redis.GetDatabase().ScriptEvaluate(Script, [key], [permitCount, permitLimit])
+            );
+        }
+        catch (RedisException)
+        {
+            return new Lease(false, TimeSpan.FromSeconds(1));
+        }
+    }
+
+    protected override async ValueTask<RateLimitLease> AcquireAsyncCore(
+        int permitCount,
+        CancellationToken cancellationToken
+    )
+    {
+        if (permitCount == 0)
+            return new Lease(true, TimeSpan.Zero);
+        Interlocked.Exchange(ref lastActivity, Stopwatch.GetTimestamp());
+        try
+        {
+            var result = await redis
+                .GetDatabase()
+                .ScriptEvaluateAsync(Script, [key], [permitCount, permitLimit])
+                .WaitAsync(cancellationToken);
             return Result(result);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -53,13 +74,17 @@ public sealed class RedisFixedWindowRateLimiter(IConnectionMultiplexer redis, st
     static Lease Result(RedisResult result)
     {
         var values = (RedisResult[])result!;
-        return new Lease((long)values[0] == 1, TimeSpan.FromMilliseconds(Math.Max(1, (long)values[1])));
+        return new Lease(
+            (long)values[0] == 1,
+            TimeSpan.FromMilliseconds(Math.Max(1, (long)values[1]))
+        );
     }
 
     sealed class Lease(bool acquired, TimeSpan retryAfter) : RateLimitLease
     {
         public override bool IsAcquired => acquired;
         public override IEnumerable<string> MetadataNames => [MetadataName.RetryAfter.Name];
+
         public override bool TryGetMetadata(string metadataName, out object? metadata)
         {
             metadata = metadataName == MetadataName.RetryAfter.Name ? retryAfter : null;

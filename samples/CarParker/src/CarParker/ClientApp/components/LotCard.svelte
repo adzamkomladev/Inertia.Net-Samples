@@ -33,7 +33,8 @@
       <p class="text-muted-foreground text-sm font-medium">{lot.area}</p>
       <h3 class="mt-0.5 text-xl leading-tight font-bold group-hover:underline group-hover:underline-offset-4">{lot.name}</h3>
       <p class="text-muted-foreground mt-1.5 flex items-start gap-1.5 text-sm">
-        <MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {lot.address}
+        <MapPin class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        {lot.address}
       </p>
     </div>
     <div class="shrink-0 text-right">
@@ -46,7 +47,7 @@
   <Availability free={lot.free} total={lot.spots} />
 
   <div class="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
-    {#each lot.spotTypes.filter(t => types[t]) as type (type)}
+    {#each lot.spotTypes.filter((t) => types[t]) as type (type)}
       {@const entry = types[type]!}
       <span class="inline-flex items-center gap-1.5"><entry.icon class="size-4" aria-hidden="true" /> {entry.label}</span>
     {/each}

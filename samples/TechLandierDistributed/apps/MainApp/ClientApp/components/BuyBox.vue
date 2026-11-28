@@ -48,7 +48,12 @@ const buyHref = computed(() => {
 
 const options = computed(() => [
   { value: null as number | null, label: 'Pay in full', amount: money(base.value), note: '+ delivery at checkout' },
-  ...PLAN_COUNTS.map((n) => ({ value: n as number | null, label: `${n} installments`, amount: money(perInstallment(base.value, n)), note: 'every 2 weeks' })),
+  ...PLAN_COUNTS.map((n) => ({
+    value: n as number | null,
+    label: `${n} installments`,
+    amount: money(perInstallment(base.value, n)),
+    note: 'every 2 weeks',
+  })),
 ])
 </script>
 
@@ -67,7 +72,9 @@ const options = computed(() => [
 
     <div class="space-y-1.5">
       <PriceTag :price="product.displayPrice" :compare-at="product.compareAtPrice" :discount-percent="product.discountPercent" size="lg" />
-      <p v-if="product.discountPercent > 0" class="text-muted-foreground text-sm">You save {{ money(product.price - product.displayPrice) }}</p>
+      <p v-if="product.discountPercent > 0" class="text-muted-foreground text-sm">
+        You save {{ money(product.price - product.displayPrice) }}
+      </p>
       <p v-if="!inStock" class="text-destructive text-sm font-medium">Out of stock</p>
       <p v-else-if="lowStock" class="text-warning text-sm font-medium">Only {{ product.stock }} left</p>
       <p v-else class="text-success text-sm font-medium">In stock</p>
@@ -76,11 +83,25 @@ const options = computed(() => [
     <fieldset v-if="inStock" class="space-y-2">
       <legend class="mb-2 text-sm font-medium">How would you like to pay?</legend>
       <label
-        v-for="o in options" :key="String(o.value)"
-        :class="cn('flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring', plan === o.value ? 'border-primary bg-accent/60' : 'hover:bg-muted/60')"
+        v-for="o in options"
+        :key="String(o.value)"
+        :class="
+          cn(
+            'flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+            plan === o.value ? 'border-primary bg-accent/60' : 'hover:bg-muted/60',
+          )
+        "
       >
         <input v-model="plan" type="radio" name="plan" :value="o.value" class="sr-only" />
-        <span :class="cn('flex size-5 shrink-0 items-center justify-center rounded-full border', plan === o.value ? 'border-primary bg-primary text-primary-foreground' : 'border-input')" aria-hidden="true">
+        <span
+          :class="
+            cn(
+              'flex size-5 shrink-0 items-center justify-center rounded-full border',
+              plan === o.value ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+            )
+          "
+          aria-hidden="true"
+        >
           <Check v-if="plan === o.value" class="size-3" :stroke-width="3" />
         </span>
         <span class="font-medium">{{ o.label }}</span>
@@ -91,17 +112,26 @@ const options = computed(() => [
       </label>
       <p class="text-muted-foreground text-xs leading-5">
         <template v-if="plan">
-          Plan total {{ money(planTotal(base)) }}: the price{{ insure ? ' and insurance' : '' }} plus a one-off 5% plan fee ({{ money(planFee(base)) }}),
-          split into {{ plan }} payments {{ PLAN_INTERVAL_DAYS }} days apart. + delivery at checkout (the plan fee applies to it as well). No down payment. Needs a verified account and at most two active plans.
+          Plan total {{ money(planTotal(base)) }}: the price{{ insure ? ' and insurance' : '' }} plus a one-off 5% plan fee ({{
+            money(planFee(base))
+          }}), split into {{ plan }} payments {{ PLAN_INTERVAL_DAYS }} days apart. + delivery at checkout (the plan fee applies to it as
+          well). No down payment. Needs a verified account and at most two active plans.
         </template>
-        <template v-else>Installments add a flat 5% plan fee, paid in equal parts every {{ PLAN_INTERVAL_DAYS }} days. Pick one to see the total.</template>
+        <template v-else
+          >Installments add a flat 5% plan fee, paid in equal parts every {{ PLAN_INTERVAL_DAYS }} days. Pick one to see the
+          total.</template
+        >
       </p>
     </fieldset>
 
     <label v-if="inStock && product.isInsurable" class="flex cursor-pointer items-start gap-3 rounded-lg border p-4">
       <span class="min-w-0 flex-1 text-sm">
-        <span class="block font-medium">Add device insurance <span class="price text-muted-foreground font-normal">+{{ money(premium) }}</span></span>
-        <span class="text-muted-foreground mt-0.5 block text-xs leading-5">12 months against damage, theft or malfunction. A claim pays out {{ money(payout) }}.</span>
+        <span class="block font-medium"
+          >Add device insurance <span class="price text-muted-foreground font-normal">+{{ money(premium) }}</span></span
+        >
+        <span class="text-muted-foreground mt-0.5 block text-xs leading-5"
+          >12 months against damage, theft or malfunction. A claim pays out {{ money(payout) }}.</span
+        >
       </span>
       <Switch v-model="insure" aria-label="Add device insurance" />
     </label>
@@ -114,16 +144,30 @@ const options = computed(() => [
     </div>
 
     <ul class="text-muted-foreground space-y-2.5 border-t pt-4 text-sm">
-      <li v-if="product.warrantyMonths > 0" class="flex items-center gap-2.5"><ShieldCheck class="size-4 shrink-0" aria-hidden="true" /> {{ product.warrantyMonths }}-month warranty, registered when delivered</li>
-      <li class="flex items-center gap-2.5"><Truck class="size-4 shrink-0" aria-hidden="true" /> Delivery fee depends on your zone and shows at checkout</li>
+      <li v-if="product.warrantyMonths > 0" class="flex items-center gap-2.5">
+        <ShieldCheck class="size-4 shrink-0" aria-hidden="true" /> {{ product.warrantyMonths }}-month warranty, registered when delivered
+      </li>
+      <li class="flex items-center gap-2.5">
+        <Truck class="size-4 shrink-0" aria-hidden="true" /> Delivery fee depends on your zone and shows at checkout
+      </li>
     </ul>
 
-    <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="translate-y-full" leave-active-class="transition duration-150 ease-in" leave-to-class="translate-y-full">
-      <div v-if="showBar" class="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+    <Transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="translate-y-full"
+      leave-active-class="transition duration-150 ease-in"
+      leave-to-class="translate-y-full"
+    >
+      <div
+        v-if="showBar"
+        class="bg-background/95 fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
         <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <div class="min-w-0 flex-1">
             <template v-if="plan">
-              <p class="price text-sm font-semibold">{{ plan }} × {{ money(perInstallment(base, plan)) }} <span class="text-muted-foreground font-normal">every 2 weeks</span></p>
+              <p class="price text-sm font-semibold">
+                {{ plan }} × {{ money(perInstallment(base, plan)) }} <span class="text-muted-foreground font-normal">every 2 weeks</span>
+              </p>
               <p class="text-muted-foreground text-xs">Total {{ money(planTotal(base)) }} incl. 5% fee + delivery at checkout</p>
             </template>
             <template v-else>

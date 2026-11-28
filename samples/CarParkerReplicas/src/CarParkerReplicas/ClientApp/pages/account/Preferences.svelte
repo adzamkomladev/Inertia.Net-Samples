@@ -38,11 +38,13 @@
   let busyPlate = $state<string | null>(null)
   const saveVehicles = (next: Vehicle[], busy: string, onSuccess?: () => void) => {
     busyPlate = busy
-    vehiclesForm.transform(() => ({ vehicles: next })).put('/account/vehicles', {
-      preserveScroll: true,
-      onSuccess: () => onSuccess?.(),
-      onFinish: () => (busyPlate = null),
-    })
+    vehiclesForm
+      .transform(() => ({ vehicles: next }))
+      .put('/account/vehicles', {
+        preserveScroll: true,
+        onSuccess: () => onSuccess?.(),
+        onFinish: () => (busyPlate = null),
+      })
   }
   const addVehicle = () => {
     const plate = newVehicle.plate.trim().toUpperCase()
@@ -52,8 +54,16 @@
       adding = false
     })
   }
-  const makeDefault = (plate: string) => saveVehicles(vehicles.map(v => ({ ...v, isDefault: v.plate === plate })), plate)
-  const removeVehicle = (plate: string) => saveVehicles(vehicles.filter(v => v.plate !== plate), plate)
+  const makeDefault = (plate: string) =>
+    saveVehicles(
+      vehicles.map((v) => ({ ...v, isDefault: v.plate === plate })),
+      plate,
+    )
+  const removeVehicle = (plate: string) =>
+    saveVehicles(
+      vehicles.filter((v) => v.plate !== plate),
+      plate,
+    )
 
   const themeItems = [
     { value: 'system', label: 'System' },
@@ -61,36 +71,53 @@
     { value: 'dark', label: 'Dark' },
   ]
 
-  const profileForm = useForm(untrack(() => ({
-    name: profile.name,
-    phone: profile.phone ?? '',
-    avatarAssetId: profile.avatarAssetId,
-  })))
+  const profileForm = useForm(
+    untrack(() => ({
+      name: profile.name,
+      phone: profile.phone ?? '',
+      avatarAssetId: profile.avatarAssetId,
+    })),
+  )
 
-  const prefsForm = useForm('put', '/account/preferences', untrack(() => ({ ...preferences })))
+  const prefsForm = useForm(
+    'put',
+    '/account/preferences',
+    untrack(() => ({ ...preferences })),
+  )
 
   type Flag = 'bookingReminders' | 'emailOnCheckout' | 'emailOnRefund'
   // Switches save the moment they flip and update the page props optimistically; a failure rolls the switch back.
   // Saves run one after another and each sends every switch as it is when the save starts, so a slow earlier save
   // can never land last with an older snapshot and undo a later flip.
-  const flags = () => ({ bookingReminders: prefsForm.bookingReminders, emailOnCheckout: prefsForm.emailOnCheckout, emailOnRefund: prefsForm.emailOnRefund })
+  const flags = () => ({
+    bookingReminders: prefsForm.bookingReminders,
+    emailOnCheckout: prefsForm.emailOnCheckout,
+    emailOnRefund: prefsForm.emailOnRefund,
+  })
   let saving: Promise<void> = Promise.resolve()
   const toggle = (key: Flag, value: boolean) => {
     if (prefsForm[key] === value) return
     prefsForm[key] = value
-    saving = saving.then(() => new Promise<void>((done) => {
-      const sent = flags()
-      router.put('/account/preferences', { ...preferences, ...sent }, {
-        preserveScroll: true,
-        preserveState: true,
-        optimistic: (props: any) => ({ preferences: { ...props.preferences, ...sent } }),
-        onError: () => {
-          prefsForm[key] = !value
-          toast.error('Could not save that setting. It has been put back.')
-        },
-        onFinish: () => done(),
-      })
-    }))
+    saving = saving.then(
+      () =>
+        new Promise<void>((done) => {
+          const sent = flags()
+          router.put(
+            '/account/preferences',
+            { ...preferences, ...sent },
+            {
+              preserveScroll: true,
+              preserveState: true,
+              optimistic: (props: any) => ({ preferences: { ...props.preferences, ...sent } }),
+              onError: () => {
+                prefsForm[key] = !value
+                toast.error('Could not save that setting. It has been put back.')
+              },
+              onFinish: () => done(),
+            },
+          )
+        }),
+    )
   }
 
   const saveProfile = () => profileForm.put('/account/profile')
@@ -107,16 +134,17 @@
   <!-- Profile -->
   <section class="bg-card shadow-card rounded-xl p-5 sm:p-6">
     <h2 class="font-display text-base font-semibold">Profile</h2>
-    <form novalidate class="mt-4 grid gap-4" onsubmit={(event: SubmitEvent) => { event.preventDefault(); saveProfile() }}>
+    <form
+      novalidate
+      class="mt-4 grid gap-4"
+      onsubmit={(event: SubmitEvent) => {
+        event.preventDefault()
+        saveProfile()
+      }}
+    >
       <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-        <ImageUpload
-          bind:value={profileForm.avatarAssetId}
-          label="Avatar"
-          previewClass="size-16 rounded-full object-cover"
-        />
-        <p class="text-muted-foreground text-sm leading-5">
-          Shown next to your bookings. PNG or JPEG up to 5&nbsp;MB.
-        </p>
+        <ImageUpload bind:value={profileForm.avatarAssetId} label="Avatar" previewClass="size-16 rounded-full object-cover" />
+        <p class="text-muted-foreground text-sm leading-5">Shown next to your bookings. PNG or JPEG up to 5&nbsp;MB.</p>
       </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="grid gap-2">
@@ -137,7 +165,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button type="submit" class="w-fit" disabled={profileForm.processing}>
-          {#if profileForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save class="size-4" aria-hidden="true" />{/if}
+          {#if profileForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save
+              class="size-4"
+              aria-hidden="true"
+            />{/if}
           {profileForm.processing ? 'Saving…' : 'Save profile'}
         </Button>
         <p class="text-muted-foreground text-sm">Saves your avatar, name and phone.</p>
@@ -160,15 +191,38 @@
     {#if vehicles.length}
       <ul class="mt-4 grid gap-2">
         {#each vehicles as vehicle (vehicle.plate)}
-          <li class={cn('animate-rise flex min-w-0 items-center gap-2 rounded-xl p-3 sm:gap-3 ring-1 ring-inset transition-[background-color,opacity]', vehicle.isDefault ? 'bg-primary/5 ring-primary/30' : 'ring-border', busyPlate === vehicle.plate && 'opacity-60')}>
+          <li
+            class={cn(
+              'animate-rise flex min-w-0 items-center gap-2 rounded-xl p-3 sm:gap-3 ring-1 ring-inset transition-[background-color,opacity]',
+              vehicle.isDefault ? 'bg-primary/5 ring-primary/30' : 'ring-border',
+              busyPlate === vehicle.plate && 'opacity-60',
+            )}
+          >
             <span class="plate text-base">{vehicle.plate}</span>
             <span class="min-w-0 flex-1 truncate text-sm">{vehicle.label ?? ''}</span>
             {#if vehicle.isDefault}
-              <span class="text-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold"><Star class="size-3.5 fill-current" aria-hidden="true" /> Default</span>
+              <span class="text-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold"
+                ><Star class="size-3.5 fill-current" aria-hidden="true" /> Default</span
+              >
             {:else}
-              <Button variant="ghost" size="xs" class="h-11 min-w-11 justify-center md:h-8 md:min-w-0" disabled={!!busyPlate} aria-label={`Make ${vehicle.plate} the default`} onclick={() => makeDefault(vehicle.plate)}><Star aria-hidden="true" /><span class="hidden sm:inline">Make default</span></Button>
+              <Button
+                variant="ghost"
+                size="xs"
+                class="h-11 min-w-11 justify-center md:h-8 md:min-w-0"
+                disabled={!!busyPlate}
+                aria-label={`Make ${vehicle.plate} the default`}
+                onclick={() => makeDefault(vehicle.plate)}
+                ><Star aria-hidden="true" /><span class="hidden sm:inline">Make default</span></Button
+              >
             {/if}
-            <Button variant="ghost" size="icon-xs" class="hover:text-destructive hover:bg-destructive/10 size-11 md:size-8" disabled={!!busyPlate} aria-label={`Remove ${vehicle.plate}`} onclick={() => removeVehicle(vehicle.plate)}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              class="hover:text-destructive hover:bg-destructive/10 size-11 md:size-8"
+              disabled={!!busyPlate}
+              aria-label={`Remove ${vehicle.plate}`}
+              onclick={() => removeVehicle(vehicle.plate)}
+            >
               {#if busyPlate === vehicle.plate}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Trash2 aria-hidden="true" />{/if}
             </Button>
           </li>
@@ -181,31 +235,63 @@
     {/if}
 
     {#if adding}
-      <form novalidate class="bg-muted/60 animate-rise mt-4 grid gap-3 rounded-xl p-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end" onsubmit={(event: SubmitEvent) => { event.preventDefault(); addVehicle() }}>
+      <form
+        novalidate
+        class="bg-muted/60 animate-rise mt-4 grid gap-3 rounded-xl p-4 sm:grid-cols-[10rem_1fr_auto] sm:items-end"
+        onsubmit={(event: SubmitEvent) => {
+          event.preventDefault()
+          addVehicle()
+        }}
+      >
         <div class="grid gap-2">
           <Label for="vehicle-plate">Plate</Label>
           <!-- svelte-ignore a11y_autofocus -->
-          <Input id="vehicle-plate" bind:value={newVehicle.plate} maxlength="16" required autofocus autocomplete="off" placeholder="ABX 442" class="font-display font-bold tracking-wider uppercase" />
+          <Input
+            id="vehicle-plate"
+            bind:value={newVehicle.plate}
+            maxlength="16"
+            required
+            autofocus
+            autocomplete="off"
+            placeholder="ABX 442"
+            class="font-display font-bold tracking-wider uppercase"
+          />
         </div>
         <div class="grid gap-2">
           <Label for="vehicle-label">Nickname <span class="text-muted-foreground font-normal">(optional)</span></Label>
           <Input id="vehicle-label" bind:value={newVehicle.label} maxlength="40" placeholder="Family car" />
         </div>
         <div class="flex gap-2">
-          <Button variant="ghost" onclick={() => { adding = false; newVehicle.reset(); vehiclesForm.clearErrors() }}>Cancel</Button>
+          <Button
+            variant="ghost"
+            onclick={() => {
+              adding = false
+              newVehicle.reset()
+              vehiclesForm.clearErrors()
+            }}>Cancel</Button
+          >
           <Button type="submit" disabled={!newVehicle.plate.trim() || !!busyPlate}>
             {#if busyPlate}<Loader2 class="animate-spin" aria-hidden="true" />{/if} Save
           </Button>
         </div>
       </form>
     {/if}
-    {#if vehiclesForm.errors.vehicles}<p class="text-destructive animate-rise mt-3 text-sm" role="alert">{vehiclesForm.errors.vehicles}</p>{/if}
+    {#if vehiclesForm.errors.vehicles}<p class="text-destructive animate-rise mt-3 text-sm" role="alert">
+        {vehiclesForm.errors.vehicles}
+      </p>{/if}
   </section>
 
   <!-- Preferences -->
   <section class="bg-card shadow-card rounded-xl p-5 sm:p-6">
     <h2 class="font-display text-base font-semibold">Preferences</h2>
-    <form novalidate class="mt-4 grid gap-5" onsubmit={(event: SubmitEvent) => { event.preventDefault(); savePrefs() }}>
+    <form
+      novalidate
+      class="mt-4 grid gap-5"
+      onsubmit={(event: SubmitEvent) => {
+        event.preventDefault()
+        savePrefs()
+      }}
+    >
       <div class="grid gap-2">
         <Label for="theme">Theme</Label>
         <Select id="theme" items={themeItems} bind:value={prefsForm.theme} ariaLabel="Theme" class="w-full sm:w-48" />
@@ -213,7 +299,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button type="submit" class="w-fit" disabled={prefsForm.processing}>
-          {#if prefsForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save class="size-4" aria-hidden="true" />{/if}
+          {#if prefsForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save
+              class="size-4"
+              aria-hidden="true"
+            />{/if}
           {prefsForm.processing ? 'Saving…' : 'Save theme'}
         </Button>
         <p class="text-muted-foreground text-sm">Saves the theme only.</p>
@@ -223,11 +312,14 @@
     <fieldset class="mt-6 grid gap-3 border-t pt-5" aria-describedby="email-settings-hint">
       <legend class="float-left w-full text-sm font-semibold">E-mail and reminders</legend>
       <p id="email-settings-hint" class="text-muted-foreground -mt-2 text-sm">Each switch saves as soon as you flip it.</p>
-      {#each [['bookingReminders', 'Booking reminders', 'A nudge before each window starts.'],
-              ['emailOnCheckout', 'E-mail on check-out', 'A receipt when a session ends on your spot.'],
-              ['emailOnRefund', 'Refund e-mails', 'Decisions and payouts on your refund requests.']] as [key, label, description]}
+      {#each [['bookingReminders', 'Booking reminders', 'A nudge before each window starts.'], ['emailOnCheckout', 'E-mail on check-out', 'A receipt when a session ends on your spot.'], ['emailOnRefund', 'Refund e-mails', 'Decisions and payouts on your refund requests.']] as [key, label, description]}
         <label class="flex min-h-11 cursor-pointer items-start gap-3 py-1">
-          <Switch id={key} checked={prefsForm[key as Flag]} onCheckedChange={(value: boolean) => toggle(key as Flag, value)} class="mt-0.5" />
+          <Switch
+            id={key}
+            checked={prefsForm[key as Flag]}
+            onCheckedChange={(value: boolean) => toggle(key as Flag, value)}
+            class="mt-0.5"
+          />
           <span>
             <span class="text-sm font-medium">{label}</span>
             <span class="text-muted-foreground block text-sm">{description}</span>

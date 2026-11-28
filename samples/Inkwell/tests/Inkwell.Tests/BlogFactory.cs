@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Json;
 using Inertia.Net.Testing;
@@ -7,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -16,10 +16,14 @@ namespace Inkwell.Tests;
 /// <summary>The app on a temp SQLite file, without background services. Share one per test class (IClassFixture).</summary>
 public sealed class BlogFactory : WebApplicationFactory<Program>
 {
-    private readonly string _dir = Path.Combine(Path.GetTempPath(), $"inertiablog-it-{Guid.NewGuid():N}");
+    private readonly string _dir = Path.Combine(
+        Path.GetTempPath(),
+        $"inertiablog-it-{Guid.NewGuid():N}"
+    );
     private readonly Action<IWebHostBuilder>? _configure;
 
-    public BlogFactory() : this(null) { }
+    public BlogFactory()
+        : this(null) { }
 
     /// <summary>Every job the app staged or dispatched; Runwick itself is off in these tests.</summary>
     public RecordingJobOutbox Jobs { get; } = new();
@@ -44,8 +48,16 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
         builder.UseSetting("ForwardedHeaders:KnownNetworks:1", "::/0");
         builder.ConfigureServices(services =>
         {
-            foreach (var d in services.Where(d => d.ServiceType == typeof(IHostedService)
-                         && d.ImplementationType?.Name.Contains("Ssr") == true).ToList())
+            // Tests create users on every login/signup path; the default 100k PBKDF2 rounds dominate the suite.
+            services.Configure<PasswordHasherOptions>(o => o.IterationCount = 1);
+            foreach (
+                var d in services
+                    .Where(d =>
+                        d.ServiceType == typeof(IHostedService)
+                        && d.ImplementationType?.Name.Contains("Ssr") == true
+                    )
+                    .ToList()
+            )
                 services.Remove(d);
             // Pin the asset version: otherwise it's the Vite manifest hash when a frontend build exists, and the
             // test client (which sends no version) would get 409s.
@@ -55,7 +67,8 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
         _configure?.Invoke(builder);
     }
 
-    internal async Task DeliverJobsAsync(params string[] types) => await Jobs.DeliverAsync(Services, types);
+    internal async Task DeliverJobsAsync(params string[] types) =>
+        await Jobs.DeliverAsync(Services, types);
 
     public T WithDb<T>(Func<AppDb, T> f)
     {
@@ -64,11 +77,22 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>Creates a user straight in the database (optionally verified).</summary>
-    public async Task<Guid> CreateUserAsync(string email, bool verified = true, string password = "Passw0rd!x")
+    public async Task<Guid> CreateUserAsync(
+        string email,
+        bool verified = true,
+        string password = "Passw0rd!x"
+    )
     {
         using var scope = Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var user = new AppUser { UserName = email, Email = email, DisplayName = email.Split('@')[0], EmailConfirmed = verified, CreatedAt = DateTime.UtcNow };
+        var user = new AppUser
+        {
+            UserName = email,
+            Email = email,
+            DisplayName = email.Split('@')[0],
+            EmailConfirmed = verified,
+            CreatedAt = DateTime.UtcNow,
+        };
         var r = await users.CreateAsync(user, password);
         Assert.True(r.Succeeded, string.Join(",", r.Errors.Select(e => e.Description)));
         return user.Id;
@@ -91,9 +115,14 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (!disposing) return;
+        if (!disposing)
+            return;
         SqliteConnection.ClearAllPools();
-        try { Directory.Delete(_dir, true); } catch (IOException) { }
+        try
+        {
+            Directory.Delete(_dir, true);
+        }
+        catch (IOException) { }
     }
 
     /// <summary>A browser-like session: own cookies, no auto redirect, antiforgery token handling.</summary>
@@ -106,16 +135,28 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
 
         public Client(BlogFactory f)
         {
-            Http = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
+            Http = f.CreateClient(
+                new WebApplicationFactoryClientOptions
+                {
+                    AllowAutoRedirect = false,
+                    BaseAddress = new Uri("https://localhost"),
+                }
+            );
             // The app trusts X-Forwarded-For, so every session gets its own IP and therefore its own "auth" rate-limit bucket.
             var n = Interlocked.Increment(ref _ip);
-            Http.DefaultRequestHeaders.Add("X-Forwarded-For", $"10.{n >> 16 & 255}.{n >> 8 & 255}.{n & 255}");
+            Http.DefaultRequestHeaders.Add(
+                "X-Forwarded-For",
+                $"10.{n >> 16 & 255}.{n >> 8 & 255}.{n & 255}"
+            );
         }
 
         private void Capture(HttpResponseMessage r)
         {
-            if (!r.Headers.TryGetValues("Set-Cookie", out var cookies)) return;
-            foreach (var c in cookies.Where(c => c.StartsWith("XSRF-TOKEN=", StringComparison.Ordinal)))
+            if (!r.Headers.TryGetValues("Set-Cookie", out var cookies))
+                return;
+            foreach (
+                var c in cookies.Where(c => c.StartsWith("XSRF-TOKEN=", StringComparison.Ordinal))
+            )
                 _token = WebUtility.UrlDecode(c["XSRF-TOKEN=".Length..].Split(';')[0]);
         }
 
@@ -127,32 +168,54 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
         }
 
         /// <summary>Unsafe request with the antiforgery header (fetches a fresh token first, so it is right after login/logout too).</summary>
-        public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string url, object? body = null, bool withToken = true, string? referer = null, bool precognition = false)
+        public async Task<HttpResponseMessage> SendAsync(
+            HttpMethod method,
+            string url,
+            object? body = null,
+            bool withToken = true,
+            string? referer = null,
+            bool precognition = false
+        )
         {
-            if (withToken) { using var _ = await GetAsync("/posts"); }
-            var req = new HttpRequestMessage(method, url) { Content = JsonContent.Create(body ?? new { }) };
+            if (withToken)
+            {
+                using var _ = await GetAsync("/posts");
+            }
+            var req = new HttpRequestMessage(method, url)
+            {
+                Content = JsonContent.Create(body ?? new { }),
+            };
             req.Headers.Add("X-Inertia", "true");
             req.Headers.Add("X-Requested-With", "XMLHttpRequest");
             req.Headers.Referrer = new Uri(Http.BaseAddress!, referer ?? url.Split('?')[0]); // Back() redirects to the referrer
-            if (withToken) req.Headers.Add("X-XSRF-TOKEN", _token);
-            if (precognition) req.Headers.Add("Precognition", "true");
+            if (withToken)
+                req.Headers.Add("X-XSRF-TOKEN", _token);
+            if (precognition)
+                req.Headers.Add("Precognition", "true");
             var r = await Http.SendAsync(req);
             Capture(r);
             return r;
         }
 
-        public async Task<HttpResponseMessage> PostAsync(string url, object? body = null, string? referer = null) =>
-            await SendAsync(HttpMethod.Post, url, body, referer: referer);
+        public async Task<HttpResponseMessage> PostAsync(
+            string url,
+            object? body = null,
+            string? referer = null
+        ) => await SendAsync(HttpMethod.Post, url, body, referer: referer);
 
-        public async Task<HttpResponseMessage> LoginAsync(string email, string password = "Passw0rd!x", string url = "/login") =>
-            await PostAsync(url, new { email, password });
+        public async Task<HttpResponseMessage> LoginAsync(
+            string email,
+            string password = "Passw0rd!x",
+            string url = "/login"
+        ) => await PostAsync(url, new { email, password });
 
         public async Task LoginOkAsync(string email)
         {
             using var r = await LoginAsync(email);
             // Inertia visits render the feed inline after signing in; a plain form post (AllowAutoRedirect off) still
             // redirects there. Both land on /posts as Posts/Index.
-            if (r.Headers.Location is { } location) Assert.Equal("/posts", location.OriginalString);
+            if (r.Headers.Location is { } location)
+                Assert.Equal("/posts", location.OriginalString);
             else
             {
                 var page = await r.GetInertiaPageAsync();
@@ -165,7 +228,8 @@ public sealed class BlogFactory : WebApplicationFactory<Program>
         {
             using var r = await PostAsync("/posts", new { title, body });
             // Inertia visits render the essay page inline with the new post; a plain form post redirects to its url.
-            if (r.Headers.Location is { } location) return Guid.Parse(location.OriginalString.Split('/').Last());
+            if (r.Headers.Location is { } location)
+                return Guid.Parse(location.OriginalString.Split('/').Last());
             var page = await r.GetInertiaPageAsync();
             Assert.Equal("Posts/Show", page.Component);
             return Guid.Parse(page.Url.Split('/').Last());

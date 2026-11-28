@@ -4,11 +4,14 @@ import { useMounted } from '@vueuse/core'
 
 const props = defineProps<{ iso: string }>()
 
-const absolute = computed(() =>
-  new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(props.iso)))
+const absolute = computed(() => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(props.iso)))
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60],
+  ['month', 2_592_000],
+  ['week', 604_800],
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
 ]
 
 // Absolute on the server and first client render (hydration-safe); relative after mount for < ~3 months.

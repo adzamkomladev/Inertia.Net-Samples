@@ -23,14 +23,17 @@ public static class InstallmentStatuses
 public sealed class PayPlan
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
+
     /// One plan per order: BNPL covers the whole order or nothing.
     public Guid OrderId { get; set; }
     public Order Order { get; set; } = null!;
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
+
     /// 3, 6 or 12 installments, 14 days apart.
     public int InstallmentCount { get; set; }
     public decimal AmountPerInstallment { get; set; }
+
     /// Fee baked into the schedule: Pricing.BnplFeePercent of the order total.
     public decimal FeeTotal { get; set; }
     public string Status { get; set; } = PayPlanStatuses.Active;
@@ -52,11 +55,48 @@ public sealed class Installment
     public string Status { get; set; } = InstallmentStatuses.Due;
 }
 
-public sealed record InstallmentRow(Guid Id, int Number, decimal Amount, DateOnly DueDate, string Status, DateTime? PaidAt);
-public sealed record PlanView(Guid Id, int InstallmentCount, decimal AmountPerInstallment, decimal FeeTotal, string Status, DateTime StartedAt, DateTime? CompletedAt, string OrderNumber, string ProductName, List<InstallmentRow> Installments);
-public sealed record CreditState(int PlanCount, bool Blocked);
-public sealed record AdminPlanRow(
-    Guid Id, string Status, int InstallmentCount, decimal AmountPerInstallment, decimal FeeTotal, DateTime StartedAt, DateTime? CompletedAt,
-    string OrderNumber, string Customer, string Email, int Overdue, int Unpaid);
+public sealed record InstallmentRow(
+    Guid Id,
+    int Number,
+    decimal Amount,
+    DateOnly DueDate,
+    string Status,
+    DateTime? PaidAt
+);
 
-public sealed record AdminPlanDetail(string OrderNumber, string Customer, string Email, PlanView Plan);
+public sealed record PlanView(
+    Guid Id,
+    int InstallmentCount,
+    decimal AmountPerInstallment,
+    decimal FeeTotal,
+    string Status,
+    DateTime StartedAt,
+    DateTime? CompletedAt,
+    string OrderNumber,
+    string ProductName,
+    List<InstallmentRow> Installments
+);
+
+public sealed record CreditState(int PlanCount, bool Blocked);
+
+public sealed record AdminPlanRow(
+    Guid Id,
+    string Status,
+    int InstallmentCount,
+    decimal AmountPerInstallment,
+    decimal FeeTotal,
+    DateTime StartedAt,
+    DateTime? CompletedAt,
+    string OrderNumber,
+    string Customer,
+    string Email,
+    int Overdue,
+    int Unpaid
+);
+
+public sealed record AdminPlanDetail(
+    string OrderNumber,
+    string Customer,
+    string Email,
+    PlanView Plan
+);

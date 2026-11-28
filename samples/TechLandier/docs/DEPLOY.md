@@ -8,7 +8,7 @@ The image runs the web app, server-side rendering (Node in the image, started by
 listens on **8080**, answers **`/health`**, and keeps Data Protection keys and captured mail on a volume at
 **`/data`**. EF Core migrations run on every boot.
 
-Run **one app instance**: the crons and SignalR assume a single replica.
+Run **one app instance** by default: the crons and the raw SignalR hub assume a single replica. Live props already use the PostgreSQL backplane, so that stream can span replicas; the raw toasts need a SignalR backplane.
 
 ## Two ways to deploy
 
@@ -41,7 +41,7 @@ docker compose up -d --build
 ```
 
 `docker-compose.override.yml` publishes the app on `${APP_PORT:-8080}`; the database is external. Put Caddy, nginx or
-Traefik in front for TLS and WebSocket upgrades (`/realtime`).
+Traefik in front for TLS and WebSocket upgrades (`/realtime`). Disable response buffering for `/inertia-live`: it is a long-lived Server-Sent Events stream.
 
 Image only, against an existing database:
 
@@ -137,7 +137,7 @@ Upgrading from the custom outbox: the `DropLegacyJobs` migration drops the old `
 it at deploy time is discarded (drain it first if that matters). The `EmailPromos` preference was only ever stored inside
 the user's JSON preferences, so it needs no column change; existing values are ignored.
 
-Realtime sends are Runwick jobs on the `events` queue and retry like any other job. Keep consumers enabled in a single-instance deployment. Consumers in another process require a SignalR backplane to reach web clients. The queue does not provide cross-process SignalR delivery. Events can be duplicated or reordered; clients must reload authoritative state on reconnect. Multiple web replicas require that backplane.
+Realtime sends are Runwick jobs on the `events` queue and retry like any other job. Live props publish through the PostgreSQL backplane, so a worker or another web instance reaches every SSE stream without sticky sessions. The raw `/realtime` toasts still need a SignalR backplane when several web instances run. Events can be duplicated or reordered; clients reload authoritative state on reconnect.
 
 Run recurring schedules on one designated process (CRON_ENABLED=false elsewhere). Keep periodic maintenance schedules; use queued jobs for event-driven work. `Cron:<name>` overrides (UTC) are read only when a Runwick schedule is first registered; after that the stored schedule wins, so an existing deployment keeps its old cron expression until you change it in the dashboard. The same drift applies to the schedule set itself: the removed `prune-jobs` schedule stays in an existing Runwick store until you delete it in the dashboard (it is no longer registered, so it will not run). Optional schedule overrides belong in deployment settings rather than .env.example.
 

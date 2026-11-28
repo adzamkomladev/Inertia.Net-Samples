@@ -5,7 +5,13 @@ export default function Create() {
     <>
       <div>
         <h1 className="sr-only">New post</h1>
-        <PostForm initial={{ title: '', body: '', coverUrl: null }} method="post" action="/posts" submitLabel="Publish" cancelHref="/posts" />
+        <PostForm
+          initial={{ title: '', body: '', coverUrl: null }}
+          method="post"
+          action="/posts"
+          submitLabel="Publish"
+          cancelHref="/posts"
+        />
       </div>
     </>
   )

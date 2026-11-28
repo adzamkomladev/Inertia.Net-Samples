@@ -22,7 +22,10 @@ public sealed class QueryDisabledTests(QueryDisabledAppFactory app)
         var links = await app.PageAsync(client, "/features/navigation/links");
         Assert.False(links.Prop("queryMethod")!.GetValue<bool>());
 
-        using var response = await client.InertiaGetAsync("/features/navigation/query-visits", AppFactory.Version);
+        using var response = await client.InertiaGetAsync(
+            "/features/navigation/query-visits",
+            AppFactory.Version
+        );
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

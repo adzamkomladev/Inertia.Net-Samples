@@ -14,11 +14,20 @@ public sealed class CacheInvalidationTests(AppFactory app) : IClassFixture<AppFa
         var store = scope.ServiceProvider.GetRequiredService<IInertiaCacheStore>();
         var key = new InertiaCacheKey(InertiaCacheEntryKind.Prop, "catalog:probe");
 
-        await cache.SetPropAsync("catalog:probe", new { name = "probe" }, TimeSpan.FromMinutes(1), tags: [StoreCache.Catalog]);
+        await cache.SetPropAsync(
+            "catalog:probe",
+            new { name = "probe" },
+            TimeSpan.FromMinutes(1),
+            tags: [StoreCache.Catalog]
+        );
         Assert.NotNull(await store.GetAsync(key, CancellationToken.None));
 
-        var created = await scope.ServiceProvider.GetRequiredService<AdminService>()
-            .CreateCategoryAsync(new CategoryInput("Cache probe", "probe", "Package", true), CancellationToken.None);
+        var created = await scope
+            .ServiceProvider.GetRequiredService<AdminService>()
+            .CreateCategoryAsync(
+                new CategoryInput("Cache probe", "probe", "Package", true),
+                CancellationToken.None
+            );
         Assert.NotNull(created);
 
         Assert.Null(await store.GetAsync(key, CancellationToken.None));

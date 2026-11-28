@@ -18,10 +18,11 @@ The hosted demos run the single-application samples. Demo accounts use `@yopmail
 
 ## Inertia.Net features in the samples
 
-All samples run **Inertia.Net 1.9.5** with the `@inertiajs/*` 3.11 clients.
+All samples run **Inertia.Net 1.10.1** with the `@inertiajs/*` 3.11 clients.
 
-- **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, big integers,
-  live props over SignalR, and Precognition, with backend and opt-in Playwright suites.
+- **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, per-response big
+  integers, timeouts, server caching, both live transports (SSE by default, SignalR at `/inertia-live/signalr`), and
+  Precognition, with backend and opt-in Playwright suites.
 - `Scroll` with keyset cursors and infinite-scroll components on feeds, catalogs, lots and profiles.
 - **MongoDB pagination (1.9)**: CarParker and CarParkerReplicas page `Find` queries with `Inertia.Net.MongoDB`
   `ToPageAsync`; the lots grid and every admin/guard/insurance pager use the same `Page<T>` metadata.
@@ -32,10 +33,17 @@ All samples run **Inertia.Net 1.9.5** with the `@inertiajs/*` 3.11 clients.
   loaders reuse the request's instance while parallel and stale-while-revalidate loaders get their own scope.
 - `UseInertiaRedirects()` sends Inertia visits to login/verify like browser navigations (303 after unsafe methods).
 - `Defer`, grouped and parallel deferred props, and `Cache` with `StaleFor` for dashboard analytics.
-- **Live props (1.6)**: dashboards, notification badges and order timelines mark listeners with
-  `InertiaProp.Live(...)` and refresh over the `Inertia.Net.Live.SignalR` transport at `/inertia-live`;
-  the durable queue publishes after each write, and the raw `/realtime` hubs keep the toast wording
-  plus storefront `Scroll`-prop pulses (see the per-sample CONTRACT.md for each channel).
+- **Live props (1.10)**: dashboards, notification badges and order timelines mark listeners with
+  `InertiaProp.Live(...)`. Inkwell and TechLandier use the **SSE** transport (no client library); TechLandier adds
+  the **PostgreSQL LISTEN/NOTIFY backplane**, so a Runwick job's publish reaches every instance. KitchenSink exposes
+  both SSE and SignalR, and the distributed samples keep SignalR on their Redis backplane. The durable queue
+  publishes after each write, and the raw `/realtime` hubs keep the toast wording plus storefront `Scroll`-prop
+  pulses (see the per-sample CONTRACT.md for each channel).
+- **1.10 feature pass**: `.Timeout(...)`, `BroadcastPropsAsync`, per-response `.PreserveBigIntegers(bool)`,
+  `Props.CacheMaxBytes`, `Pagination.MaxPage`, `State.RememberPartialReloads`, `Vite.PageModule`,
+  `Vite.StartDevServer`, DevTools `ExcludePaths`, projected Mongo pages and page-file assertions in tests.
+- **Tooling**: CSharpier for C#, React/Svelte type-check with `tsrs`, Vue with TypeScript 6 + `vue-tsc`, and
+  oxlint/oxfmt in every frontend (no ESLint/Prettier).
 - `IInertiaCache` tag invalidation after the mutations that change cached props.
 - A shared `IInertiaCacheStore` in Redis across replicas (CarParkerReplicas and TechLandierDistributed).
 - SSR with cached renders, stale-while-revalidate and a multi-server SSR pool (TechLandierDistributed).
@@ -56,6 +64,7 @@ omit `--volumes` to preserve data.
 ## Docs
 
 - [Container images: Alpine, multi-stage and the smallest safe runtime](docs/CONTAINER_IMAGES.md)
+- [Inertia.Net 1.10.1 upgrade: SSE, PostgreSQL backplane and tooling](docs/INERTIA_1_10_UPGRADE.md)
 - [Inertia.Net 1.9.2 upgrade: Mongo pagination, typed pages and routes](docs/INERTIA_1_9_UPGRADE.md)
 - [Inertia.Net 1.6.0 upgrade: live props](docs/INERTIA_1_6_UPGRADE.md)
 - [Inertia.Net 1.6.3 upgrade: EF Core pagination](docs/INERTIA_1_6_3_UPGRADE.md)

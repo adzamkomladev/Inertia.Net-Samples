@@ -9,6 +9,6 @@ public static class OrderUtils
     /// Unguessable tracking token for guest order pages; fits Order.AccessToken (24).
     public static string NewAccessToken() => Token(11);
 
-    static string Token(int bytes) => Convert.ToHexString(RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
-
+    static string Token(int bytes) =>
+        Convert.ToHexString(RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
 }

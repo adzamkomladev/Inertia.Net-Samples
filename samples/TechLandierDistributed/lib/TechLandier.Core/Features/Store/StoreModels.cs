@@ -25,19 +25,42 @@ public sealed record ProductCard(
     int SoldCount,
     decimal RatingAvg,
     int RatingCount,
-    string? ImageUrl)
+    string? ImageUrl
+)
 {
     public bool InStock => Stock > 0;
-    public int Savings => CompareAtPrice is { } was && was > DisplayPrice ? (int)Math.Round(was - DisplayPrice) : 0;
+    public int Savings =>
+        CompareAtPrice is { } was && was > DisplayPrice ? (int)Math.Round(was - DisplayPrice) : 0;
 }
 
-public sealed record CategoryTile(Guid Id, string Slug, string Name, string Tagline, string Icon, int Count);
+public sealed record CategoryTile(
+    Guid Id,
+    string Slug,
+    string Name,
+    string Tagline,
+    string Icon,
+    int Count
+);
 
-public sealed record ZoneRow(Guid Id, string Name, decimal Fee, string EtaText, bool AllowPayOnDelivery);
+public sealed record ZoneRow(
+    Guid Id,
+    string Name,
+    decimal Fee,
+    string EtaText,
+    bool AllowPayOnDelivery
+);
 
 public sealed record SpecRow(string Label, string Value);
 
-public sealed record ReviewItem(Guid Id, string AuthorName, int Rating, string? Title, string Body, DateTime CreatedAt, bool VerifiedPurchase);
+public sealed record ReviewItem(
+    Guid Id,
+    string AuthorName,
+    int Rating,
+    string? Title,
+    string Body,
+    DateTime CreatedAt,
+    bool VerifiedPurchase
+);
 
 public sealed record ProductDetail(
     Guid Id,
@@ -63,21 +86,32 @@ public sealed record ProductDetail(
     int RatingCount,
     string? ImageUrl,
     List<SpecRow> Specs,
-    List<string> Images)
+    List<string> Images
+)
 {
     public bool HasDiscount => DiscountPercent > 0;
-    public string? SavingsLabel => HasDiscount ? $"{Show(Price - DisplayPrice)} off ({DiscountPercent}%)" : null;
+    public string? SavingsLabel =>
+        HasDiscount ? $"{Show(Price - DisplayPrice)} off ({DiscountPercent}%)" : null;
 }
 
 /// Query-string filters of the catalogue; Sort is n/new (newest), chigh (price high to low) or hlow (price low to high).
-public sealed record ProductQuery(string? Q, string? Category, decimal? Min, decimal? Max, bool? InStock, string? Sort, int? Page)
+public sealed record ProductQuery(
+    string? Q,
+    string? Category,
+    decimal? Min,
+    decimal? Max,
+    bool? InStock,
+    string? Sort,
+    int? Page
+)
 {
     /// The canonical sort key, or null for an unknown one.
-    public string? SortKey => Sort switch
-    {
-        null or "" or "n" or "new" => "new",
-        "chigh" => "chigh",
-        "hlow" => "hlow",
-        _ => null,
-    };
+    public string? SortKey =>
+        Sort switch
+        {
+            null or "" or "n" or "new" => "new",
+            "chigh" => "chigh",
+            "hlow" => "hlow",
+            _ => null,
+        };
 }

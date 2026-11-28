@@ -13,7 +13,8 @@ public sealed class EmailAndReceiptTests(AppFactory app) : IClassFixture<AppFact
         using var booking = await app.BookAsync(client, lot, spots[0], start, start.AddHours(2));
         var id = await AppFactory.BookingIdOfAsync(booking);
         using (await app.PayBookingAsync(client, id)) { }
-        if (cancel) using (await app.CancelBookingAsync(client, id)) { }
+        if (cancel)
+            using (await app.CancelBookingAsync(client, id)) { }
         return id;
     }
 
@@ -43,7 +44,9 @@ public sealed class EmailAndReceiptTests(AppFactory app) : IClassFixture<AppFact
         Assert.Equal(HttpStatusCode.OK, asAdmin.StatusCode);
         using var asStranger = await stranger.GetAsync($"/account/bookings/{id}/receipt.pdf");
         Assert.Equal(HttpStatusCode.Forbidden, asStranger.StatusCode);
-        using var strangerRefund = await stranger.GetAsync($"/account/bookings/{id}/refund-receipt.pdf");
+        using var strangerRefund = await stranger.GetAsync(
+            $"/account/bookings/{id}/refund-receipt.pdf"
+        );
         Assert.Equal(HttpStatusCode.Forbidden, strangerRefund.StatusCode);
         using var missing = await owner.GetAsync($"/account/bookings/{Guid.NewGuid()}/receipt.pdf");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
@@ -58,18 +61,31 @@ public sealed class EmailAndReceiptTests(AppFactory app) : IClassFixture<AppFact
         Assert.Equal(HttpStatusCode.NotFound, none.StatusCode);
 
         var cancelled = await PaidBookingAsync(client, cancel: true);
-        using var refund = await client.GetAsync($"/account/bookings/{cancelled}/refund-receipt.pdf");
+        using var refund = await client.GetAsync(
+            $"/account/bookings/{cancelled}/refund-receipt.pdf"
+        );
         Assert.Equal(HttpStatusCode.OK, refund.StatusCode);
         Assert.Equal("application/pdf", refund.Content.Headers.ContentType?.MediaType);
         Assert.StartsWith("refund-receipt-", refund.Content.Headers.ContentDisposition?.FileName);
-        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(await refund.Content.ReadAsByteArrayAsync(), 0, 4));
+        Assert.Equal(
+            "%PDF",
+            System.Text.Encoding.ASCII.GetString(await refund.Content.ReadAsByteArrayAsync(), 0, 4)
+        );
     }
 
     [Fact]
     public void Plain_text_formats_money_as_currency()
     {
         var c = new EmailContext("CarParker", "https://parking.example.com");
-        var mail = Emails.RefundPaid(c, "a@example.com", "Ada Lovelace", 123_456, Guid.Parse("01900000-0000-7000-8000-000000000001"), c.Url("/account/payments"), c.Url("/x.pdf"));
+        var mail = Emails.RefundPaid(
+            c,
+            "a@example.com",
+            "Ada Lovelace",
+            123_456,
+            Guid.Parse("01900000-0000-7000-8000-000000000001"),
+            c.Url("/account/payments"),
+            c.Url("/x.pdf")
+        );
         Assert.Contains("$1,234.56", mail.Text);
         Assert.Contains("$1,234.56", mail.Html);
         Assert.DoesNotContain("123456c", mail.Text);
@@ -84,7 +100,11 @@ public sealed class EmailAndReceiptTests(AppFactory app) : IClassFixture<AppFact
             Assert.False(string.IsNullOrWhiteSpace(mail.Text), name);
             Assert.Contains("display:none", mail.Html);
             foreach (Match m in Regex.Matches(mail.Html, "href=\"([^\"]*)\""))
-                Assert.True(m.Groups[1].Value.StartsWith("https://") || m.Groups[1].Value.StartsWith("mailto:"), $"{name}: {m.Groups[1].Value}");
+                Assert.True(
+                    m.Groups[1].Value.StartsWith("https://")
+                        || m.Groups[1].Value.StartsWith("mailto:"),
+                    $"{name}: {m.Groups[1].Value}"
+                );
             foreach (Match m in Regex.Matches(mail.Text, @"(?<![\w/])(/account\S*)"))
                 Assert.Fail($"{name} has a relative link in plain text: {m.Value}");
             Assert.Contains("https://", mail.Text);
@@ -100,7 +120,10 @@ public sealed class EmailAndReceiptTests(AppFactory app) : IClassFixture<AppFact
         using var html = await client.GetAsync("/dev/emails/refund-paid");
         Assert.Contains("$12.50", await html.Content.ReadAsStringAsync());
         using var text = await client.GetAsync("/dev/emails/refund-paid?format=text");
-        Assert.StartsWith("text/plain", text.Content.Headers.ContentType?.MediaType ?? "text/plain");
+        Assert.StartsWith(
+            "text/plain",
+            text.Content.Headers.ContentType?.MediaType ?? "text/plain"
+        );
         using var missing = await client.GetAsync("/dev/emails/nope");
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }

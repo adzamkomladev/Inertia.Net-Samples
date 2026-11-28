@@ -134,8 +134,7 @@ const maps: Record<string, Record<string, StatusLook>> = {
   rider,
 }
 
-const humanize = (value: string) =>
-  value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+const humanize = (value: string) => value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
 /** Resolve label + tone for any status; unknown values fall back to a neutral chip. */
 export function statusLook(kind: string | undefined, status: string): StatusLook {

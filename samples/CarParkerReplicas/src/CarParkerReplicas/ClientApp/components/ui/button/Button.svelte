@@ -17,7 +17,18 @@
     [key: string]: any
   }
 
-  let { variant = 'default', size = 'default', class: className, href, prefetch, cacheFor, type = 'button', disabled, children, ...rest }: Props = $props()
+  let {
+    variant = 'default',
+    size = 'default',
+    class: className,
+    href,
+    prefetch,
+    cacheFor,
+    type = 'button',
+    disabled,
+    children,
+    ...rest
+  }: Props = $props()
   const classes = $derived(cn(buttonVariants({ variant, size }), className))
 </script>
 

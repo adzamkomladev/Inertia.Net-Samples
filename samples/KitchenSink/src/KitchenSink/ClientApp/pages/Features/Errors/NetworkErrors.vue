@@ -10,10 +10,7 @@ import { addToast } from '@/composables/useFlashToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Error Handling' },
-    { title: 'Network Errors' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Error Handling' }, { title: 'Network Errors' }];
 
 const eventLog = ref<string[]>([]);
 const interceptEnabled = ref(false);
@@ -34,10 +31,7 @@ function toggleIntercept() {
         removeListener = router.on('networkError', (event) => {
             event.preventDefault();
             log(`Intercepted network error, default behavior prevented`);
-            addToast(
-                'Network error intercepted. Default behavior was prevented.',
-                'warning',
-            );
+            addToast('Network error intercepted. Default behavior was prevented.', 'warning');
         });
         interceptEnabled.value = true;
         log('Global networkError listener registered');
@@ -60,8 +54,7 @@ onUnmounted(() => {
                 controller="app/Http/Controllers/Feature/NetworkErrorController.php#L35"
             >
                 Handle network failures with
-                <code class="text-xs">onNetworkError</code> callback and
-                <code class="text-xs">router.on('networkError')</code>.
+                <code class="text-xs">onNetworkError</code> callback and <code class="text-xs">router.on('networkError')</code>.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -83,8 +76,7 @@ onUnmounted(() => {
                             </ul>
                         </div>
                         <p class="text-xs text-muted-foreground">
-                            Network errors are different from HTTP exceptions.
-                            The server never responded at all.
+                            Network errors are different from HTTP exceptions. The server never responded at all.
                         </p>
                     </div>
                 </FeatureCard>
@@ -96,71 +88,40 @@ onUnmounted(() => {
                     </template>
                     <div class="space-y-4">
                         <div class="flex items-center gap-3">
-                            <Button
-                                :variant="
-                                    interceptEnabled ? 'default' : 'outline'
-                                "
-                                size="sm"
-                                @click="toggleIntercept"
-                            >
+                            <Button :variant="interceptEnabled ? 'default' : 'outline'" size="sm" @click="toggleIntercept">
                                 {{ interceptEnabled ? 'Disable' : 'Enable' }}
                                 Interception
                             </Button>
-                            <Badge
-                                :variant="
-                                    interceptEnabled ? 'default' : 'secondary'
-                                "
-                            >
+                            <Badge :variant="interceptEnabled ? 'default' : 'secondary'">
                                 {{ interceptEnabled ? 'Active' : 'Inactive' }}
                             </Badge>
                         </div>
                         <p class="text-xs text-muted-foreground">
                             When active,
-                            <code>event.preventDefault()</code> stops the
-                            default network error behavior.
+                            <code>event.preventDefault()</code> stops the default network error behavior.
                         </p>
 
                         <div
                             class="rounded-lg border border-black/5 bg-neutral-50/80 p-3 font-mono text-xs dark:border-white/5 dark:bg-neutral-900/80"
                         >
-                            <p>
-                                <strong>To test:</strong> Open DevTools →
-                                Network → set throttling to "Offline", then try
-                                navigating.
-                            </p>
+                            <p><strong>To test:</strong> Open DevTools → Network → set throttling to "Offline", then try navigating.</p>
                         </div>
                     </div>
                 </FeatureCard>
 
                 <FeatureCard info-card class="lg:col-span-2" title="Event Log">
                     <template #header-action>
-                        <Button variant="ghost" size="sm" @click="eventLog = []"
-                            >Clear</Button
-                        >
+                        <Button variant="ghost" size="sm" @click="eventLog = []">Clear</Button>
                     </template>
-                    <div
-                        v-if="eventLog.length"
-                        class="max-h-48 space-y-1 overflow-y-auto"
-                    >
-                        <div
-                            v-for="(entry, i) in eventLog"
-                            :key="i"
-                            class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                        >
+                    <div v-if="eventLog.length" class="max-h-48 space-y-1 overflow-y-auto">
+                        <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                             {{ entry }}
                         </div>
                     </div>
-                    <p v-else class="text-xs text-muted-foreground">
-                        Enable interception and simulate an offline state to see
-                        events.
-                    </p>
+                    <p v-else class="text-xs text-muted-foreground">Enable interception and simulate an offline state to see events.</p>
                 </FeatureCard>
 
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="API Reference"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="API Reference">
                     <div class="grid gap-3 sm:grid-cols-2">
                         <CodeBlock
                             title="Per-visit callback:"

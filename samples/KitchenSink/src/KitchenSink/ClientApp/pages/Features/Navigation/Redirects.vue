@@ -12,18 +12,14 @@ defineProps<{
     timestamp: string;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'Redirects' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'Redirects' }];
 
 const flashMessage = ref<string | null>(null);
 
 watch(
     () => usePage().props,
     () => {
-        const message = usePage<{ flash?: { message?: string } }>().props.flash
-            ?.message;
+        const message = usePage<{ flash?: { message?: string } }>().props.flash?.message;
         if (message) {
             flashMessage.value = message;
         }
@@ -32,8 +28,7 @@ watch(
 );
 
 router.on('success', () => {
-    const message = usePage<{ flash?: { message?: string } }>().props.flash
-        ?.message;
+    const message = usePage<{ flash?: { message?: string } }>().props.flash?.message;
     if (message) {
         flashMessage.value = message;
     }
@@ -50,31 +45,19 @@ router.on('success', () => {
                 docs="the-basics/redirects"
                 controller="app/Http/Controllers/Feature/NavigationController.php#L111"
             >
-                Server-side redirect patterns in Inertia. All redirects from
-                PUT, PATCH, and DELETE are automatically converted to 303
+                Server-side redirect patterns in Inertia. All redirects from PUT, PATCH, and DELETE are automatically converted to 303
                 responses.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
-                <FeatureCard
-                    info-card
-                    title="Server Response"
-                    class="lg:col-span-2"
-                >
+                <FeatureCard info-card title="Server Response" class="lg:col-span-2">
                     <div class="flex flex-wrap items-center gap-4">
                         <div class="flex items-center gap-2">
-                            <span class="text-sm text-muted-foreground"
-                                >Timestamp:</span
-                            >
+                            <span class="text-sm text-muted-foreground">Timestamp:</span>
                             <Badge variant="outline">{{ timestamp }}</Badge>
                         </div>
-                        <div
-                            v-if="flashMessage"
-                            class="flex items-center gap-2"
-                        >
-                            <span class="text-sm text-muted-foreground"
-                                >Flash:</span
-                            >
+                        <div v-if="flashMessage" class="flex items-center gap-2">
+                            <span class="text-sm text-muted-foreground">Flash:</span>
                             <Badge variant="default">{{ flashMessage }}</Badge>
                         </div>
                     </div>
@@ -93,13 +76,7 @@ router.on('success', () => {
                         <Button
                             variant="outline"
                             size="sm"
-                            @click="
-                                router.post(
-                                    '/features/navigation/redirects/back',
-                                    {},
-                                    { preserveScroll: true },
-                                )
-                            "
+                            @click="router.post('/features/navigation/redirects/back', {}, { preserveScroll: true })"
                         >
                             Submit and redirect back
                         </Button>
@@ -115,20 +92,10 @@ router.on('success', () => {
                             Uses
                             <code>Inertia::flash(...)</code>
                             then
-                            <code
-                                >to_route('features.navigation.redirects')</code
-                            >
+                            <code>to_route('features.navigation.redirects')</code>
                             to redirect to a named route.
                         </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            @click="
-                                router.post(
-                                    '/features/navigation/redirects/to-route',
-                                )
-                            "
-                        >
+                        <Button variant="outline" size="sm" @click="router.post('/features/navigation/redirects/to-route')">
                             Submit and redirect to route
                         </Button>
                     </div>
@@ -141,18 +108,9 @@ router.on('success', () => {
                     <div class="space-y-3">
                         <p class="text-xs text-muted-foreground">
                             Triggers a full page visit to an external URL via
-                            <code>window.location</code>. The browser navigates
-                            away from the SPA entirely.
+                            <code>window.location</code>. The browser navigates away from the SPA entirely.
                         </p>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            @click="
-                                router.post(
-                                    '/features/navigation/redirects/external',
-                                )
-                            "
-                        >
+                        <Button variant="outline" size="sm" @click="router.post('/features/navigation/redirects/external')">
                             Redirect externally
                         </Button>
                     </div>
@@ -164,22 +122,15 @@ router.on('success', () => {
                 >
                     <div class="space-y-3">
                         <p class="text-xs text-muted-foreground">
-                            This prevents browsers from resubmitting the
-                            original request method on redirect. Inertia's
-                            server-side adapter handles this automatically.
+                            This prevents browsers from resubmitting the original request method on redirect. Inertia's server-side adapter
+                            handles this automatically.
                         </p>
-                        <div
-                            class="rounded-lg border border-dashed p-3 text-xs text-muted-foreground"
-                        >
-                            <p class="font-medium text-foreground">
-                                How it works:
-                            </p>
+                        <div class="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
+                            <p class="font-medium text-foreground">How it works:</p>
                             <ol class="mt-2 list-inside list-decimal space-y-1">
                                 <li>Client sends PUT/PATCH/DELETE request</li>
                                 <li>Server responds with 303 redirect</li>
-                                <li>
-                                    Browser follows redirect with GET request
-                                </li>
+                                <li>Browser follows redirect with GET request</li>
                                 <li>Inertia renders the redirected page</li>
                             </ol>
                         </div>

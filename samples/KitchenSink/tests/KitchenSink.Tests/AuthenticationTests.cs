@@ -25,9 +25,12 @@ public sealed class AuthenticationTests(AppFactory app)
         using var response = await client.InertiaRequestAsync(
             HttpMethod.Post,
             "/login",
-            JsonContent.Create(new { email = DemoSeeder.DemoEmail, password = DemoSeeder.DemoPassword }),
+            JsonContent.Create(
+                new { email = DemoSeeder.DemoEmail, password = DemoSeeder.DemoPassword }
+            ),
             AppFactory.Version,
-            request => request.WithXsrfToken(login));
+            request => request.WithXsrfToken(login)
+        );
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/dashboard", LocationPath(response));
@@ -44,12 +47,15 @@ public sealed class AuthenticationTests(AppFactory app)
             client,
             "/login",
             new { email = "invalid@example.com", password = "wrong-password" },
-            tokenPage: "/login");
+            tokenPage: "/login"
+        );
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var page = await app.PageAsync(client, "/login");
-        new AssertableInertia(page)
-            .HasError("email", "These credentials do not match our records.");
+        new AssertableInertia(page).HasError(
+            "email",
+            "These credentials do not match our records."
+        );
     }
 
     [Fact]
@@ -76,7 +82,12 @@ public sealed class AuthenticationTests(AppFactory app)
         for (var i = 0; i < 6; i++)
         {
             last?.Dispose();
-            last = await app.PostAsync(client, "/login", new { email, password = "wrong-password" }, tokenPage: "/login");
+            last = await app.PostAsync(
+                client,
+                "/login",
+                new { email, password = "wrong-password" },
+                tokenPage: "/login"
+            );
         }
 
         Assert.NotNull(last);
@@ -96,7 +107,11 @@ public sealed class AuthenticationTests(AppFactory app)
 
     static string LocationPath(HttpResponseMessage response)
     {
-        var location = response.Headers.Location ?? throw new InvalidOperationException("The response has no Location header.");
-        return location.IsAbsoluteUri ? location.AbsolutePath : location.OriginalString.Split('?')[0];
+        var location =
+            response.Headers.Location
+            ?? throw new InvalidOperationException("The response has no Location header.");
+        return location.IsAbsoluteUri
+            ? location.AbsolutePath
+            : location.OriginalString.Split('?')[0];
     }
 }

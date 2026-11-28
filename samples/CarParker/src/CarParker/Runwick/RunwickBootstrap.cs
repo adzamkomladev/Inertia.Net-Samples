@@ -9,23 +9,43 @@ namespace CarParker.Infrastructure.Setup;
 /// </summary>
 public static class RunwickBootstrap
 {
-    public static async Task PrepareAsync(IConfiguration config, string contentRoot, ILogger logger, CancellationToken ct = default)
+    public static async Task PrepareAsync(
+        IConfiguration config,
+        string contentRoot,
+        ILogger logger,
+        CancellationToken ct = default
+    )
     {
         var connectionString = RunwickSetup.ConnectionString(config, contentRoot);
         var migration = await RunwickSqliteMigrations.MigrateAsync(connectionString, ct);
-        logger.LogInformation("Runwick SQLite store ready: schema revision {SchemaRevision}, phases [{Phases}]",
-            migration.SchemaRevision, string.Join(", ", migration.AppliedPhases));
+        logger.LogInformation(
+            "Runwick SQLite store ready: schema revision {SchemaRevision}, phases [{Phases}]",
+            migration.SchemaRevision,
+            string.Join(", ", migration.AppliedPhases)
+        );
 
-        if (!config.GetValue("Cron:Enabled", true)) return;
+        if (!config.GetValue("Cron:Enabled", true))
+            return;
 
         await EnsureApplicationRowAsync(connectionString, ct);
         var changes = await RunwickSqliteMigrations.ActivateCapabilityAsync(
-            connectionString, RunwickSetup.ApplicationName, "scheduler", "carparker-startup", ct);
+            connectionString,
+            RunwickSetup.ApplicationName,
+            "scheduler",
+            "carparker-startup",
+            ct
+        );
         if (changes.Any(c => c.Changed))
-            logger.LogInformation("Raised Runwick scheduler capability for {Application}", RunwickSetup.ApplicationName);
+            logger.LogInformation(
+                "Raised Runwick scheduler capability for {Application}",
+                RunwickSetup.ApplicationName
+            );
     }
 
-    private static async Task EnsureApplicationRowAsync(string connectionString, CancellationToken ct)
+    private static async Task EnsureApplicationRowAsync(
+        string connectionString,
+        CancellationToken ct
+    )
     {
         await using var connection = new SqliteConnection(connectionString);
         await connection.OpenAsync(ct);

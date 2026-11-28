@@ -20,19 +20,21 @@ const statusOptions = [
 ]
 const statusModel = computed({
   get: () => props.statusFilter || 'any',
-  set: (value) => router.get('/admin/credit', { status: value === 'any' ? undefined : value }, { preserveScroll: true, preserveState: true }),
+  set: (value) =>
+    router.get('/admin/credit', { status: value === 'any' ? undefined : value }, { preserveScroll: true, preserveState: true }),
 })
 
-const exposure = rows.value
-  .filter((p) => p.status === 'active')
-  .reduce((sum, p) => sum + p.unpaid * p.amountPerInstallment, 0)
+const exposure = rows.value.filter((p) => p.status === 'active').reduce((sum, p) => sum + p.unpaid * p.amountPerInstallment, 0)
 </script>
 
 <template>
   <Head title="Credit (BNPL)" />
 
   <div class="flex flex-col gap-6">
-    <PageHeader title="Installment plans" description="Every installment plan. Overdue payments pause a customer's new plans; 14 days overdue marks the plan defaulted." />
+    <PageHeader
+      title="Installment plans"
+      description="Every installment plan. Overdue payments pause a customer's new plans; 14 days overdue marks the plan defaulted."
+    />
 
     <div class="surface flex flex-wrap items-center gap-3 p-4">
       <CreditCard class="size-4" />
@@ -42,7 +44,12 @@ const exposure = rows.value
 
     <div class="surface overflow-hidden">
       <div class="border-b p-3">
-        <SegmentedControl v-model="statusModel" label="Filter by status" class="scrollbar-none max-w-full overflow-x-auto" :options="statusOptions" />
+        <SegmentedControl
+          v-model="statusModel"
+          label="Filter by status"
+          class="scrollbar-none max-w-full overflow-x-auto"
+          :options="statusOptions"
+        />
       </div>
       <DataTable
         :columns="[
@@ -59,7 +66,13 @@ const exposure = rows.value
         empty-title="No plans in this view"
       >
         <template #cell-order="{ row }">
-          <Link :href="`/admin/orders/${row.orderNumber}`" prefetch cache-for="30s" class="tabular-nums inline-flex items-center text-sm font-semibold hover:underline pointer-coarse:min-h-11">{{ row.orderNumber }}</Link>
+          <Link
+            :href="`/admin/orders/${row.orderNumber}`"
+            prefetch
+            cache-for="30s"
+            class="tabular-nums inline-flex items-center text-sm font-semibold hover:underline pointer-coarse:min-h-11"
+            >{{ row.orderNumber }}</Link
+          >
         </template>
         <template #cell-schedule="{ row }">
           <span class="text-sm">{{ row.installmentCount }}× {{ money(row.amountPerInstallment) }}</span>

@@ -50,7 +50,12 @@
         rowKey={(p) => p.id}
         rowHref={(p) => `/account/bookings/${p.reservationId}`}
         columns={[
-          { key: 'lot', header: 'Booking', primary: true, cell: (p: PaymentRow) => `${p.lotName ?? 'Booking'}${p.spotLabel ? ` · ${p.spotLabel}` : ''}` },
+          {
+            key: 'lot',
+            header: 'Booking',
+            primary: true,
+            cell: (p: PaymentRow) => `${p.lotName ?? 'Booking'}${p.spotLabel ? ` · ${p.spotLabel}` : ''}`,
+          },
           { key: 'when', header: 'Date', cell: (p: PaymentRow) => fmtDateTime(p.paidAt ?? p.createdAt) },
           { key: 'method', header: 'Method', desktopOnly: true, cell: (p: PaymentRow) => methodLabel[p.method] ?? p.method },
           { key: 'amount', header: 'Amount', align: 'right' as const, snippet: amountCell },
@@ -82,7 +87,12 @@
     {/if}
   {:else}
     <div class="bg-card shadow-card rounded-xl">
-      <EmptyState icon={CreditCard} title="No payments yet" description="Charges appear here after your first booking — card, mobile money or pay at gate." class="py-14" />
+      <EmptyState
+        icon={CreditCard}
+        title="No payments yet"
+        description="Charges appear here after your first booking — card, mobile money or pay at gate."
+        class="py-14"
+      />
     </div>
   {/if}
 </div>

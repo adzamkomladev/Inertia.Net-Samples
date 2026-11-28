@@ -85,14 +85,20 @@ export function useRealtime(identity: () => string | undefined) {
       })
       next.onclose(() => scheduleRetry(attempt))
       await next.start()
-    } catch { scheduleRetry(attempt) }
+    } catch {
+      scheduleRetry(attempt)
+    }
   }
 
-  const unlock = () => { void unlockNotificationSound().catch(() => {}) }
+  const unlock = () => {
+    void unlockNotificationSound().catch(() => {})
+  }
   onMount(() => {
     document.addEventListener('pointerdown', unlock, { passive: true })
     mounted = true
-    removeStart = router.on('start', () => { activeVisits++ })
+    removeStart = router.on('start', () => {
+      activeVisits++
+    })
     removeFinish = router.on('finish', finishVisit)
     // Let hydration and Inertia's deferred-prop load settle before live events may replace page props.
     retryTimer = setTimeout(() => void start(generation), 500)
@@ -128,5 +134,4 @@ export function useRealtime(identity: () => string | undefined) {
       if (!disposed && attempt === generation) void start(attempt)
     })
   })
-
 }

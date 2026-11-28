@@ -26,11 +26,43 @@ const firstName = computed(() => usePage().props.auth.user?.name?.split(/\s+/)[0
 const attention = computed(() => {
   const items: { key: string; icon: typeof Bell; title: string; text: string; href: string; cta: string }[] = []
   const n = props.nextInstallment
-  if (n) items.push({ key: 'installment', icon: CreditCard, title: `${money(n.amount)} due ${fmtDate(n.dueDate, true)}`, text: n.plan ? `Installment on ${n.plan}` : 'Next installment', href: '/account/credit', cta: 'Pay' })
-  for (const d of props.openDeliveries ?? []) items.push({ key: d.id, icon: Truck, title: `Order ${d.orderNumber} is on its way`, text: d.rider ? `Rider: ${d.rider}` : 'Waiting for a rider', href: `/orders/${d.orderNumber}`, cta: 'Track' })
-  if (props.stats.openRepairs > 0) items.push({ key: 'repairs', icon: Wrench, title: `${props.stats.openRepairs} ${props.stats.openRepairs === 1 ? 'repair' : 'repairs'} in progress`, text: 'See quotes and status updates', href: '/account/care/repairs', cta: 'View' })
+  if (n)
+    items.push({
+      key: 'installment',
+      icon: CreditCard,
+      title: `${money(n.amount)} due ${fmtDate(n.dueDate, true)}`,
+      text: n.plan ? `Installment on ${n.plan}` : 'Next installment',
+      href: '/account/credit',
+      cta: 'Pay',
+    })
+  for (const d of props.openDeliveries ?? [])
+    items.push({
+      key: d.id,
+      icon: Truck,
+      title: `Order ${d.orderNumber} is on its way`,
+      text: d.rider ? `Rider: ${d.rider}` : 'Waiting for a rider',
+      href: `/orders/${d.orderNumber}`,
+      cta: 'Track',
+    })
+  if (props.stats.openRepairs > 0)
+    items.push({
+      key: 'repairs',
+      icon: Wrench,
+      title: `${props.stats.openRepairs} ${props.stats.openRepairs === 1 ? 'repair' : 'repairs'} in progress`,
+      text: 'See quotes and status updates',
+      href: '/account/care/repairs',
+      cta: 'View',
+    })
   const alerts = props.unreadAlerts ?? []
-  if (alerts.length) items.push({ key: 'alerts', icon: Bell, title: `${alerts.length} unread ${alerts.length === 1 ? 'alert' : 'alerts'}`, text: alerts[0]!.title, href: '/account/alerts', cta: 'Open' })
+  if (alerts.length)
+    items.push({
+      key: 'alerts',
+      icon: Bell,
+      title: `${alerts.length} unread ${alerts.length === 1 ? 'alert' : 'alerts'}`,
+      text: alerts[0]!.title,
+      href: '/account/alerts',
+      cta: 'Open',
+    })
   return items
 })
 
@@ -71,7 +103,9 @@ const summary = computed(() => [
         <ul v-if="attention.length" class="divide-y">
           <li v-for="a in attention" :key="a.key">
             <Link :href="a.href" prefetch class="hover:bg-muted/50 flex min-h-16 items-center gap-4 px-5 py-3 transition-colors">
-              <span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"><component :is="a.icon" class="size-[18px]" aria-hidden="true" /></span>
+              <span class="bg-muted text-muted-foreground flex size-10 shrink-0 items-center justify-center rounded-full"
+                ><component :is="a.icon" class="size-[18px]" aria-hidden="true"
+              /></span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm font-medium">{{ a.title }}</span>
                 <span class="text-muted-foreground block truncate text-sm">{{ a.text }}</span>
@@ -81,7 +115,13 @@ const summary = computed(() => [
             </Link>
           </li>
         </ul>
-        <EmptyState v-else :icon="PackageCheck" title="You are all caught up" description="No payments due, repairs open or deliveries on the way." class="py-10" />
+        <EmptyState
+          v-else
+          :icon="PackageCheck"
+          title="You are all caught up"
+          description="No payments due, repairs open or deliveries on the way."
+          class="py-10"
+        />
       </section>
     </Deferred>
 
@@ -95,13 +135,25 @@ const summary = computed(() => [
     <section aria-labelledby="orders-h" class="surface overflow-hidden">
       <div class="flex items-center justify-between px-5 pt-5 pb-2">
         <h2 id="orders-h" class="text-base font-semibold">Recent orders</h2>
-        <Link href="/account/orders" prefetch class="text-primary -my-2 inline-flex min-h-11 items-center px-1 text-sm font-medium hover:underline">All orders</Link>
+        <Link
+          href="/account/orders"
+          prefetch
+          class="text-primary -my-2 inline-flex min-h-11 items-center px-1 text-sm font-medium hover:underline"
+          >All orders</Link
+        >
       </div>
       <ul v-if="recentOrders.length" class="divide-y">
         <li v-for="o in recentOrders" :key="o.id">
-          <Link :href="`/account/orders/${o.number}`" prefetch class="hover:bg-muted/50 grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors">
+          <Link
+            :href="`/account/orders/${o.number}`"
+            prefetch
+            class="hover:bg-muted/50 grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors"
+          >
             <span class="min-w-0">
-              <span class="block truncate text-sm font-medium">{{ o.itemName }}<span v-if="o.itemCount > 1" class="text-muted-foreground font-normal"> + {{ o.itemCount - 1 }} more</span></span>
+              <span class="block truncate text-sm font-medium"
+                >{{ o.itemName
+                }}<span v-if="o.itemCount > 1" class="text-muted-foreground font-normal"> + {{ o.itemCount - 1 }} more</span></span
+              >
               <span class="text-muted-foreground price block truncate text-xs">{{ o.number }} · {{ fmtDate(o.createdAt, true) }}</span>
             </span>
             <span class="flex flex-col items-end gap-1">

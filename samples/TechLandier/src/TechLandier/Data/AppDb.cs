@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Features;
 
@@ -48,7 +47,10 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.HasIndex(x => x.DemoKey).IsUnique();
             e.HasIndex(x => new { x.Role, x.EmailVerifiedAt });
             e.OwnsOne(x => x.Preferences, p => p.ToJson());
-            e.HasOne<Asset>().WithMany().HasForeignKey(x => x.AvatarAssetId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Asset>()
+                .WithMany()
+                .HasForeignKey(x => x.AvatarAssetId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Asset>(e =>
@@ -70,11 +72,27 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.HasQueryFilter(x => x.Status == ProductStatuses.Active);
             e.HasIndex(x => x.Slug).IsUnique();
             e.HasIndex(x => x.DemoKey).IsUnique();
-            e.HasIndex(x => new { x.Status, x.PublishedAt, x.Id });
+            e.HasIndex(x => new
+            {
+                x.Status,
+                x.PublishedAt,
+                x.Id,
+            });
             e.HasIndex(x => new { x.CategoryId, x.Status });
             // Full-text search (GIN) plus trigram matching on the name (typos and substrings).
-            e.HasGeneratedTsVectorColumn(x => x.SearchVector, "english", x => new { x.Name, x.Brand, x.Keywords, x.Summary })
-                .HasIndex(x => x.SearchVector).HasMethod("gin");
+            e.HasGeneratedTsVectorColumn(
+                    x => x.SearchVector,
+                    "english",
+                    x => new
+                    {
+                        x.Name,
+                        x.Brand,
+                        x.Keywords,
+                        x.Summary,
+                    }
+                )
+                .HasIndex(x => x.SearchVector)
+                .HasMethod("gin");
             e.HasIndex(x => x.Name).HasMethod("gin").HasOperators("gin_trgm_ops");
             e.Property(x => x.Price).HasPrecision(12, 2);
             e.Property(x => x.CompareAtPrice).HasPrecision(12, 2);
@@ -84,8 +102,16 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.Brand).HasMaxLength(80);
             e.Property(x => x.Keywords).HasMaxLength(300);
             e.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId);
-            e.HasOne(x => x.ImageAsset).WithMany().HasForeignKey(x => x.ImageAssetId).OnDelete(DeleteBehavior.SetNull);
-            e.ToTable(t => t.HasCheckConstraint("CK_Product_DiscountPercent", "\"DiscountPercent\" BETWEEN 0 AND 70"));
+            e.HasOne(x => x.ImageAsset)
+                .WithMany()
+                .HasForeignKey(x => x.ImageAssetId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.ToTable(t =>
+                t.HasCheckConstraint(
+                    "CK_Product_DiscountPercent",
+                    "\"DiscountPercent\" BETWEEN 0 AND 70"
+                )
+            );
         });
 
         b.Entity<ProductImage>(e =>
@@ -93,8 +119,14 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.HasIndex(x => new { x.ProductId, x.SortOrder });
             e.HasIndex(x => x.AssetId);
             e.Property(x => x.Url).HasMaxLength(1000);
-            e.HasOne<Product>().WithMany(x => x.Images).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
-            e.HasOne<Asset>().WithMany().HasForeignKey(x => x.AssetId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Product>()
+                .WithMany(x => x.Images)
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Asset>()
+                .WithMany()
+                .HasForeignKey(x => x.AssetId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<StockMovement>(e =>
@@ -103,7 +135,10 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.HasIndex(x => new { x.ProductId, x.Reason });
             e.Property(x => x.Reason).HasMaxLength(16);
             e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId);
-            e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Order)
+                .WithMany()
+                .HasForeignKey(x => x.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Order>(e =>
@@ -112,7 +147,12 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.HasIndex(x => x.DemoKey).IsUnique();
             // Idempotency: a retried checkout with the same attempt id resolves to the same order.
             e.HasIndex(x => new { x.UserId, x.CheckoutAttemptId }).IsUnique();
-            e.HasIndex(x => new { x.UserId, x.CreatedAt, x.Id });
+            e.HasIndex(x => new
+            {
+                x.UserId,
+                x.CreatedAt,
+                x.Id,
+            });
             e.HasIndex(x => new { x.CreatedAt, x.Id });
             e.HasIndex(x => new { x.Status, x.PaidAt });
             e.Property(x => x.Subtotal).HasPrecision(12, 2);
@@ -125,7 +165,10 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.PaymentStatus).HasMaxLength(16);
             e.Property(x => x.AccessToken).HasMaxLength(24);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
-            e.HasOne(x => x.Zone).WithMany().HasForeignKey(x => x.ZoneId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Zone)
+                .WithMany()
+                .HasForeignKey(x => x.ZoneId)
+                .OnDelete(DeleteBehavior.SetNull);
             e.OwnsOne(x => x.AddressSnapshot, a => a.ToJson());
         });
 
@@ -137,12 +180,20 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.LineTotal).HasPrecision(12, 2);
             e.Property(x => x.Sku).HasMaxLength(64);
             e.HasOne(x => x.Order).WithMany(o => o.Items).HasForeignKey(x => x.OrderId);
-            e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Product)
+                .WithMany()
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<OrderEvent>(e =>
         {
-            e.HasIndex(x => new { x.OrderId, x.At, x.Id });
+            e.HasIndex(x => new
+            {
+                x.OrderId,
+                x.At,
+                x.Id,
+            });
             e.Property(x => x.Status).HasMaxLength(16);
             e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId);
         });
@@ -204,8 +255,14 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.DeviceName).HasMaxLength(120);
             e.Property(x => x.DeviceSerial).HasMaxLength(64);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
-            e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
-            e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Order)
+                .WithMany()
+                .HasForeignKey(x => x.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Product)
+                .WithMany()
+                .HasForeignKey(x => x.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         b.Entity<InsuranceClaim>(e =>
@@ -228,17 +285,29 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.DeviceSerial).HasMaxLength(64);
             e.Property(x => x.TechnicianName).HasMaxLength(80);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
-            e.HasOne<Category>().WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Category>()
+                .WithMany()
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Review>(e =>
         {
             e.HasIndex(x => new { x.ProductId, x.UserId }).IsUnique();
-            e.HasIndex(x => new { x.ProductId, x.Status, x.CreatedAt, x.Id });
+            e.HasIndex(x => new
+            {
+                x.ProductId,
+                x.Status,
+                x.CreatedAt,
+                x.Id,
+            });
             e.HasIndex(x => new { x.UserId, x.CreatedAt });
             e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId);
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId);
-            e.HasOne(x => x.OrderItem).WithMany().HasForeignKey(x => x.OrderItemId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.OrderItem)
+                .WithMany()
+                .HasForeignKey(x => x.OrderItemId)
+                .OnDelete(DeleteBehavior.SetNull);
             e.ToTable(t => t.HasCheckConstraint("CK_Review_Rating", "\"Rating\" BETWEEN 1 AND 5"));
         });
 
@@ -246,19 +315,35 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
         {
             e.HasIndex(x => x.Number).IsUnique();
             e.HasIndex(x => new { x.Status, x.DueAt });
-            e.HasIndex(x => new { x.UserId, x.UpdatedAt, x.Id });
+            e.HasIndex(x => new
+            {
+                x.UserId,
+                x.UpdatedAt,
+                x.Id,
+            });
             e.Property(x => x.Number).HasMaxLength(16);
             e.Property(x => x.Status).HasMaxLength(24);
             e.Property(x => x.Priority).HasMaxLength(16);
             e.Property(x => x.Category).HasMaxLength(24);
             e.Property(x => x.Subject).HasMaxLength(120);
-            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.SetNull);
-            e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Order)
+                .WithMany()
+                .HasForeignKey(x => x.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<TicketMessage>(e =>
         {
-            e.HasIndex(x => new { x.TicketId, x.At, x.Id });
+            e.HasIndex(x => new
+            {
+                x.TicketId,
+                x.At,
+                x.Id,
+            });
             e.HasOne(x => x.Ticket).WithMany().HasForeignKey(x => x.TicketId);
         });
 
@@ -291,13 +376,24 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
             e.Property(x => x.Note).HasMaxLength(200);
             e.Property(x => x.ReceivedBy).HasMaxLength(80);
             e.HasOne(x => x.Order).WithOne().HasForeignKey<Delivery>(x => x.OrderId);
-            e.HasOne(x => x.Zone).WithMany().HasForeignKey(x => x.ZoneId).OnDelete(DeleteBehavior.SetNull);
-            e.HasOne(x => x.Rider).WithMany().HasForeignKey(x => x.RiderId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Zone)
+                .WithMany()
+                .HasForeignKey(x => x.ZoneId)
+                .OnDelete(DeleteBehavior.SetNull);
+            e.HasOne(x => x.Rider)
+                .WithMany()
+                .HasForeignKey(x => x.RiderId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<Alert>(e =>
         {
-            e.HasIndex(x => new { x.UserId, x.CreatedAt, x.Id });
+            e.HasIndex(x => new
+            {
+                x.UserId,
+                x.CreatedAt,
+                x.Id,
+            });
             e.HasIndex(x => new { x.UserId, x.ReadAt });
             e.Property(x => x.Kind).HasMaxLength(24);
             e.Property(x => x.Title).HasMaxLength(120);
@@ -323,7 +419,16 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
         b.Entity<SeedCheckpoint>().HasKey(x => x.Name);
 
         // Ids are UUIDv7 values assigned in app code (entity initializers), never by EF or the database.
-        foreach (var key in b.Model.GetEntityTypes().Select(t => t.FindPrimaryKey()).Where(k => k is { Properties: [{ ClrType: var type }] } && type == typeof(Guid)))
-            key!.Properties[0].ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.Never;
+        foreach (
+            var key in b
+                .Model.GetEntityTypes()
+                .Select(t => t.FindPrimaryKey())
+                .Where(k => k is { Properties: [{ ClrType: var type }] } && type == typeof(Guid))
+        )
+            key!.Properties[0].ValueGenerated = Microsoft
+                .EntityFrameworkCore
+                .Metadata
+                .ValueGenerated
+                .Never;
     }
 }

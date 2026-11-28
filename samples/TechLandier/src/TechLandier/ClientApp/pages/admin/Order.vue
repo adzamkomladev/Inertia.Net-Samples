@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
-import {
-  ArrowLeft,
-  Ban,
-  CheckCheck,
-  CreditCard,
-  Receipt,
-  Save,
-  Truck,
-  User,
-} from '@lucide/vue'
+import { ArrowLeft, Ban, CheckCheck, CreditCard, Receipt, Save, Truck, User } from '@lucide/vue'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import OrderBadges from '@/components/orders/OrderBadges.vue'
@@ -19,13 +10,7 @@ import TimelineList from '@/components/TimelineList.vue'
 import InstallmentPlanCard from '@/components/InstallmentPlanCard.vue'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { money } from '@/lib/money'
 import { fmtDateTime } from '@/lib/time'
@@ -62,7 +47,12 @@ const transitions: Record<string, string[]> = {
 }
 const moves = computed(() => transitions[props.order.status] ?? [])
 const next = ref(moves.value[0] ?? '')
-watch(() => props.order.status, () => { next.value = moves.value[0] ?? '' })
+watch(
+  () => props.order.status,
+  () => {
+    next.value = moves.value[0] ?? ''
+  },
+)
 const statusForm = useForm({ to: '', note: '' })
 const assignForm = useForm({ riderId: '' })
 const refundForm = useForm({ note: '' })
@@ -83,11 +73,7 @@ const refund = () => {
 }
 const settle = (id: string) => {
   busy.value = id
-  router.post(
-    `/admin/orders/payments/${id}/settle`,
-    {},
-    { onFinish: () => (busy.value = null) },
-  )
+  router.post(`/admin/orders/payments/${id}/settle`, {}, { onFinish: () => (busy.value = null) })
 }
 </script>
 
@@ -117,15 +103,9 @@ const settle = (id: string) => {
         <section class="surface p-5">
           <h2 class="font-display text-base font-semibold">Items & totals</h2>
           <ul class="mt-3 divide-y">
-            <li
-              v-for="item in order.items"
-              :key="item.id"
-              class="flex items-center justify-between gap-3 py-2 text-sm first:pt-0"
-            >
+            <li v-for="item in order.items" :key="item.id" class="flex items-center justify-between gap-3 py-2 text-sm first:pt-0">
               <span class="truncate font-medium">{{ item.name }}</span>
-              <span class="text-muted-foreground tabular-nums text-xs"
-                >x{{ item.qty }} @ {{ money(item.unitPrice) }}</span
-              >
+              <span class="text-muted-foreground tabular-nums text-xs">x{{ item.qty }} @ {{ money(item.unitPrice) }}</span>
               <PriceTag :price="item.lineTotal" size="sm" />
             </li>
           </ul>
@@ -136,16 +116,16 @@ const settle = (id: string) => {
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">Discount</dt>
-              <dd :class="order.discountTotal > 0 ? 'text-success' : ''">{{ order.discountTotal > 0 ? '−' : '' }}{{ money(order.discountTotal) }}</dd>
+              <dd :class="order.discountTotal > 0 ? 'text-success' : ''">
+                {{ order.discountTotal > 0 ? '−' : '' }}{{ money(order.discountTotal) }}
+              </dd>
             </div>
             <div class="flex justify-between">
               <dt class="text-muted-foreground">Delivery</dt>
               <dd>{{ money(order.shippingFee) }}</dd>
             </div>
           </dl>
-          <div
-            class="mt-2 flex justify-between border-t pt-2 text-sm font-semibold"
-          >
+          <div class="mt-2 flex justify-between border-t pt-2 text-sm font-semibold">
             <span>Total</span><PriceTag :price="order.total" />
           </div>
         </section>
@@ -156,54 +136,28 @@ const settle = (id: string) => {
         </section>
 
         <section v-if="plan" class="surface p-5">
-          <h2 class="font-display text-base font-semibold">
-            Installment plan
-          </h2>
-          <Link
-            :href="`/admin/credit/${plan.id}`"
-            class="mt-2 block text-sm text-primary underline"
-            >Open installment details</Link
-          >
-          <InstallmentPlanCard
-            :plan="plan"
-            :order-number="order.number"
-            :show-pay="false"
-            class="mt-3"
-          />
+          <h2 class="font-display text-base font-semibold">Installment plan</h2>
+          <Link :href="`/admin/credit/${plan.id}`" class="mt-2 block text-sm text-primary underline">Open installment details</Link>
+          <InstallmentPlanCard :plan="plan" :order-number="order.number" :show-pay="false" class="mt-3" />
         </section>
-        <section
-          v-if="warranties?.length || insurances?.length"
-          class="surface space-y-4 p-5"
-        >
+        <section v-if="warranties?.length || insurances?.length" class="surface space-y-4 p-5">
           <h2 class="text-base font-semibold">Device protection</h2>
-          <div
-            v-for="w in warranties"
-            :key="w.id"
-            class="rounded-xl border p-4 text-sm"
-          >
+          <div v-for="w in warranties" :key="w.id" class="rounded-xl border p-4 text-sm">
             <p class="font-medium">{{ w.itemName }} · Warranty</p>
             <p class="mt-1 text-muted-foreground">
               {{ w.startOn }} – {{ w.endOn }} · {{ w.status }} ·
               {{ w.serialNumber || 'No serial supplied' }}
             </p>
           </div>
-          <div
-            v-for="policy in insurances"
-            :key="policy.id"
-            class="rounded-xl border p-4 text-sm"
-          >
+          <div v-for="policy in insurances" :key="policy.id" class="rounded-xl border p-4 text-sm">
             <p class="font-medium">{{ policy.deviceName }} · Insurance</p>
-            <p class="mt-1 text-muted-foreground">
-              {{ policy.startOn }} – {{ policy.endOn }} · {{ policy.status }}
-            </p>
+            <p class="mt-1 text-muted-foreground">{{ policy.startOn }} – {{ policy.endOn }} · {{ policy.status }}</p>
             <p class="mt-1">
               Coverage {{ money(policy.coverageAmount) }} · Premium
               {{ money(policy.premium) }}
             </p>
           </div>
-          <Link href="/admin/care" class="text-sm text-primary underline"
-            >Open care desk</Link
-          >
+          <Link href="/admin/care" class="text-sm text-primary underline">Open care desk</Link>
         </section>
       </div>
 
@@ -211,11 +165,7 @@ const settle = (id: string) => {
       <aside class="flex flex-col gap-5">
         <!-- actions -->
         <section class="surface flex flex-col gap-3 p-5">
-          <h2
-            class="font-display flex items-center gap-2 text-base font-semibold"
-          >
-            <Save class="size-4" /> Operate
-          </h2>
+          <h2 class="font-display flex items-center gap-2 text-base font-semibold"><Save class="size-4" /> Operate</h2>
 
           <form v-if="moves.length" @submit.prevent="move(next)">
             <div class="grid gap-1.5">
@@ -223,17 +173,11 @@ const settle = (id: string) => {
               <Select v-model="next">
                 <SelectTrigger id="a-next"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-for="s in moves" :key="s" :value="s">{{
-                    statusLabel('order', s)
-                  }}</SelectItem>
+                  <SelectItem v-for="s in moves" :key="s" :value="s">{{ statusLabel('order', s) }}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              type="submit"
-              size="sm"
-              class="mt-2 w-fit"
-              :disabled="statusForm.processing"
+            <Button type="submit" size="sm" class="mt-2 w-fit" :disabled="statusForm.processing"
               ><CheckCheck class="size-3.5" /> Move</Button
             >
           </form>
@@ -253,9 +197,7 @@ const settle = (id: string) => {
               size="sm"
               variant="destructive"
               class="mt-2 w-fit"
-              :disabled="
-                refundForm.processing || order.paymentStatus !== 'paid'
-              "
+              :disabled="refundForm.processing || order.paymentStatus !== 'paid'"
             >
               <Ban class="size-3.5" /> Refund payment
             </Button>
@@ -264,35 +206,23 @@ const settle = (id: string) => {
 
         <!-- delivery / rider assignment -->
         <section class="surface p-5">
-          <h2
-            class="font-display flex items-center gap-2 text-base font-semibold"
-          >
-            <Truck class="size-4" /> Delivery
-          </h2>
+          <h2 class="font-display flex items-center gap-2 text-base font-semibold"><Truck class="size-4" /> Delivery</h2>
           <div v-if="props.delivery" class="mt-3 space-y-2 text-sm">
             <div class="flex items-center justify-between">
-              <span class="text-muted-foreground">Status</span
-              ><StatusBadge :status="props.delivery.status" kind="delivery" />
+              <span class="text-muted-foreground">Status</span><StatusBadge :status="props.delivery.status" kind="delivery" />
             </div>
             <div class="flex justify-between">
-              <span class="text-muted-foreground">Zone</span
-              ><span>{{ props.delivery.zoneName ?? '—' }}</span>
+              <span class="text-muted-foreground">Zone</span><span>{{ props.delivery.zoneName ?? '—' }}</span>
             </div>
             <div class="flex justify-between">
-              <span class="text-muted-foreground">Rider</span
-              ><span>{{ props.delivery.riderName ?? 'Not assigned' }}</span>
+              <span class="text-muted-foreground">Rider</span><span>{{ props.delivery.riderName ?? 'Not assigned' }}</span>
             </div>
           </div>
           <p v-else class="text-muted-foreground mt-2 text-sm">
-            No delivery row yet — assign one once the order is confirmed for
-            dispatch.
+            No delivery row yet — assign one once the order is confirmed for dispatch.
           </p>
           <form
-            v-if="
-              delivery &&
-              delivery.status !== 'delivered' &&
-              order.status !== 'cancelled'
-            "
+            v-if="delivery && delivery.status !== 'delivered' && order.status !== 'cancelled'"
             class="mt-4 space-y-3 border-t pt-3"
             @submit.prevent="
               assignForm.post(`/admin/deliveries/${delivery.id}/assign`, {
@@ -302,79 +232,39 @@ const settle = (id: string) => {
           >
             <Label for="order-rider">Assign rider</Label
             ><Select v-model="assignForm.riderId"
-              ><SelectTrigger id="order-rider"
-                ><SelectValue
-                  placeholder="Choose an available rider" /></SelectTrigger
+              ><SelectTrigger id="order-rider"><SelectValue placeholder="Choose an available rider" /></SelectTrigger
               ><SelectContent
-                ><SelectItem
-                  v-for="rider in activeRiders"
-                  :key="rider.id"
-                  :value="rider.id"
-                  >{{ rider.name }}</SelectItem
-                ></SelectContent
+                ><SelectItem v-for="rider in activeRiders" :key="rider.id" :value="rider.id">{{ rider.name }}</SelectItem></SelectContent
               ></Select
             >
-            <p
-              v-if="assignForm.errors.riderId"
-              role="alert"
-              class="text-sm text-destructive"
-            >
+            <p v-if="assignForm.errors.riderId" role="alert" class="text-sm text-destructive">
               {{ assignForm.errors.riderId }}
             </p>
-            <Button
-              type="submit"
-              size="sm"
-              :disabled="assignForm.processing || !assignForm.riderId"
-              
-              >Assign rider</Button
-            >
+            <Button type="submit" size="sm" :disabled="assignForm.processing || !assignForm.riderId">Assign rider</Button>
           </form>
-          <p v-if="delivery?.riderPhone" class="mt-3 text-sm">
-            Rider contact: {{ delivery.riderPhone }}
-          </p>
-          <p
-            v-if="delivery?.zoneEta"
-            class="mt-2 text-sm text-muted-foreground"
-          >
+          <p v-if="delivery?.riderPhone" class="mt-3 text-sm">Rider contact: {{ delivery.riderPhone }}</p>
+          <p v-if="delivery?.zoneEta" class="mt-2 text-sm text-muted-foreground">
             {{ delivery.zoneEta }}
           </p>
-          <p
-            v-if="delivery?.failedReason"
-            class="mt-2 text-sm text-destructive"
-          >
+          <p v-if="delivery?.failedReason" class="mt-2 text-sm text-destructive">
             {{ delivery.failedReason }}
           </p>
-          <Link
-            href="/admin/deliveries"
-            class="mt-3 flex items-center text-sm text-primary underline pointer-coarse:min-h-11"
+          <Link href="/admin/deliveries" class="mt-3 flex items-center text-sm text-primary underline pointer-coarse:min-h-11"
             >Open delivery board</Link
           >
         </section>
 
         <!-- payment rows -->
         <section class="surface p-5">
-          <h2
-            class="font-display flex items-center gap-2 text-base font-semibold"
-          >
-            <CreditCard class="size-4" /> Payments
-          </h2>
+          <h2 class="font-display flex items-center gap-2 text-base font-semibold"><CreditCard class="size-4" /> Payments</h2>
           <ul v-if="payments.length" class="mt-3 space-y-2 text-sm">
-            <li
-              v-for="p in payments"
-              :key="p.id"
-              class="border-border/50 flex items-center gap-2 rounded-xl border p-2.5"
-            >
+            <li v-for="p in payments" :key="p.id" class="border-border/50 flex items-center gap-2 rounded-xl border p-2.5">
               <StatusBadge :status="p.status" kind="payment" />
               <span class="min-w-0 flex-1 truncate">
                 {{ money(p.amount) }}
-                <span class="text-muted-foreground"
-                  >· {{ p.method.replace(/_/g, ' ') }}</span
-                >
+                <span class="text-muted-foreground">· {{ p.method.replace(/_/g, ' ') }}</span>
               </span>
-              <Receipt
-                class="text-muted-foreground/70 size-4"
-                aria-hidden="true"
-              />
+              <Receipt class="text-muted-foreground/70 size-4" aria-hidden="true" />
               <Button
                 v-if="p.status !== 'paid'"
                 size="xs"
@@ -387,9 +277,7 @@ const settle = (id: string) => {
               </Button>
             </li>
           </ul>
-          <p v-else class="text-muted-foreground mt-2 text-sm">
-            No payment rows.
-          </p>
+          <p v-else class="text-muted-foreground mt-2 text-sm">No payment rows.</p>
           <a
             v-if="order.paymentStatus === 'paid' && order.receiptNumber"
             :href="`/admin/orders/${order.number}/receipt.pdf`"
@@ -402,20 +290,14 @@ const settle = (id: string) => {
 
         <!-- customer card -->
         <section class="surface p-5">
-          <h2
-            class="font-display flex items-center gap-2 text-base font-semibold"
-          >
-            <User class="size-4" /> Customer & address
-          </h2>
+          <h2 class="font-display flex items-center gap-2 text-base font-semibold"><User class="size-4" /> Customer & address</h2>
           <div class="mt-2 space-y-1 text-sm">
             <p class="font-medium">{{ customer.accountName }}</p>
             <p class="text-muted-foreground break-words">{{ customer.email ?? 'no email' }}</p>
             <p class="text-muted-foreground pt-2 text-xs font-medium">Deliver to</p>
             <p>{{ customer.name }} · {{ customer.phone }}</p>
             <p class="text-muted-foreground">{{ customer.street }}</p>
-            <p v-if="customer.notes" class="text-xs italic">
-              “{{ customer.notes }}”
-            </p>
+            <p v-if="customer.notes" class="text-xs italic">“{{ customer.notes }}”</p>
           </div>
         </section>
       </aside>

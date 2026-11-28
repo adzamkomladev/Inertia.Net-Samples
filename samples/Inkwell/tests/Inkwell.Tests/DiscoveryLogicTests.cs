@@ -58,7 +58,11 @@ public sealed class DiscoveryLogicTests
         Assert.DoesNotContain("author-19", profile.AuthorWeights.Keys);
         Assert.Contains("author-fresh", profile.AuthorWeights.Keys);
         // A fresh equal-action signal is twice the raw weight of a signal exactly one half-life old.
-        Assert.Equal(0.5, profile.AuthorWeights["author-00"] / profile.AuthorWeights["author-fresh"], 6);
+        Assert.Equal(
+            0.5,
+            profile.AuthorWeights["author-00"] / profile.AuthorWeights["author-fresh"],
+            6
+        );
     }
 
     [Fact]
@@ -76,17 +80,30 @@ public sealed class DiscoveryLogicTests
             Signal("followed-user-b", "followed-interest", DiscoverySignalKind.View, Now),
         };
         var ownProfile = RecommendationScoring.BuildProfile("viewer", signals, posts, Now);
-        var followedMean = RecommendationScoring.MeanNormalizedProfiles(new[]
-        {
-            RecommendationScoring.BuildProfile("followed-user-a", signals, posts, Now),
-            RecommendationScoring.BuildProfile("followed-user-b", signals, posts, Now),
-        });
+        var followedMean = RecommendationScoring.MeanNormalizedProfiles(
+            new[]
+            {
+                RecommendationScoring.BuildProfile("followed-user-a", signals, posts, Now),
+                RecommendationScoring.BuildProfile("followed-user-b", signals, posts, Now),
+            }
+        );
         var candidate = Post("candidate", "author-followed", "topic-followed");
 
         // If the own vector leaked into Following, or the followed mean leaked into For you, these
         // zero-score assertions fail. Callers choose one vector for a feed; the scorer never blends.
         Assert.Equal(0d, RecommendationScoring.Score(candidate, ownProfile, Now));
-        Assert.Equal(0d, RecommendationScoring.Score(candidate with { TopicIds = ["topic-own"], AuthorId = "author-own" }, followedMean, Now));
+        Assert.Equal(
+            0d,
+            RecommendationScoring.Score(
+                candidate with
+                {
+                    TopicIds = ["topic-own"],
+                    AuthorId = "author-own",
+                },
+                followedMean,
+                Now
+            )
+        );
         Assert.Equal(1d, RecommendationScoring.Score(candidate, followedMean, Now), 8);
     }
 
@@ -95,7 +112,8 @@ public sealed class DiscoveryLogicTests
     {
         var profile = new DiscoveryProfile(
             new Dictionary<string, double>(StringComparer.Ordinal) { ["topic"] = 1 },
-            new Dictionary<string, double>(StringComparer.Ordinal) { ["author"] = 1 });
+            new Dictionary<string, double>(StringComparer.Ordinal) { ["author"] = 1 }
+        );
         var topicOnly = Post("topic-only", "other", "topic");
         var authorOnly = Post("author-only", "author", "other-topic");
 
@@ -111,17 +129,22 @@ public sealed class DiscoveryLogicTests
     {
         var profile = new DiscoveryProfile(
             new Dictionary<string, double>(StringComparer.Ordinal) { ["topic"] = 1 },
-            new Dictionary<string, double>(StringComparer.Ordinal));
+            new Dictionary<string, double>(StringComparer.Ordinal)
+        );
         var candidates = new[]
         {
             Post("match", "other", "topic"),
             Post("own", "viewer", "topic"),
-            Post("archived", "other", "topic") with { IsArchived = true },
+            Post("archived", "other", "topic") with
+            {
+                IsArchived = true,
+            },
             Post("weak", "other", "weak-topic"),
         };
         var weakProfile = new DiscoveryProfile(
             new Dictionary<string, double>(StringComparer.Ordinal) { ["weak-topic"] = 0.01 },
-            new Dictionary<string, double>(StringComparer.Ordinal));
+            new Dictionary<string, double>(StringComparer.Ordinal)
+        );
 
         var ranked = RecommendationScoring.Rank(candidates, "viewer", profile, Now);
 
@@ -134,7 +157,9 @@ public sealed class DiscoveryLogicTests
     [Fact]
     public void Digest_window_opens_at_local_eight_am_and_covers_the_previous_local_day()
     {
-        Assert.False(DigestSchedule.TryGetDueWindow(Utc(2026, 1, 2, 7).AddSeconds(3599), "UTC", out _));
+        Assert.False(
+            DigestSchedule.TryGetDueWindow(Utc(2026, 1, 2, 7).AddSeconds(3599), "UTC", out _)
+        );
         Assert.True(DigestSchedule.TryGetDueWindow(Utc(2026, 1, 2, 8), "UTC", out var window));
         Assert.Equal(new DateOnly(2026, 1, 1), window.LocalDate);
         Assert.Equal(Utc(2026, 1, 1), window.StartUtc);
@@ -144,11 +169,15 @@ public sealed class DiscoveryLogicTests
     [Fact]
     public void Digest_window_is_twenty_three_or_twenty_five_hours_across_dst_changes()
     {
-        Assert.True(DigestSchedule.TryGetDueWindow(Utc(2026, 3, 9, 12), "America/New_York", out var spring));
+        Assert.True(
+            DigestSchedule.TryGetDueWindow(Utc(2026, 3, 9, 12), "America/New_York", out var spring)
+        );
         Assert.Equal(new DateOnly(2026, 3, 8), spring.LocalDate);
         Assert.Equal(TimeSpan.FromHours(23), spring.EndUtc - spring.StartUtc);
 
-        Assert.True(DigestSchedule.TryGetDueWindow(Utc(2026, 11, 2, 14), "America/New_York", out var fall));
+        Assert.True(
+            DigestSchedule.TryGetDueWindow(Utc(2026, 11, 2, 14), "America/New_York", out var fall)
+        );
         Assert.Equal(new DateOnly(2026, 11, 1), fall.LocalDate);
         Assert.Equal(TimeSpan.FromHours(25), fall.EndUtc - fall.StartUtc);
     }
@@ -156,9 +185,18 @@ public sealed class DiscoveryLogicTests
     [Fact]
     public void Next_digest_is_the_coming_local_eight_am()
     {
-        Assert.Equal(Utc(2026, 1, 2, 13), DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 1, 2, 12)));
-        Assert.Equal(Utc(2026, 1, 3, 13), DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 1, 2, 13)));
-        Assert.Equal(Utc(2026, 3, 8, 12), DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 3, 8, 11)));
+        Assert.Equal(
+            Utc(2026, 1, 2, 13),
+            DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 1, 2, 12))
+        );
+        Assert.Equal(
+            Utc(2026, 1, 3, 13),
+            DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 1, 2, 13))
+        );
+        Assert.Equal(
+            Utc(2026, 3, 8, 12),
+            DigestSchedule.NextDueUtc("America/New_York", Utc(2026, 3, 8, 11))
+        );
     }
 
     [Fact]
@@ -173,6 +211,10 @@ public sealed class DiscoveryLogicTests
     static DiscoveryPost Post(string id, string author, string topic) =>
         new(id, author, [topic], Now);
 
-    static DiscoverySignal Signal(string user, string post, DiscoverySignalKind kind, DateTimeOffset occurredAt) =>
-        new(user, post, kind, occurredAt);
+    static DiscoverySignal Signal(
+        string user,
+        string post,
+        DiscoverySignalKind kind,
+        DateTimeOffset occurredAt
+    ) => new(user, post, kind, occurredAt);
 }

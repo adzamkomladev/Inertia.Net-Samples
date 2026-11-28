@@ -10,10 +10,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { submitFormComponent } from '@/wayfinder/App/Http/Controllers/Feature/FormController';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Forms' },
-    { title: 'useFormContext' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Forms' }, { title: 'useFormContext' }];
 </script>
 
 <template>
@@ -26,119 +23,57 @@ const breadcrumbs: BreadcrumbItem[] = [
                 docs="the-basics/forms#form-context"
                 controller="app/Http/Controllers/Feature/FormController.php#L90"
             >
-                Access parent <code class="text-xs">&lt;Form&gt;</code> state
-                from deeply nested child components. No prop drilling needed.
+                Access parent <code class="text-xs">&lt;Form&gt;</code> state from deeply nested child components. No prop drilling needed.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Form with child components -->
                 <FeatureCard title="Parent Form">
                     <template #description>
-                        The <code class="text-xs">&lt;Form&gt;</code> wraps
-                        child
-                        <code class="text-xs">FormContextField</code> components
-                        that use
-                        <code class="text-xs">useFormContext()</code> to access
-                        form state.
+                        The <code class="text-xs">&lt;Form&gt;</code> wraps child <code class="text-xs">FormContextField</code> components
+                        that use <code class="text-xs">useFormContext()</code> to access form state.
                     </template>
 
                     <Form
                         v-bind="submitFormComponent.form()"
                         class="space-y-4"
-                        #default="{
-                            processing,
-                            isDirty,
-                            hasErrors,
-                            recentlySuccessful,
-                            validating,
-                        }"
+                        #default="{ processing, isDirty, hasErrors, recentlySuccessful, validating }"
                     >
                         <!-- Hidden default role so FeatureFormRequest passes -->
                         <input type="hidden" name="role" value="developer" />
 
                         <!-- These are child components using useFormContext() -->
-                        <FormContextField
-                            name="name"
-                            label="Name"
-                            placeholder="Enter your name..."
-                        />
-                        <FormContextField
-                            name="email"
-                            label="Email"
-                            type="text"
-                            placeholder="you@example.com"
-                        />
-                        <FormContextField
-                            name="bio"
-                            label="Bio"
-                            placeholder="Tell us about yourself..."
-                        />
+                        <FormContextField name="name" label="Name" placeholder="Enter your name..." />
+                        <FormContextField name="email" label="Email" type="text" placeholder="you@example.com" />
+                        <FormContextField name="bio" label="Bio" placeholder="Tell us about yourself..." />
 
                         <div class="flex items-center gap-2 pt-2">
                             <Button type="submit" :disabled="processing">
                                 {{ processing ? 'Submitting...' : 'Submit' }}
                             </Button>
-                            <span
-                                v-if="isDirty"
-                                class="text-sm text-muted-foreground"
-                                >Unsaved changes</span
-                            >
-                            <span
-                                v-if="recentlySuccessful"
-                                class="text-sm text-green-600"
-                                >Saved!</span
-                            >
+                            <span v-if="isDirty" class="text-sm text-muted-foreground">Unsaved changes</span>
+                            <span v-if="recentlySuccessful" class="text-sm text-green-600">Saved!</span>
                         </div>
 
                         <!-- Parent State Display -->
-                        <div
-                            class="mt-4 space-y-3 rounded-md border border-black/10 p-4 dark:border-white/10"
-                        >
-                            <h3 class="text-sm font-semibold">
-                                Parent Slot Props
-                            </h3>
+                        <div class="mt-4 space-y-3 rounded-md border border-black/10 p-4 dark:border-white/10">
+                            <h3 class="text-sm font-semibold">Parent Slot Props</h3>
                             <div class="grid grid-cols-2 gap-2 text-sm">
                                 <div class="flex items-center justify-between">
                                     <span>processing</span>
-                                    <Badge
-                                        :variant="
-                                            processing ? 'default' : 'secondary'
-                                        "
-                                        class="text-xs"
-                                        >{{ processing }}</Badge
-                                    >
+                                    <Badge :variant="processing ? 'default' : 'secondary'" class="text-xs">{{ processing }}</Badge>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span>isDirty</span>
-                                    <Badge
-                                        :variant="
-                                            isDirty ? 'default' : 'secondary'
-                                        "
-                                        class="text-xs"
-                                        >{{ isDirty }}</Badge
-                                    >
+                                    <Badge :variant="isDirty ? 'default' : 'secondary'" class="text-xs">{{ isDirty }}</Badge>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span>hasErrors</span>
-                                    <Badge
-                                        :variant="
-                                            hasErrors
-                                                ? 'destructive'
-                                                : 'secondary'
-                                        "
-                                        class="text-xs"
-                                        >{{ hasErrors }}</Badge
-                                    >
+                                    <Badge :variant="hasErrors ? 'destructive' : 'secondary'" class="text-xs">{{ hasErrors }}</Badge>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span>validating</span>
-                                    <Badge
-                                        :variant="
-                                            validating ? 'default' : 'secondary'
-                                        "
-                                        class="text-xs"
-                                        >{{ validating }}</Badge
-                                    >
+                                    <Badge :variant="validating ? 'default' : 'secondary'" class="text-xs">{{ validating }}</Badge>
                                 </div>
                             </div>
                         </div>
@@ -151,48 +86,24 @@ const breadcrumbs: BreadcrumbItem[] = [
                         <div class="space-y-3 text-sm text-muted-foreground">
                             <p>
                                 <strong>1.</strong> The parent renders a
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >&lt;Form&gt;</code
-                                >
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">&lt;Form&gt;</code>
                                 component.
                             </p>
                             <p>
                                 <strong>2.</strong> Child components call
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >useFormContext()</code
-                                >
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">useFormContext()</code>
                                 to access the same form state.
                             </p>
                             <p>
-                                <strong>3.</strong> No props need to be passed.
-                                Context is provided automatically via Vue's
-                                provide/inject.
+                                <strong>3.</strong> No props need to be passed. Context is provided automatically via Vue's provide/inject.
                             </p>
                             <p>
-                                <strong>4.</strong> Children can read
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >errors</code
-                                >,
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >processing</code
-                                >,
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >isDirty</code
-                                >, and call
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >validate()</code
-                                >
+                                <strong>4.</strong> Children can read <code class="rounded bg-muted px-1 py-0.5 text-xs">errors</code>,
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">processing</code>,
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">isDirty</code>, and call
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">validate()</code>
                                 /
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >touch()</code
-                                >.
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">touch()</code>.
                             </p>
                         </div>
                     </FeatureCard>

@@ -11,9 +11,19 @@ public sealed class LoginRedirectTests(AppFactory app) : IClassFixture<AppFactor
 {
     async Task<string> LoginLocationAsync(string email, string? returnUrl = null)
     {
-        using var response = await app.SendAsync(app.Client(), "/login", new { email, password = AppFactory.Password, returnUrl });
+        using var response = await app.SendAsync(
+            app.Client(),
+            "/login",
+            new
+            {
+                email,
+                password = AppFactory.Password,
+                returnUrl,
+            }
+        );
         // The inline render's page url, or the redirect target — both are where the browser lands.
-        return response.Headers.Location?.OriginalString ?? (await response.GetInertiaPageAsync()).Url;
+        return response.Headers.Location?.OriginalString
+            ?? (await response.GetInertiaPageAsync()).Url;
     }
 
     [Theory]

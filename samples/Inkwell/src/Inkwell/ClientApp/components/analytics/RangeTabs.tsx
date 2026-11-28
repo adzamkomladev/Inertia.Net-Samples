@@ -11,11 +11,14 @@ export default function RangeTabs({ range, only }: { range: Range; only: string[
   return (
     <Tabs
       value={String(pending ?? range)}
-      onValueChange={(v) => router.reload({
-        data: { range: Number(v) }, only: ['range', ...only],
-        onStart: () => setPending(Number(v) as Range),
-        onFinish: () => setPending(null),
-      })}
+      onValueChange={(v) =>
+        router.reload({
+          data: { range: Number(v) },
+          only: ['range', ...only],
+          onStart: () => setPending(Number(v) as Range),
+          onFinish: () => setPending(null),
+        })
+      }
     >
       <TabsList aria-label="Time range" aria-busy={pending !== null} className="h-auto rounded-full bg-muted p-0.5">
         {ranges.map((r) => (

@@ -5,10 +5,7 @@ import FeatureHeader from '@/components/FeatureHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Prefetching' },
-    { title: 'Link Prefetch' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Prefetching' }, { title: 'Link Prefetch' }];
 </script>
 
 <template>
@@ -21,17 +18,13 @@ const breadcrumbs: BreadcrumbItem[] = [
                 docs="data-props/prefetching#link-prefetching"
                 controller="app/Http/Controllers/Feature/PrefetchingController.php#L10"
             >
-                Automatic prefetching on mount, hover, and click. Open DevTools
-                Network tab to observe prefetch requests.
+                Automatic prefetching on mount, hover, and click. Open DevTools Network tab to observe prefetch requests.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Hover (default) -->
                 <FeatureCard title="Hover Prefetch (default)">
-                    <template #description>
-                        <code class="text-xs">prefetch</code>. Prefetches after
-                        75ms hover delay.
-                    </template>
+                    <template #description> <code class="text-xs">prefetch</code>. Prefetches after 75ms hover delay. </template>
                     <div class="space-y-3">
                         <Link
                             href="/contacts"
@@ -41,8 +34,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                             Contacts
                         </Link>
                         <p class="text-xs text-muted-foreground">
-                            Hover over the link and watch the Network tab. Data
-                            loads before you click.
+                            Hover over the link and watch the Network tab. Data loads before you click.
                         </p>
                     </div>
                 </FeatureCard>
@@ -50,8 +42,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <!-- Click -->
                 <FeatureCard title="Click Prefetch">
                     <template #description>
-                        <code class="text-xs">prefetch="click"</code>.
-                        Prefetches on mousedown, loads by the time click fires.
+                        <code class="text-xs">prefetch="click"</code>. Prefetches on mousedown, loads by the time click fires.
                     </template>
                     <div class="space-y-3">
                         <Link
@@ -61,18 +52,14 @@ const breadcrumbs: BreadcrumbItem[] = [
                         >
                             Organizations
                         </Link>
-                        <p class="text-xs text-muted-foreground">
-                            Data starts loading on mousedown. The page loads
-                            almost instantly.
-                        </p>
+                        <p class="text-xs text-muted-foreground">Data starts loading on mousedown. The page loads almost instantly.</p>
                     </div>
                 </FeatureCard>
 
                 <!-- Mount -->
                 <FeatureCard title="Mount Prefetch">
                     <template #description>
-                        <code class="text-xs">prefetch="mount"</code>.
-                        Prefetches immediately when the component mounts.
+                        <code class="text-xs">prefetch="mount"</code>. Prefetches immediately when the component mounts.
                     </template>
                     <div class="space-y-3">
                         <Link
@@ -82,18 +69,14 @@ const breadcrumbs: BreadcrumbItem[] = [
                         >
                             Create Contact
                         </Link>
-                        <p class="text-xs text-muted-foreground">
-                            This link's page data was prefetched as soon as this
-                            page loaded.
-                        </p>
+                        <p class="text-xs text-muted-foreground">This link's page data was prefetched as soon as this page loaded.</p>
                     </div>
                 </FeatureCard>
 
                 <!-- cacheFor -->
                 <FeatureCard title="Cache Duration">
                     <template #description>
-                        <code class="text-xs">cacheFor="10s"</code>. Controls
-                        how long prefetched data stays cached.
+                        <code class="text-xs">cacheFor="10s"</code>. Controls how long prefetched data stays cached.
                     </template>
                     <div class="space-y-3">
                         <Link
@@ -105,9 +88,8 @@ const breadcrumbs: BreadcrumbItem[] = [
                             Dashboard (10s cache)
                         </Link>
                         <p class="text-xs text-muted-foreground">
-                            Hover to prefetch, then hover again after 10 seconds
-                            to see a new request in the Network tab. Default
-                            cache duration is 30 seconds.
+                            Hover to prefetch, then hover again after 10 seconds to see a new request in the Network tab. Default cache
+                            duration is 30 seconds.
                         </p>
                     </div>
                 </FeatureCard>

@@ -8,21 +8,65 @@ public static class Admin
 {
     public static void MapAdmin(this IEndpointRouteBuilder app)
     {
-        var admin = app.MapGroup("/admin").RequireAuthorization("admin").RequireRateLimiting("writes");
+        var admin = app.MapGroup("/admin")
+            .RequireAuthorization("admin")
+            .RequireRateLimiting("writes");
         admin.MapGet("/", Overview).WithName("admin.index");
         admin.MapGet("/analytics", Analytics).WithName("admin.analytics");
 
         var catalog = admin.MapGroup("/catalog");
         catalog.MapGet("/", Catalog).WithName("admin.catalog.index");
         catalog.MapGet("/{id:guid}", Product).WithName("admin.catalog.show");
-        catalog.MapPost("/", async (ProductInput input, ClaimsPrincipal user, AdminService svc, CancellationToken ct) => await svc.CreateProductAsync(input, user.UserId(), ct)).WithName("admin.catalog.store");
-        catalog.MapPost("/{id:guid}", async (Guid id, ProductInput input, ClaimsPrincipal user, AdminService svc, CancellationToken ct) =>
-            await svc.EditProductAsync(id, input, user.UserId(), ct)).WithName("admin.catalog.update");
-        catalog.MapPost("/{id:guid}/restock", async (Guid id, RestockInput input, ClaimsPrincipal user, AdminService svc, CancellationToken ct) =>
-            await svc.RestockAsync(id, input, user.UserId(), ct)).WithName("admin.catalog.restock");
+        catalog
+            .MapPost(
+                "/",
+                async (
+                    ProductInput input,
+                    ClaimsPrincipal user,
+                    AdminService svc,
+                    CancellationToken ct
+                ) => await svc.CreateProductAsync(input, user.UserId(), ct)
+            )
+            .WithName("admin.catalog.store");
+        catalog
+            .MapPost(
+                "/{id:guid}",
+                async (
+                    Guid id,
+                    ProductInput input,
+                    ClaimsPrincipal user,
+                    AdminService svc,
+                    CancellationToken ct
+                ) => await svc.EditProductAsync(id, input, user.UserId(), ct)
+            )
+            .WithName("admin.catalog.update");
+        catalog
+            .MapPost(
+                "/{id:guid}/restock",
+                async (
+                    Guid id,
+                    RestockInput input,
+                    ClaimsPrincipal user,
+                    AdminService svc,
+                    CancellationToken ct
+                ) => await svc.RestockAsync(id, input, user.UserId(), ct)
+            )
+            .WithName("admin.catalog.restock");
 
-        admin.MapPost("/categories", async (CategoryInput input, AdminService svc, CancellationToken ct) => await svc.CreateCategoryAsync(input, ct)).WithName("admin.categories.store");
-        admin.MapPost("/categories/{id:guid}", async (Guid id, CategoryInput input, AdminService svc, CancellationToken ct) => await svc.EditCategoryAsync(id, input, ct)).WithName("admin.categories.update");
+        admin
+            .MapPost(
+                "/categories",
+                async (CategoryInput input, AdminService svc, CancellationToken ct) =>
+                    await svc.CreateCategoryAsync(input, ct)
+            )
+            .WithName("admin.categories.store");
+        admin
+            .MapPost(
+                "/categories/{id:guid}",
+                async (Guid id, CategoryInput input, AdminService svc, CancellationToken ct) =>
+                    await svc.EditCategoryAsync(id, input, ct)
+            )
+            .WithName("admin.categories.update");
     }
 
     // The KPI loaders are independent queries on their own contexts. The attention counts stay uncached
@@ -31,66 +75,141 @@ public static class Admin
     static IResult Overview(string? range, AdminService admin, SalesService sales)
     {
         var days = range == "7" ? 7 : 30;
-        return Render("admin/Index", new InertiaProps
-        {
-            ["range"] = days,
-            ["kpis"] = Defer(async ct => await admin.KpisAsync(days, ct), "kpis").Parallel()
-                .Cache($"admin:kpis:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales, StoreCache.Catalog])
-                .Live(AdminEvents.Pulse()),
-            ["revenueSeries"] = Defer(async ct => await sales.SeriesAsync(days, ct), "kpis").Parallel()
-                .Cache($"sales:series:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales])
-                .Live(AdminEvents.Pulse()),
-            ["lowStock"] = Defer(admin.LowStockAsync, "kpis").Parallel()
-                .Cache("admin:low-stock", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Catalog])
-                .Live(AdminEvents.Pulse()),
-            ["attention"] = Defer(admin.AttentionAsync, "kpis").Parallel().Live(AdminEvents.Pulse()),
-        });
+        return Render(
+            "admin/Index",
+            new InertiaProps
+            {
+                ["range"] = days,
+                ["kpis"] = Defer(async ct => await admin.KpisAsync(days, ct), "kpis")
+                    .Parallel()
+                    .Cache(
+                        $"admin:kpis:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales, StoreCache.Catalog]
+                    )
+                    .Live(AdminEvents.Pulse()),
+                ["revenueSeries"] = Defer(async ct => await sales.SeriesAsync(days, ct), "kpis")
+                    .Parallel()
+                    .Cache(
+                        $"sales:series:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales]
+                    )
+                    .Live(AdminEvents.Pulse()),
+                ["lowStock"] = Defer(admin.LowStockAsync, "kpis")
+                    .Parallel()
+                    .Cache(
+                        "admin:low-stock",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Catalog]
+                    )
+                    .Live(AdminEvents.Pulse()),
+                ["attention"] = Defer(admin.AttentionAsync, "kpis")
+                    .Parallel()
+                    .Live(AdminEvents.Pulse()),
+            }
+        );
     }
 
     static IResult Analytics(string? range, SalesService sales)
     {
         var days = range is "7" or "90" ? int.Parse(range) : 30;
-        return Render("admin/Analytics", new InertiaProps
-        {
-            ["range"] = days,
-            ["kpis"] = Defer(async ct => await sales.KpisAsync(days, ct), "kpis").Parallel()
-                .Cache($"sales:kpis:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales])
-                .Live(AdminEvents.Pulse()),
-            ["series"] = Defer(async ct => await sales.SeriesAsync(days, ct), "charts").Parallel()
-                .Cache($"sales:series:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales])
-                .Live(AdminEvents.Pulse()),
-            ["topProducts"] = Defer(async ct => await sales.TopProductsAsync(days, ct), "charts").Parallel()
-                .Cache($"sales:top-products:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales])
-                .Live(AdminEvents.Pulse()),
-            ["categoryShare"] = Defer(async ct => await sales.CategoryShareAsync(days, ct), "charts").Parallel()
-                .Cache($"sales:category-share:{days}", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, [StoreCache.Sales])
-                .Live(AdminEvents.Pulse()),
-        });
+        return Render(
+            "admin/Analytics",
+            new InertiaProps
+            {
+                ["range"] = days,
+                ["kpis"] = Defer(async ct => await sales.KpisAsync(days, ct), "kpis")
+                    .Cache(
+                        $"sales:kpis:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales]
+                    )
+                    .Timeout(TimeSpan.FromSeconds(5))
+                    .Parallel()
+                    .Live(AdminEvents.Pulse()),
+                ["series"] = Defer(async ct => await sales.SeriesAsync(days, ct), "charts")
+                    .Cache(
+                        $"sales:series:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales]
+                    )
+                    .Timeout(TimeSpan.FromSeconds(5))
+                    .Parallel()
+                    .Live(AdminEvents.Pulse()),
+                ["topProducts"] = Defer(
+                        async ct => await sales.TopProductsAsync(days, ct),
+                        "charts"
+                    )
+                    .Cache(
+                        $"sales:top-products:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales]
+                    )
+                    .Timeout(TimeSpan.FromSeconds(5))
+                    .Parallel()
+                    .Live(AdminEvents.Pulse()),
+                ["categoryShare"] = Defer(
+                        async ct => await sales.CategoryShareAsync(days, ct),
+                        "charts"
+                    )
+                    .Cache(
+                        $"sales:category-share:{days}",
+                        StoreCache.SalesFreshFor,
+                        StoreCache.SalesStaleFor,
+                        [StoreCache.Sales]
+                    )
+                    .Timeout(TimeSpan.FromSeconds(5))
+                    .Parallel()
+                    .Live(AdminEvents.Pulse()),
+            }
+        );
     }
 
     // `?edit=<id>` links from before the product page existed still land on it.
-    static async Task<IResult> Catalog(string? q, string? status, PageRequest page, [FromQuery] string? edit, AdminService svc, CancellationToken ct)
+    static async Task<IResult> Catalog(
+        string? q,
+        string? status,
+        PageRequest page,
+        [FromQuery] string? edit,
+        AdminService svc,
+        CancellationToken ct
+    )
     {
-        if (Guid.TryParse(edit, out var editId)) return Results.Redirect($"/admin/catalog/{editId}");
+        if (Guid.TryParse(edit, out var editId))
+            return Results.Redirect($"/admin/catalog/{editId}");
         var data = await svc.GetCatalogAsync(q, status, page, ct);
-        return Render("admin/Catalog", new InertiaProps
-        {
-            ["products"] = data.Products,
-            ["q"] = q ?? "",
-            ["status"] = status ?? "all",
-            ["counts"] = data.Counts,
-            ["categories"] = data.Categories,
-        });
+        return Render(
+            "admin/Catalog",
+            new InertiaProps
+            {
+                ["products"] = data.Products,
+                ["q"] = q ?? "",
+                ["status"] = status ?? "all",
+                ["counts"] = data.Counts,
+                ["categories"] = data.Categories,
+            }
+        );
     }
 
     static async Task<IResult> Product(Guid id, AdminService svc, CancellationToken ct)
     {
-        if (await svc.ProductAsync(id, ct) is not { } detail) return HttpExtensions.NotFoundPage();
-        return Render("admin/Product", new InertiaProps
-        {
-            ["detail"] = detail,
-            ["categories"] = await svc.CategoriesAsync(ct),
-            ["movements"] = await svc.MovementsAsync(id, ct),
-        });
+        if (await svc.ProductAsync(id, ct) is not { } detail)
+            return HttpExtensions.NotFoundPage();
+        return Render(
+            "admin/Product",
+            new InertiaProps
+            {
+                ["detail"] = detail,
+                ["categories"] = await svc.CategoriesAsync(ct),
+                ["movements"] = await svc.MovementsAsync(id, ct),
+            }
+        );
     }
 }

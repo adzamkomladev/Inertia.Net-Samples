@@ -23,7 +23,7 @@
       'bg-primary text-primary-foreground font-display flex items-center justify-center rounded-lg leading-none font-bold',
       size === 'md' ? 'size-9 text-xl' : 'size-8 text-lg',
     )}
-    aria-hidden="true"
-  >P</span>
+    aria-hidden="true">P</span
+  >
   <span class={cn('font-display font-bold tracking-tight', size === 'md' ? 'text-xl' : 'text-lg')}>{appName}</span>
 </Link>

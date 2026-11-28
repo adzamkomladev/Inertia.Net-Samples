@@ -7,10 +7,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Prefetching' },
-    { title: 'Cache Management' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Prefetching' }, { title: 'Cache Management' }];
 </script>
 
 <template>
@@ -31,8 +28,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <FeatureCard title="Cache Tags">
                     <template #description>
                         Tag prefetched data with
-                        <code class="text-xs">cache-tags</code> for targeted
-                        invalidation.
+                        <code class="text-xs">cache-tags</code> for targeted invalidation.
                     </template>
                     <div class="space-y-4">
                         <div class="space-y-2">
@@ -45,9 +41,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                                     class="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-background px-3 py-1.5 text-sm hover:bg-accent dark:border-white/10"
                                 >
                                     Contacts
-                                    <Badge variant="outline" class="text-xs"
-                                        >crm</Badge
-                                    >
+                                    <Badge variant="outline" class="text-xs">crm</Badge>
                                 </Link>
                                 <Link
                                     href="/organizations"
@@ -56,9 +50,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                                     class="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-background px-3 py-1.5 text-sm hover:bg-accent dark:border-white/10"
                                 >
                                     Organizations
-                                    <Badge variant="outline" class="text-xs"
-                                        >crm, orgs</Badge
-                                    >
+                                    <Badge variant="outline" class="text-xs">crm, orgs</Badge>
                                 </Link>
                                 <Link
                                     href="/dashboard"
@@ -67,49 +59,25 @@ const breadcrumbs: BreadcrumbItem[] = [
                                     class="inline-flex items-center gap-1.5 rounded-md border border-black/10 bg-background px-3 py-1.5 text-sm hover:bg-accent dark:border-white/10"
                                 >
                                     Dashboard
-                                    <Badge variant="outline" class="text-xs"
-                                        >dashboard</Badge
-                                    >
+                                    <Badge variant="outline" class="text-xs">dashboard</Badge>
                                 </Link>
                             </div>
                             <p class="text-xs text-muted-foreground">
-                                Hover to prefetch, then use the invalidation
-                                buttons to flush by tag.
+                                Hover to prefetch, then use the invalidation buttons to flush by tag.
                             </p>
                         </div>
                     </div>
                 </FeatureCard>
 
                 <!-- Invalidation Controls -->
-                <FeatureCard
-                    title="Invalidation"
-                    description="Flush cached data by tag or flush all."
-                >
+                <FeatureCard title="Invalidation" description="Flush cached data by tag or flush all.">
                     <div class="space-y-4">
                         <div class="space-y-2">
                             <h4 class="text-sm font-semibold">Flush by Tag</h4>
                             <div class="flex flex-wrap gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="router.flushByCacheTags('crm')"
-                                >
-                                    Flush "crm"
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="router.flushByCacheTags('orgs')"
-                                >
-                                    Flush "orgs"
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="
-                                        router.flushByCacheTags('dashboard')
-                                    "
-                                >
+                                <Button variant="outline" size="sm" @click="router.flushByCacheTags('crm')"> Flush "crm" </Button>
+                                <Button variant="outline" size="sm" @click="router.flushByCacheTags('orgs')"> Flush "orgs" </Button>
+                                <Button variant="outline" size="sm" @click="router.flushByCacheTags('dashboard')">
                                     Flush "dashboard"
                                 </Button>
                             </div>
@@ -117,21 +85,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 
                         <div class="space-y-2">
                             <h4 class="text-sm font-semibold">Flush All</h4>
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                @click="router.flushAll()"
-                            >
-                                Flush All Cache
-                            </Button>
+                            <Button variant="destructive" size="sm" @click="router.flushAll()"> Flush All Cache </Button>
                         </div>
 
                         <div
                             class="rounded-lg border border-black/5 bg-neutral-50/80 p-3 font-mono text-xs dark:border-white/5 dark:bg-neutral-900/80"
                         >
                             <p>
-                                <strong>Tip:</strong> Forms can auto-invalidate
-                                cache on submission with
+                                <strong>Tip:</strong> Forms can auto-invalidate cache on submission with
                                 <code>:invalidate-cache-tags="['tag']"</code>.
                             </p>
                         </div>

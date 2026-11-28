@@ -10,14 +10,16 @@ internal static class RedisTestSupport
     public static IConnectionMultiplexer? TryConnect()
     {
         var url = Environment.GetEnvironmentVariable("REDIS_URL");
-        if (string.IsNullOrWhiteSpace(url)) return null;
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
         try
         {
             var config = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?> { ["Redis:Url"] = url })
                 .Build();
             var settings = RedisUrlSettings.FromConfiguration(config);
-            if (settings is null) return null;
+            if (settings is null)
+                return null;
             var multiplexer = ConnectionMultiplexer.Connect(settings.Options);
             multiplexer.GetDatabase().Ping();
             return multiplexer;

@@ -12,10 +12,7 @@ defineProps<{
     section3?: Array<{ id: number; name: string }>;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Data Loading' },
-    { title: 'When Visible' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Data Loading' }, { title: 'When Visible' }];
 </script>
 
 <template>
@@ -29,32 +26,21 @@ const breadcrumbs: BreadcrumbItem[] = [
                 controller="app/Http/Controllers/Feature/DataLoadingController.php#L70"
             >
                 Viewport-triggered data loading using
-                <code class="text-xs">Inertia::optional()</code> +
-                <code class="text-xs">&lt;WhenVisible&gt;</code>.
+                <code class="text-xs">Inertia::optional()</code> + <code class="text-xs">&lt;WhenVisible&gt;</code>.
             </FeatureHeader>
 
             <FeatureCard title="How It Works">
                 <template #description>
                     Each section below uses
-                    <code class="text-xs">Inertia::optional()</code> on the
-                    server and
-                    <code class="text-xs">&lt;WhenVisible&gt;</code> on the
-                    client. Data is only fetched when the component scrolls into
-                    the viewport.
+                    <code class="text-xs">Inertia::optional()</code> on the server and <code class="text-xs">&lt;WhenVisible&gt;</code> on
+                    the client. Data is only fetched when the component scrolls into the viewport.
                 </template>
-                <p class="text-sm text-muted-foreground">
-                    Scroll down to trigger each section. Each has a simulated
-                    server delay.
-                </p>
+                <p class="text-sm text-muted-foreground">Scroll down to trigger each section. Each has a simulated server delay.</p>
             </FeatureCard>
 
             <!-- Spacer to force scrolling -->
-            <div
-                class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50"
-            >
-                <p class="animate-bounce text-sm text-muted-foreground">
-                    &#8595; Scroll down to trigger lazy loading
-                </p>
+            <div class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50">
+                <p class="animate-bounce text-sm text-muted-foreground">&#8595; Scroll down to trigger lazy loading</p>
             </div>
 
             <!-- Section 1: Contact list (~500ms) -->
@@ -62,11 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <WhenVisible data="section1">
                     <template #fallback>
                         <div class="space-y-2">
-                            <div
-                                v-for="i in 3"
-                                :key="i"
-                                class="h-8 animate-pulse rounded bg-muted"
-                            />
+                            <div v-for="i in 3" :key="i" class="h-8 animate-pulse rounded bg-muted" />
                         </div>
                     </template>
 
@@ -77,60 +59,40 @@ const breadcrumbs: BreadcrumbItem[] = [
                             class="flex items-center justify-between rounded bg-muted/50 px-3 py-2 text-sm"
                         >
                             <span>{{ contact.name }}</span>
-                            <Badge variant="outline" class="text-xs"
-                                >#{{ contact.id }}</Badge
-                            >
+                            <Badge variant="outline" class="text-xs">#{{ contact.id }}</Badge>
                         </div>
                     </div>
                 </WhenVisible>
             </FeatureCard>
 
             <!-- Another spacer -->
-            <div
-                class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50"
-            >
-                <p class="animate-bounce text-sm text-muted-foreground">
-                    &#8595; Keep scrolling
-                </p>
+            <div class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50">
+                <p class="animate-bounce text-sm text-muted-foreground">&#8595; Keep scrolling</p>
             </div>
 
             <!-- Section 2: Stats (~800ms) -->
             <FeatureCard title="Statistics">
                 <template #description>
-                    Loaded with <code class="text-xs">:buffer="200"</code>.
-                    Starts loading 200px before visible.
+                    Loaded with <code class="text-xs">:buffer="200"</code>. Starts loading 200px before visible.
                 </template>
                 <WhenVisible data="section2" :buffer="200">
                     <template #fallback>
                         <div class="flex gap-4">
-                            <div
-                                class="h-8 w-32 animate-pulse rounded bg-muted"
-                            />
-                            <div
-                                class="h-8 w-48 animate-pulse rounded bg-muted"
-                            />
+                            <div class="h-8 w-32 animate-pulse rounded bg-muted" />
+                            <div class="h-8 w-48 animate-pulse rounded bg-muted" />
                         </div>
                     </template>
 
                     <div class="flex flex-wrap gap-3">
-                        <Badge variant="secondary"
-                            >Total Contacts:
-                            {{ section2?.totalContacts }}</Badge
-                        >
-                        <Badge variant="secondary"
-                            >Generated: {{ section2?.generated }}</Badge
-                        >
+                        <Badge variant="secondary">Total Contacts: {{ section2?.totalContacts }}</Badge>
+                        <Badge variant="secondary">Generated: {{ section2?.generated }}</Badge>
                     </div>
                 </WhenVisible>
             </FeatureCard>
 
             <!-- Another spacer -->
-            <div
-                class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50"
-            >
-                <p class="animate-bounce text-sm text-muted-foreground">
-                    &#8595; Almost there
-                </p>
+            <div class="flex h-[75vh] items-center justify-center rounded-lg bg-gradient-to-b from-transparent to-muted/50">
+                <p class="animate-bounce text-sm text-muted-foreground">&#8595; Almost there</p>
             </div>
 
             <!-- Section 3: Favorites (~600ms) -->
@@ -138,11 +100,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <WhenVisible data="section3">
                     <template #fallback>
                         <div class="space-y-2">
-                            <div
-                                v-for="i in 5"
-                                :key="i"
-                                class="h-8 animate-pulse rounded bg-muted"
-                            />
+                            <div v-for="i in 5" :key="i" class="h-8 animate-pulse rounded bg-muted" />
                         </div>
                     </template>
 
@@ -156,9 +114,7 @@ const breadcrumbs: BreadcrumbItem[] = [
                             <span class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
-                    <p v-else class="text-sm text-muted-foreground">
-                        No favorite contacts found.
-                    </p>
+                    <p v-else class="text-sm text-muted-foreground">No favorite contacts found.</p>
                 </WhenVisible>
             </FeatureCard>
         </div>

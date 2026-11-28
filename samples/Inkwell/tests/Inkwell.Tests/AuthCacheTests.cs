@@ -25,24 +25,48 @@ public sealed class AuthCacheTests(BlogFactory app) : IClassFixture<BlogFactory>
         var initialName = email.Split('@')[0];
 
         using (var initial = await client.GetAsync("/posts"))
-            await initial.AssertInertiaAsync(p => p.Where("auth.user.name", initialName).Where("auth.user.theme", "system"));
+            await initial.AssertInertiaAsync(p =>
+                p.Where("auth.user.name", initialName).Where("auth.user.theme", "system")
+            );
 
-        using (var profile = await client.SendAsync(HttpMethod.Put, "/settings/profile", new { displayName = "Cached Name", removeAvatar = false }))
-            Assert.True(profile.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.OK);
+        using (
+            var profile = await client.SendAsync(
+                HttpMethod.Put,
+                "/settings/profile",
+                new { displayName = "Cached Name", removeAvatar = false }
+            )
+        )
+            Assert.True(
+                profile.StatusCode
+                    is HttpStatusCode.Redirect
+                        or HttpStatusCode.SeeOther
+                        or HttpStatusCode.OK
+            );
 
         using (var afterProfile = await client.GetAsync("/posts"))
             await afterProfile.AssertInertiaAsync(p => p.Where("auth.user.name", "Cached Name"));
 
-        using (var preferences = await client.SendAsync(HttpMethod.Put, "/settings/preferences", new
-               {
-                   theme = "dark",
-                   emailOnComment = true,
-                   emailOnLike = true,
-                   weeklyDigest = false,
-                   dailyRecommendationDigest = false,
-                   timeZoneId = "UTC",
-               }))
-            Assert.True(preferences.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.OK);
+        using (
+            var preferences = await client.SendAsync(
+                HttpMethod.Put,
+                "/settings/preferences",
+                new
+                {
+                    theme = "dark",
+                    emailOnComment = true,
+                    emailOnLike = true,
+                    weeklyDigest = false,
+                    dailyRecommendationDigest = false,
+                    timeZoneId = "UTC",
+                }
+            )
+        )
+            Assert.True(
+                preferences.StatusCode
+                    is HttpStatusCode.Redirect
+                        or HttpStatusCode.SeeOther
+                        or HttpStatusCode.OK
+            );
 
         using (var afterTheme = await client.GetAsync("/posts"))
             await afterTheme.AssertInertiaAsync(p => p.Where("auth.user.theme", "dark"));
@@ -66,11 +90,18 @@ public sealed class AuthCacheTests(BlogFactory app) : IClassFixture<BlogFactory>
             var users = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
             var user = (await users.FindByEmailAsync(email))!;
             id = user.Id;
-            token = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(await users.GenerateEmailConfirmationTokenAsync(user)));
+            token = Base64Url.EncodeToString(
+                Encoding.UTF8.GetBytes(await users.GenerateEmailConfirmationTokenAsync(user))
+            );
         }
 
         using (var confirmed = await client.GetAsync($"/email/verify/{id}/{token}"))
-            Assert.True(confirmed.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther or HttpStatusCode.OK);
+            Assert.True(
+                confirmed.StatusCode
+                    is HttpStatusCode.Redirect
+                        or HttpStatusCode.SeeOther
+                        or HttpStatusCode.OK
+            );
 
         using (var after = await client.GetAsync("/posts"))
             await after.AssertInertiaAsync(p => p.Where("auth.user.verified", true));
@@ -96,7 +127,8 @@ public sealed class AuthCacheTests(BlogFactory app) : IClassFixture<BlogFactory>
 
         using (var scope = app.Services.CreateScope())
         {
-            var outcome = await scope.ServiceProvider.GetRequiredService<TeamService>()
+            var outcome = await scope
+                .ServiceProvider.GetRequiredService<TeamService>()
                 .RemoveAsync(id, Guid.CreateVersion7(), CancellationToken.None);
             Assert.Equal("success", outcome.Flash?.Key);
         }
@@ -130,7 +162,11 @@ public sealed class AuthCacheTests(BlogFactory app) : IClassFixture<BlogFactory>
             await cached.AssertInertiaAsync(p => p.Where("auth.user.name", initialName));
 
         using (var scope = app.Services.CreateAsyncScope())
-            await AuthCache.InvalidateAsync(scope.ServiceProvider.GetRequiredService<IInertiaCache>(), id, default);
+            await AuthCache.InvalidateAsync(
+                scope.ServiceProvider.GetRequiredService<IInertiaCache>(),
+                id,
+                default
+            );
 
         using (var refreshed = await client.GetAsync("/posts"))
             await refreshed.AssertInertiaAsync(p => p.Where("auth.user.name", "Direct Change"));

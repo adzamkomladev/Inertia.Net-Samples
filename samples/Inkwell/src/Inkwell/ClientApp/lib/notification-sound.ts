@@ -1,10 +1,18 @@
 let context: AudioContext | undefined
 export function soundEnabled(): boolean {
   if (typeof window === 'undefined') return false
-  try { return localStorage.getItem('notification-sound') === 'on' } catch { return false }
+  try {
+    return localStorage.getItem('notification-sound') === 'on'
+  } catch {
+    return false
+  }
 }
 export async function setSoundEnabled(enabled: boolean): Promise<void> {
-  try { localStorage.setItem('notification-sound', enabled ? 'on' : 'off') } catch { /* Browser storage may be disabled. */ }
+  try {
+    localStorage.setItem('notification-sound', enabled ? 'on' : 'off')
+  } catch {
+    /* Browser storage may be disabled. */
+  }
   if (enabled) {
     context ??= new AudioContext()
     await context.resume()
@@ -26,5 +34,8 @@ export function playNotificationSound(): void {
   oscillator.stop(context.currentTime + 0.3)
 }
 export async function unlockNotificationSound(): Promise<void> {
-  if (soundEnabled()) { context ??= new AudioContext(); await context.resume() }
+  if (soundEnabled()) {
+    context ??= new AudioContext()
+    await context.resume()
+  }
 }

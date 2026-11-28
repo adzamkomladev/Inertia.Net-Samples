@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Features;
 
@@ -9,6 +8,7 @@ public sealed class User
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public required string Email { get; set; }
     public required string Name { get; set; }
+
     /// Role claim ("customer" | "admin"); seeded admins only, public registration is always a customer.
     public string Role { get; set; } = "customer";
     public string PasswordHash { get; set; } = "";

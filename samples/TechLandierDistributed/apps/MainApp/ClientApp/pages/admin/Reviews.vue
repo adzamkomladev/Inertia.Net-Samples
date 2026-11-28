@@ -26,9 +26,11 @@ const stateModel = computed({
 const toggle = (r: AdminReviewRow) => {
   const state = r.status === 'published' ? 'hidden' : 'published'
   // Optimistic: the badge flips at once and rolls back if the request fails.
-  router.optimistic<{ reviews: { data: AdminReviewRow[]; page: number; hasMore: boolean } }>((current) => ({
-    reviews: { ...current.reviews, data: current.reviews.data.map((x) => (x.id === r.id ? { ...x, status: state } : x)) },
-  })).post(`/admin/reviews/${r.id}`, { state }, { preserveScroll: true })
+  router
+    .optimistic<{ reviews: { data: AdminReviewRow[]; page: number; hasMore: boolean } }>((current) => ({
+      reviews: { ...current.reviews, data: current.reviews.data.map((x) => (x.id === r.id ? { ...x, status: state } : x)) },
+    }))
+    .post(`/admin/reviews/${r.id}`, { state }, { preserveScroll: true })
 }
 </script>
 
@@ -38,10 +40,17 @@ const toggle = (r: AdminReviewRow) => {
   <div class="flex flex-col gap-6">
     <PageHeader title="Reviews" description="Reviews from verified purchases. Hide a review that breaks the rules, or show it again." />
 
-    <SegmentedControl v-model="stateModel" label="Filter by visibility" class="scrollbar-none max-w-full self-start overflow-x-auto" :options="filters.map((f) => ({ value: f.id, label: f.label }))" />
+    <SegmentedControl
+      v-model="stateModel"
+      label="Filter by visibility"
+      class="scrollbar-none max-w-full self-start overflow-x-auto"
+      :options="filters.map((f) => ({ value: f.id, label: f.label }))"
+    />
 
     <DataTable
-      v-if="rows.length" row-key="id" :rows="rows"
+      v-if="rows.length"
+      row-key="id"
+      :rows="rows"
       :columns="[
         { key: 'review', label: 'Review', primary: true, class: 'max-w-md' },
         { key: 'author', label: 'Author' },
@@ -64,13 +73,23 @@ const toggle = (r: AdminReviewRow) => {
       </template>
       <template #cell-status="{ row: r }"><StatusBadge :status="r.status" kind="review" /></template>
       <template #cell-action="{ row: r }">
-        <Button size="xs" :variant="r.status === 'published' ? 'outline' : 'default'" class="rounded-full pointer-coarse:h-11" @click="toggle(r)">
+        <Button
+          size="xs"
+          :variant="r.status === 'published' ? 'outline' : 'default'"
+          class="rounded-full pointer-coarse:h-11"
+          @click="toggle(r)"
+        >
           <EyeOff v-if="r.status === 'published'" class="size-3.5" />
           <Undo2 v-else class="size-3.5" />
           {{ r.status === 'published' ? 'Hide from the shop' : 'Unhide' }}
         </Button>
       </template>
     </DataTable>
-    <EmptyState v-else :icon="Star" title="No reviews in this filter" description="Purchased devices show the stars here; hidden reviews still live but keep shop pages clean." />
+    <EmptyState
+      v-else
+      :icon="Star"
+      title="No reviews in this filter"
+      description="Purchased devices show the stars here; hidden reviews still live but keep shop pages clean."
+    />
   </div>
 </template>

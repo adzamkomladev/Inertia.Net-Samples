@@ -7,14 +7,7 @@ import ProductArt from '@/components/ProductArt.vue'
 import ProductCard from '@/components/ProductCard.vue'
 import Rail from '@/components/Rail.vue'
 import { Button } from '@/components/ui/button'
-import {
-  ArrowUpRight,
-  Headphones,
-  ShieldCheck,
-  Truck,
-  Wallet,
-  Wrench,
-} from '@lucide/vue'
+import { ArrowUpRight, Headphones, ShieldCheck, Truck, Wallet, Wrench } from '@lucide/vue'
 import StoreHours from '@/components/StoreHours.vue'
 import type { StoreSettings } from '@/types/management'
 import { categoryIcon } from '@/lib/icons'
@@ -53,36 +46,25 @@ const benefits = [
 <template>
   <Head title="Phones, laptops and audio, pay your way" />
 
-  <section
-    class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8"
-    aria-labelledby="hero-title"
-  >
+  <section class="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8" aria-labelledby="hero-title">
     <div class="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
       <!-- The hero reuses the dark theme tokens so its buttons and accents are the same brand blue as the rest of the store. -->
       <div
         class="dark relative isolate flex min-h-[28rem] flex-col justify-between overflow-hidden rounded-3xl bg-[oklch(0.22_0.06_262)] p-7 text-white sm:p-10 lg:p-12"
       >
-        <div
-          class="pointer-events-none absolute -right-20 -top-24 -z-10 size-96 rounded-full border-[60px] border-primary/10"
-        ></div>
+        <div class="pointer-events-none absolute -right-20 -top-24 -z-10 size-96 rounded-full border-[60px] border-primary/10"></div>
         <div class="max-w-lg space-y-6">
-          <h1
-            id="hero-title"
-            class="text-4xl font-semibold leading-[1.06] tracking-tight text-balance sm:text-5xl lg:text-6xl"
-          >
+          <h1 id="hero-title" class="text-4xl font-semibold leading-[1.06] tracking-tight text-balance sm:text-5xl lg:text-6xl">
             Phones, laptops and audio.
             <span class="text-primary">Pay over time.</span>
           </h1>
           <p class="max-w-md text-sm leading-7 text-white/75 sm:text-base">
-            Pay in full, or split any order into 3, 6 or 12 payments with a
-            flat 5% plan fee and no down payment. Warranty on eligible
+            Pay in full, or split any order into 3, 6 or 12 payments with a flat 5% plan fee and no down payment. Warranty on eligible
             devices, delivered by rider.
           </p>
           <div class="flex flex-wrap gap-3">
             <Button as-child size="lg"
-              ><Link href="/products" prefetch
-                >Shop all products
-                <ArrowUpRight class="size-4" /></Link></Button
+              ><Link href="/products" prefetch>Shop all products <ArrowUpRight class="size-4" /></Link></Button
             ><Button
               as-child
               size="lg"
@@ -92,17 +74,10 @@ const benefits = [
             >
           </div>
         </div>
-        <div
-          class="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/20 pt-5 text-xs text-white/80"
-        >
-          <span class="flex items-center gap-2"
-            ><ShieldCheck class="size-4 text-primary" /> Warranty on eligible
-            devices</span
-          ><span class="flex items-center gap-2"
-            ><Wallet class="size-4 text-primary" /> Installments from 3 to 12</span
-          ><span class="flex items-center gap-2"
-            ><Truck class="size-4 text-primary" /> Rider delivery</span
-          >
+        <div class="mt-10 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/20 pt-5 text-xs text-white/80">
+          <span class="flex items-center gap-2"><ShieldCheck class="size-4 text-primary" /> Warranty on eligible devices</span
+          ><span class="flex items-center gap-2"><Wallet class="size-4 text-primary" /> Installments from 3 to 12</span
+          ><span class="flex items-center gap-2"><Truck class="size-4 text-primary" /> Rider delivery</span>
         </div>
       </div>
       <div class="grid gap-4">
@@ -143,13 +118,9 @@ const benefits = [
             /></span>
           </div>
         </Link>
-        <Link
-          href="/products?sort=hlow"
-          class="flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-accent-foreground"
+        <Link href="/products?sort=hlow" class="flex items-center justify-between gap-4 rounded-3xl bg-accent p-6 text-accent-foreground"
           ><div>
-            <h2 class="text-xl font-semibold">
-              Split it into 3, 6 or 12.
-            </h2>
+            <h2 class="text-xl font-semibold">Split it into 3, 6 or 12.</h2>
             <p class="mt-1 text-sm">Flat 5% plan fee, shown before you pay.</p>
           </div>
           <Wallet class="size-8 shrink-0"
@@ -157,18 +128,10 @@ const benefits = [
       </div>
     </div>
   </section>
-  <nav
-    v-if="categories?.length"
-    class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8"
-    aria-label="Shop by category"
-  >
+  <nav v-if="categories?.length" class="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8" aria-label="Shop by category">
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <h2 class="text-2xl font-semibold tracking-tight">
-        Shop by category
-      </h2>
-      <Link
-        href="/products"
-        class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+      <h2 class="text-2xl font-semibold tracking-tight">Shop by category</h2>
+      <Link href="/products" class="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
         >View all products &rarr;</Link
       >
     </div>
@@ -179,123 +142,68 @@ const benefits = [
           prefetch
           class="group flex h-full flex-col items-start gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40 hover:bg-primary/5"
           ><span class="rounded-xl bg-muted p-3"
-            ><component
-              :is="categoryIcon(c.icon)"
-              class="size-6 text-primary"
-              :stroke-width="1.5"
-              aria-hidden="true" /></span
-          ><span
-            class="flex w-full items-center justify-between gap-2 text-sm font-semibold"
-            >{{ c.name
-            }}<ArrowUpRight
-              class="size-4 shrink-0 text-muted-foreground" /></span
-          ><span class="text-xs text-muted-foreground"
-            >{{ c.count }} {{ c.count === 1 ? 'product' : 'products' }}</span
-          ></Link
+            ><component :is="categoryIcon(c.icon)" class="size-6 text-primary" :stroke-width="1.5" aria-hidden="true" /></span
+          ><span class="flex w-full items-center justify-between gap-2 text-sm font-semibold"
+            >{{ c.name }}<ArrowUpRight class="size-4 shrink-0 text-muted-foreground" /></span
+          ><span class="text-xs text-muted-foreground">{{ c.count }} {{ c.count === 1 ? 'product' : 'products' }}</span></Link
         >
       </li>
     </ul>
   </nav>
-  <Rail
-    v-if="restDeals.length"
-    title="Deals"
-    href="/deals"
-    link-label="All deals"
-  >
-    <ProductCard
-      v-for="p in restDeals"
-      :key="p.id"
-      :product="p"
-      class="w-56 shrink-0 snap-start sm:w-60"
-    />
+  <Rail v-if="restDeals.length" title="Deals" href="/deals" link-label="All deals">
+    <ProductCard v-for="p in restDeals" :key="p.id" :product="p" class="w-56 shrink-0 snap-start sm:w-60" />
   </Rail>
-  <Rail
-    v-if="arrivals?.length"
-    title="New arrivals"
-    href="/products"
-    link-label="Browse all"
-  >
-    <ProductCard
-      v-for="p in arrivals"
-      :key="p.id"
-      :product="p"
-      class="w-56 shrink-0 snap-start sm:w-60"
-    />
+  <Rail v-if="arrivals?.length" title="New arrivals" href="/products" link-label="Browse all">
+    <ProductCard v-for="p in arrivals" :key="p.id" :product="p" class="w-56 shrink-0 snap-start sm:w-60" />
   </Rail>
   <p
     v-if="deals && !deals.length && arrivals && !arrivals.length"
     class="text-muted-foreground mx-auto max-w-7xl px-4 py-20 text-center text-sm"
   >
-    The catalogue is empty. Add products from the admin console to fill the
-    storefront.
+    The catalogue is empty. Add products from the admin console to fill the storefront.
   </p>
 
-  <section
-    class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8"
-    aria-labelledby="care-title"
-  >
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8" aria-labelledby="care-title">
     <div class="grid gap-8 rounded-3xl bg-primary/5 p-7 sm:p-10 md:grid-cols-2">
       <div>
-        <h2 id="care-title" class="text-3xl font-semibold tracking-tight text-balance">
-          Warranty, insurance and repairs in one account.
-        </h2>
+        <h2 id="care-title" class="text-3xl font-semibold tracking-tight text-balance">Warranty, insurance and repairs in one account.</h2>
         <p class="mt-4 max-w-md text-sm leading-7 text-muted-foreground">
-          Track your orders, manage protection and follow a repair from first
-          inspection to pickup.
+          Track your orders, manage protection and follow a repair from first inspection to pickup.
         </p>
         <Button as-child variant="outline" class="mt-6"
-          ><Link href="/account" prefetch
-            >Your account & care <ArrowUpRight class="size-4" /></Link
+          ><Link href="/account" prefetch>Your account & care <ArrowUpRight class="size-4" /></Link
         ></Button>
       </div>
       <div class="grid gap-4">
-        <Link
-          href="/account/care/warranties"
-          class="flex items-start gap-4 rounded-2xl border bg-card p-5"
+        <Link href="/account/care/warranties" class="flex items-start gap-4 rounded-2xl border bg-card p-5"
           ><ShieldCheck class="mt-1 size-6 shrink-0 text-primary" />
           <div>
             <h3 class="font-semibold">Warranty and device insurance</h3>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              Warranty coverage on eligible products, plus optional device
-              insurance.
+              Warranty coverage on eligible products, plus optional device insurance.
             </p>
           </div></Link
-        ><Link
-          href="/account/care/repairs"
-          class="flex items-start gap-4 rounded-2xl border bg-card p-5"
+        ><Link href="/account/care/repairs" class="flex items-start gap-4 rounded-2xl border bg-card p-5"
           ><Wrench class="mt-1 size-6 shrink-0 text-primary" />
           <div>
             <h3 class="font-semibold">Repairs</h3>
             <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              Book a repair and follow your quote, technician and progress in
-              one place.
+              Book a repair and follow your quote, technician and progress in one place.
             </p>
           </div></Link
-        ><Link
-          :href="supportHref"
-          class="flex items-start gap-4 rounded-2xl border bg-card p-5"
+        ><Link :href="supportHref" class="flex items-start gap-4 rounded-2xl border bg-card p-5"
           ><Headphones class="mt-1 size-6 shrink-0 text-primary" />
           <div>
             <h3 class="font-semibold">Support</h3>
-            <p class="mt-1 text-sm leading-6 text-muted-foreground">
-              Questions about an order? Reach our team and track the
-              conversation.
-            </p>
+            <p class="mt-1 text-sm leading-6 text-muted-foreground">Questions about an order? Reach our team and track the conversation.</p>
           </div></Link
         >
       </div>
     </div>
   </section>
-  <section
-    class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8"
-    aria-label="How buying works"
-  >
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8" aria-label="How buying works">
     <dl class="grid gap-6 md:grid-cols-3">
-      <div
-        v-for="b in benefits"
-        :key="b.title"
-        class="rounded-2xl border p-6"
-      >
+      <div v-for="b in benefits" :key="b.title" class="rounded-2xl border p-6">
         <dt class="font-semibold">{{ b.title }}</dt>
         <dd class="mt-2 text-sm leading-6 text-muted-foreground">
           {{ b.text }}

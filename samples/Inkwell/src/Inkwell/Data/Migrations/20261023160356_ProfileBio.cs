@@ -15,15 +15,14 @@ namespace Inkwell.Data.Migrations
                 table: "AspNetUsers",
                 type: "TEXT",
                 maxLength: 280,
-                nullable: true);
+                nullable: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Bio",
-                table: "AspNetUsers");
+            migrationBuilder.DropColumn(name: "Bio", table: "AspNetUsers");
         }
     }
 }

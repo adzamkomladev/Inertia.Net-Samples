@@ -1,4 +1,5 @@
 using TechLandier.Data;
+
 namespace TechLandier.Features;
 
 public static class OrderStatuses
@@ -32,6 +33,7 @@ public static class PaymentStatuses
 public sealed class Order
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
+
     /// Human order number, TL-2026-00001 style, formatted by OrderNumbers.New().
     public required string Number { get; set; }
     public Guid UserId { get; set; }
@@ -45,11 +47,14 @@ public sealed class Order
     public decimal Total { get; set; }
     public Guid? ZoneId { get; set; }
     public DeliveryZone? Zone { get; set; }
+
     /// Snapshot of the address at checkout — never re-linked to live state.
     public OrderAddress AddressSnapshot { get; set; } = new();
     public string? Notes { get; set; }
+
     /// Idempotency key: re-submitting checkout with the same key returns the same order.
     public required string CheckoutAttemptId { get; set; }
+
     /// Short unguessable token so guests can follow the tracking page via /orders/{number}?t=.
     public string AccessToken { get; set; } = "";
     public string? ReceiptNumber { get; set; }
@@ -68,6 +73,7 @@ public sealed class OrderAddress
 {
     public string RecipientName { get; set; } = "";
     public string Phone { get; set; } = "";
+
     /// GhanaPost GPS style free text (e.g. "GA-183-5287 Nyaneba Avenue").
     public string StreetLabel { get; set; } = "";
 }
@@ -79,11 +85,14 @@ public sealed class OrderItem
     public Order Order { get; set; } = null!;
     public Guid ProductId { get; set; }
     public Product? Product { get; set; }
+
     /// Display name copied at checkout so history survives product edits.
     public required string Name { get; set; }
     public required string Sku { get; set; }
+
     /// Deterministic art meta "lucideIcon:Brand" so order history renders without S3 images.
     public required string ImageArt { get; set; }
+
     /// Unit price actually charged, i.e. Pricing.Display(Product.Price, DiscountPercent) at checkout.
     public decimal UnitPrice { get; set; }
     public int Qty { get; set; }
@@ -107,6 +116,7 @@ public sealed class Payment
     public Guid OrderId { get; set; }
     public Order Order { get; set; } = null!;
     public string Method { get; set; } = PaymentMethods.Card;
+
     /// Mock provider reference in dev (simulated gateway); real providers would replace this.
     public string? ProviderTxRef { get; set; }
     public decimal Amount { get; set; }

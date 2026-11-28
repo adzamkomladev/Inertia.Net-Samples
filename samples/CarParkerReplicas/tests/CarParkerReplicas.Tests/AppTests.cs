@@ -1,8 +1,8 @@
 using System.Net;
-using Microsoft.Extensions.Configuration;
-using Inertia.Net.Testing;
-using MongoDB.Driver;
 using CarParker.Data;
+using Inertia.Net.Testing;
+using Microsoft.Extensions.Configuration;
+using MongoDB.Driver;
 
 namespace CarParker.Tests;
 
@@ -16,7 +16,8 @@ public sealed class CanonicalNameFactory : AppFactory
     }
 }
 
-public sealed class ConfigPrecedenceTests(CanonicalNameFactory app) : IClassFixture<CanonicalNameFactory>
+public sealed class ConfigPrecedenceTests(CanonicalNameFactory app)
+    : IClassFixture<CanonicalNameFactory>
 {
     [Fact]
     public async Task Explicit_canonical_key_beats_plain_env_name()
@@ -33,14 +34,18 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     {
         var (lot, _) = await app.SeedLotAsync("Public browse deck");
         using var response = await app.InertiaGetAsync(app.Client(), "/lots");
-        await response.AssertInertiaAsync(page => page
-            .Component("lots/Index")
-            .Has("lots.data")
-            .Where("filters.q", "")
-            .WhereNull("auth.user")
-            .Etc());
+        await response.AssertInertiaAsync(page =>
+            page.Component("lots/Index")
+                .Has("lots.data")
+                .Where("filters.q", "")
+                .WhereNull("auth.user")
+                .Etc()
+        );
         var page = await response.GetInertiaPageAsync();
-        Assert.Contains(lot.Id, page.Prop("lots.data")!.AsArray().Select(item => item!["id"]!.GetValue<Guid>()));
+        Assert.Contains(
+            lot.Id,
+            page.Prop("lots.data")!.AsArray().Select(item => item!["id"]!.GetValue<Guid>())
+        );
     }
 
     [Fact]
@@ -61,22 +66,36 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Registration_errors_come_back_as_inertia_errors()
     {
         var client = app.Client();
-        using var post = await app.SendAsync(client, "/register", new { name = "X", email = "not-an-email", password = "short", passwordConfirmation = "nope" });
+        using var post = await app.SendAsync(
+            client,
+            "/register",
+            new
+            {
+                name = "X",
+                email = "not-an-email",
+                password = "short",
+                passwordConfirmation = "nope",
+            }
+        );
         Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
 
         using var page = await app.InertiaGetAsync(client, "/register");
-        await page.AssertInertiaAsync(p => p
-            .Component("Auth/Register")
-            .Has("errors.email")
-            .Has("errors.password")
-            .Etc());
+        await page.AssertInertiaAsync(p =>
+            p.Component("Auth/Register").Has("errors.email").Has("errors.password").Etc()
+        );
     }
 
     [Fact]
     public async Task Unverified_users_cannot_open_the_booking_wizard()
     {
-        var (client, _) = await app.SignUpAndVerifyAsync("unverified@example.test", verified: false);
-        using var response = await app.InertiaGetAsync(client, $"/lots/{Guid.CreateVersion7()}/book");
+        var (client, _) = await app.SignUpAndVerifyAsync(
+            "unverified@example.test",
+            verified: false
+        );
+        using var response = await app.InertiaGetAsync(
+            client,
+            $"/lots/{Guid.CreateVersion7()}/book"
+        );
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.StartsWith("/email/verify", response.Headers.Location!.PathAndQuery);
     }
@@ -100,24 +119,33 @@ public sealed class AppTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Verification_email_job_is_processed_by_the_worker()
     {
         var (_, userId) = await app.SignUpAndVerifyAsync("jobs@example.test", verified: false);
-        Assert.Equal("succeeded", await app.WaitForJobAsync("mail.verification", userId.ToString()));
+        Assert.Equal(
+            "succeeded",
+            await app.WaitForJobAsync("mail.verification", userId.ToString())
+        );
     }
 
     [Fact]
     public void Presigned_urls_use_the_public_endpoint_while_server_calls_use_the_internal_one()
     {
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["Storage:ServiceUrl"] = "http://s3:9000",
-            ["Storage:PublicServiceUrl"] = "http://localhost:9000",
-            ["Storage:Bucket"] = "uploads",
-            ["Storage:AccessKey"] = "k",
-            ["Storage:SecretKey"] = "s",
-            ["Storage:Region"] = "us-east-1",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["Storage:ServiceUrl"] = "http://s3:9000",
+                    ["Storage:PublicServiceUrl"] = "http://localhost:9000",
+                    ["Storage:Bucket"] = "uploads",
+                    ["Storage:AccessKey"] = "k",
+                    ["Storage:SecretKey"] = "s",
+                    ["Storage:Region"] = "us-east-1",
+                }
+            )
+            .Build();
         using var storage = new CarParker.Infrastructure.Storage(config);
 
-        var put = new Uri(storage.PresignPut("u/1/x.png", "image/png", 1234, TimeSpan.FromMinutes(2)));
+        var put = new Uri(
+            storage.PresignPut("u/1/x.png", "image/png", 1234, TimeSpan.FromMinutes(2))
+        );
         Assert.Equal("localhost", put.Host);
         Assert.Equal(9000, put.Port);
         Assert.StartsWith("/uploads/u/1/x.png", put.AbsolutePath);

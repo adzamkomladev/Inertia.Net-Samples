@@ -5,14 +5,33 @@ let setting = null
 let chimes = 0
 let resumes = 0
 globalThis.window = {}
-globalThis.localStorage = { getItem: () => setting, setItem: (_, value) => { setting = value } }
+globalThis.localStorage = {
+  getItem: () => setting,
+  setItem: (_, value) => {
+    setting = value
+  },
+}
 globalThis.AudioContext = class {
   state = 'suspended'
   currentTime = 0
   destination = {}
-  async resume() { resumes++; this.state = 'running' }
-  createOscillator() { return { frequency: { setValueAtTime() {} }, connect() {}, start() { chimes++ }, stop() {} } }
-  createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} } }
+  async resume() {
+    resumes++
+    this.state = 'running'
+  }
+  createOscillator() {
+    return {
+      frequency: { setValueAtTime() {} },
+      connect() {},
+      start() {
+        chimes++
+      },
+      stop() {},
+    }
+  }
+  createGain() {
+    return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }
+  }
 }
 playNotificationSound()
 assert.equal(chimes, 0, 'disabled sound stays silent')

@@ -25,15 +25,19 @@ public static class PageUrl
     {
         var antiforgery = ctx.RequestServices.GetRequiredService<IAntiforgery>();
         var tokens = antiforgery.GetAndStoreTokens(ctx);
-        ctx.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!, new CookieOptions
-        {
-            HttpOnly = false,
-            SameSite = SameSiteMode.Lax,
-            Secure = ctx.Request.IsHttps,
-            Path = "/",
-            // Like the antiforgery cookie itself: a consent policy must not withhold it, or every form submission fails.
-            IsEssential = true,
-        });
+        ctx.Response.Cookies.Append(
+            "XSRF-TOKEN",
+            tokens.RequestToken!,
+            new CookieOptions
+            {
+                HttpOnly = false,
+                SameSite = SameSiteMode.Lax,
+                Secure = ctx.Request.IsHttps,
+                Path = "/",
+                // Like the antiforgery cookie itself: a consent policy must not withhold it, or every form submission fails.
+                IsEssential = true,
+            }
+        );
     }
 
     public static string Resolve(HttpContext ctx) =>
@@ -44,6 +48,8 @@ public static class PageUrl
         var pathBase = ctx.Request.PathBase.ToUriComponent();
         var path = ctx.Request.Path.ToUriComponent();
         var query = ctx.Request.QueryString.ToUriComponent();
-        return pathBase.Length == 0 && path.Length == 0 && query.Length == 0 ? "/" : $"{pathBase}{path}{query}";
+        return pathBase.Length == 0 && path.Length == 0 && query.Length == 0
+            ? "/"
+            : $"{pathBase}{path}{query}";
     }
 }

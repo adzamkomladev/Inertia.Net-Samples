@@ -88,11 +88,9 @@ public sealed class CommentInput
     public string Body { get; set; } = "";
 }
 
-
 public sealed record TopicCount(string Topic, int Count);
 
 public sealed record PostPage(PostDetailDto Post, bool Liked);
-
 
 public sealed record PostEditPage(PostEditDto? Post, bool Forbidden);
 

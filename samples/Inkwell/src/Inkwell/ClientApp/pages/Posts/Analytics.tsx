@@ -20,7 +20,10 @@ export default function PostAnalytics({ post, range, summary, series }: Props) {
   return (
     <>
       <div className="flex flex-col gap-8">
-        <Link href={`/posts/${post.id}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <Link
+          href={`/posts/${post.id}`}
+          className="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
           <ArrowLeft className="size-4" aria-hidden /> Back to post
         </Link>
         <PageHeader

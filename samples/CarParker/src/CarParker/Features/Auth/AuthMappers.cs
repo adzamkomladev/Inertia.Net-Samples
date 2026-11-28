@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using CarParker.Data;
+using CarParker.Infrastructure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
-using CarParker.Data;
-using CarParker.Infrastructure;
 
 namespace CarParker.Features;
 
@@ -29,9 +29,14 @@ public static class AuthHelpers
             new(RoleClaim, user.Role.ToString().ToLowerInvariant()),
             new(ThemeClaim, user.Preferences.Theme),
         ];
-        if (user.Phone is { Length: > 0 } phone) claims.Add(new(PhoneClaim, phone));
-        if (avatarKey is not null) claims.Add(new(AvatarClaim, avatarKey));
-        if (user.SessionStamp is { } stamp) claims.Add(new(SessionStampClaim, stamp));
-        return new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+        if (user.Phone is { Length: > 0 } phone)
+            claims.Add(new(PhoneClaim, phone));
+        if (avatarKey is not null)
+            claims.Add(new(AvatarClaim, avatarKey));
+        if (user.SessionStamp is { } stamp)
+            claims.Add(new(SessionStampClaim, stamp));
+        return new ClaimsPrincipal(
+            new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme)
+        );
     }
 }

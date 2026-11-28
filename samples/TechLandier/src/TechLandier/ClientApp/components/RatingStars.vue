@@ -3,10 +3,11 @@ import { computed } from 'vue'
 import { Star } from '@lucide/vue'
 import { cn } from '@/lib/utils'
 
-const props = withDefaults(
-  defineProps<{ rating: number; count?: number | null; interactive?: boolean; size?: 'sm' | 'md' }>(),
-  { count: null, interactive: false, size: 'md' },
-)
+const props = withDefaults(defineProps<{ rating: number; count?: number | null; interactive?: boolean; size?: 'sm' | 'md' }>(), {
+  count: null,
+  interactive: false,
+  size: 'md',
+})
 
 const emit = defineEmits<{ 'update:rating': [value: number] }>()
 
@@ -20,7 +21,11 @@ const pick = (value: number) => {
 
 <!-- Five-star readout; `interactive` turns it into a rating picker. -->
 <template>
-  <div class="flex items-center gap-1.5" :role="interactive ? 'radiogroup' : 'img'" :aria-label="interactive ? 'Rating' : `Rated ${rating.toFixed(1)} out of 5`">
+  <div
+    class="flex items-center gap-1.5"
+    :role="interactive ? 'radiogroup' : 'img'"
+    :aria-label="interactive ? 'Rating' : `Rated ${rating.toFixed(1)} out of 5`"
+  >
     <div class="flex items-center" :class="interactive ? 'gap-1' : 'gap-px'">
       <component
         :is="interactive ? 'button' : 'span'"

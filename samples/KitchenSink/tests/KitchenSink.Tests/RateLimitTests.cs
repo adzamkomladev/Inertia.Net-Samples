@@ -45,11 +45,21 @@ public sealed class RateLimitTests
         for (var i = 0; i < 20; i++)
         {
             last?.Dispose();
-            last = await client.InertiaGetAsync("/features/data-loading/polling", AppFactory.Version, request =>
-            {
-                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Component", "Features/DataLoading/Polling");
-                request.Headers.TryAddWithoutValidation("X-Inertia-Partial-Data", "currentTime");
-            });
+            last = await client.InertiaGetAsync(
+                "/features/data-loading/polling",
+                AppFactory.Version,
+                request =>
+                {
+                    request.Headers.TryAddWithoutValidation(
+                        "X-Inertia-Partial-Component",
+                        "Features/DataLoading/Polling"
+                    );
+                    request.Headers.TryAddWithoutValidation(
+                        "X-Inertia-Partial-Data",
+                        "currentTime"
+                    );
+                }
+            );
 
             if (last.StatusCode == HttpStatusCode.TooManyRequests)
             {

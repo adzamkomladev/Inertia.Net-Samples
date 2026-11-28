@@ -1,8 +1,8 @@
 using System.Text.Json;
+using Inertia.Net;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using StackExchange.Redis;
 using TechLandier.Infrastructure;
-using Inertia.Net;
 
 namespace TechLandier.Caching;
 
@@ -11,14 +11,25 @@ public sealed class InertiaCacheStoreOptions
     public required string Prefix { get; init; }
     public long MaxEntryBytes { get; init; } = 1024 * 1024;
 
-    public static InertiaCacheStoreOptions FromConfiguration(IConfiguration config, IHostEnvironment environment)
+    public static InertiaCacheStoreOptions FromConfiguration(
+        IConfiguration config,
+        IHostEnvironment environment
+    )
     {
-        var namespaceName = config["Replicas:Namespace"] ?? $"TechLandierDistributed:{environment.EnvironmentName.ToLowerInvariant()}";
+        var namespaceName =
+            config["Replicas:Namespace"]
+            ?? $"TechLandierDistributed:{environment.EnvironmentName.ToLowerInvariant()}";
         var version = config["Cache:Version"] is { Length: > 0 } v ? v.Trim() : "v1";
-        if (version.Contains(':')) throw new InvalidOperationException("Cache:Version must not contain ':'.");
+        if (version.Contains(':'))
+            throw new InvalidOperationException("Cache:Version must not contain ':'.");
         var max = config.GetValue("Cache:MaxEntryBytes", 1024 * 1024);
-        if (max <= 0) throw new InvalidOperationException("Cache:MaxEntryBytes must be positive.");
-        return new InertiaCacheStoreOptions { Prefix = $"{namespaceName}:cache:{version}:", MaxEntryBytes = max };
+        if (max <= 0)
+            throw new InvalidOperationException("Cache:MaxEntryBytes must be positive.");
+        return new InertiaCacheStoreOptions
+        {
+            Prefix = $"{namespaceName}:cache:{version}:",
+            MaxEntryBytes = max,
+        };
     }
 }
 
@@ -53,7 +64,11 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     long nextFailureLogAt;
     int suppressedFailures;
 
-    public RedisInertiaCacheStore(CacheRedisConnection redis, InertiaCacheStoreOptions options, ILogger<RedisInertiaCacheStore> log)
+    public RedisInertiaCacheStore(
+        CacheRedisConnection redis,
+        InertiaCacheStoreOptions options,
+        ILogger<RedisInertiaCacheStore> log
+    )
     {
         db = redis.Multiplexer.GetDatabase();
         this.options = options;
@@ -61,7 +76,9 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     }
 
     string Entry(InertiaCacheKey key) => options.Prefix + key;
+
     string Tags(string entryKey) => entryKey + ":tags";
+
     string TagKey(string tag) => options.Prefix + "tag:" + tag;
 
     public async ValueTask<byte[]?> GetAsync(InertiaCacheKey key, CancellationToken ct)
@@ -78,7 +95,12 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         }
     }
 
-    public async ValueTask SetAsync(InertiaCacheKey key, byte[] value, InertiaCacheEntryOptions entry, CancellationToken ct)
+    public async ValueTask SetAsync(
+        InertiaCacheKey key,
+        byte[] value,
+        InertiaCacheEntryOptions entry,
+        CancellationToken ct
+    )
     {
         var entryKey = Entry(key);
         if (entry.Expiration <= TimeSpan.Zero)
@@ -88,7 +110,11 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         }
         if (value.LongLength > options.MaxEntryBytes)
         {
-            log.LogDebug("Skipping Inertia cache entry {Key}: {Bytes} bytes exceeds Cache:MaxEntryBytes", entryKey, value.LongLength);
+            log.LogDebug(
+                "Skipping Inertia cache entry {Key}: {Bytes} bytes exceeds Cache:MaxEntryBytes",
+                entryKey,
+                value.LongLength
+            );
             await RemoveAsync(key, ct);
             return;
         }
@@ -102,9 +128,16 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             // A batch sends its commands back to back in this order, so a reader never sees the entry without its tags.
             var batch = db.CreateBatch();
             var pending = new List<Task>();
-            foreach (var tag in oldTags) pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
+            foreach (var tag in oldTags)
+                pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
             pending.Add(batch.StringSetAsync(entryKey, value, entry.Expiration));
-            pending.Add(batch.StringSetAsync(tagsKey, JsonSerializer.Serialize(entry.Tags), entry.Expiration));
+            pending.Add(
+                batch.StringSetAsync(
+                    tagsKey,
+                    JsonSerializer.Serialize(entry.Tags),
+                    entry.Expiration
+                )
+            );
 
             var ttlMilliseconds = (long)(entry.Expiration + TagSetSlack).TotalMilliseconds;
             foreach (var tag in entry.Tags)
@@ -131,7 +164,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             var tags = await ReadTagsAsync(tagsKey);
             var batch = db.CreateBatch();
             var pending = new List<Task>();
-            foreach (var tag in tags) pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
+            foreach (var tag in tags)
+                pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
             pending.Add(batch.ExecuteAsync("UNLINK", entryKey, tagsKey));
             batch.Execute();
             await Task.WhenAll(pending);
@@ -152,13 +186,16 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             var batch = new List<RedisValue>(256);
             await foreach (var member in db.SetScanAsync(tagKey, pageSize: 256))
             {
-                if (ct.IsCancellationRequested) break;
+                if (ct.IsCancellationRequested)
+                    break;
                 batch.Add(member);
-                if (batch.Count < 256) continue;
+                if (batch.Count < 256)
+                    continue;
                 await RemoveMembersAsync(tag, batch);
                 batch.Clear();
             }
-            if (batch.Count > 0) await RemoveMembersAsync(tag, batch);
+            if (batch.Count > 0)
+                await RemoveMembersAsync(tag, batch);
             await DeleteAsync(tagKey);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
@@ -184,7 +221,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             var tags = ParseTags(await tagLists[i]);
             // The member may have been overwritten with different tags since the scan; do not
             // delete a newer value that no longer carries this tag.
-            if (tags.Count == 0 || !tags.Contains(tag, StringComparer.Ordinal)) continue;
+            if (tags.Count == 0 || !tags.Contains(tag, StringComparer.Ordinal))
+                continue;
             foreach (var other in tags.Where(t => !string.Equals(t, tag, StringComparison.Ordinal)))
                 pending.Add(deletes.SetRemoveAsync(TagKey(other), entryKey));
             pending.Add(deletes.ExecuteAsync("UNLINK", entryKey, Tags(entryKey)));
@@ -193,13 +231,21 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         await Task.WhenAll(pending);
     }
 
-    async Task<List<string>> ReadTagsAsync(string tagsKey) => ParseTags(await db.StringGetAsync(tagsKey));
+    async Task<List<string>> ReadTagsAsync(string tagsKey) =>
+        ParseTags(await db.StringGetAsync(tagsKey));
 
     static List<string> ParseTags(RedisValue value)
     {
-        if (value.IsNullOrEmpty) return [];
-        try { return JsonSerializer.Deserialize<string[]>((string)value!)?.ToList() ?? []; }
-        catch (JsonException) { return []; }
+        if (value.IsNullOrEmpty)
+            return [];
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>((string)value!)?.ToList() ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
     }
 
     async Task DeleteAsync(string key) => await db.ExecuteAsync("UNLINK", key);
@@ -214,14 +260,24 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             return;
         }
         var suppressed = Interlocked.Exchange(ref suppressedFailures, 0);
-        Interlocked.Exchange(ref nextFailureLogAt, now + (long)FailureLogInterval.TotalMilliseconds);
-        log.LogWarning(ex, "Inertia cache Redis operation failed; continuing as a miss ({Suppressed} similar failures suppressed)", suppressed);
+        Interlocked.Exchange(
+            ref nextFailureLogAt,
+            now + (long)FailureLogInterval.TotalMilliseconds
+        );
+        log.LogWarning(
+            ex,
+            "Inertia cache Redis operation failed; continuing as a miss ({Suppressed} similar failures suppressed)",
+            suppressed
+        );
     }
 }
 
 public sealed class CacheRedisHealthCheck(CacheRedisConnection redis) : IHealthCheck
 {
-    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {
@@ -252,5 +308,6 @@ public sealed class RedisPropCacheInvalidator(IInertiaCacheStore store) : IPropC
 
 public sealed class NoOpPropCacheInvalidator : IPropCacheInvalidator
 {
-    public ValueTask RemoveByTagAsync(string tag, CancellationToken ct = default) => ValueTask.CompletedTask;
+    public ValueTask RemoveByTagAsync(string tag, CancellationToken ct = default) =>
+        ValueTask.CompletedTask;
 }

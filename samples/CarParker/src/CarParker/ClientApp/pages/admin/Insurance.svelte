@@ -47,8 +47,13 @@
     deciding = claim.id
     decideForm.post(`/admin/claims/${claim.id}/${decision}`, {
       preserveScroll: true,
-      onSuccess: () => { delete notes[claim.id] },
-      onFinish: () => { deciding = null; decideForm.note = '' },
+      onSuccess: () => {
+        delete notes[claim.id]
+      },
+      onFinish: () => {
+        deciding = null
+        decideForm.note = ''
+      },
     })
   }
   /** The server sends enum names lowercased: "underreview". */
@@ -81,15 +86,29 @@
                 {#if claim.payoutCents != null}<span class="text-muted-foreground text-xs">payout {money(claim.payoutCents)}</span>{/if}
               </div>
               <p class="text-muted-foreground mt-1 truncate text-xs">
-                {claim.userName ?? 'Customer'} · incident {claim.incidentOn ? fmtDate(claim.incidentOn, false) : '—'} · filed {fmtDate(claim.createdAt, true)}
+                {claim.userName ?? 'Customer'} · incident {claim.incidentOn ? fmtDate(claim.incidentOn, false) : '—'} · filed {fmtDate(
+                  claim.createdAt,
+                  true,
+                )}
               </p>
               {#if claim.description}<p class="mt-1 text-sm">{claim.description}</p>{/if}
               {#if claim.decisionNote}<p class="text-muted-foreground mt-1 text-xs">Decision: {claim.decisionNote}</p>{/if}
-              <Link href={`/admin/claims/${claim.id}`} prefetch="hover" cacheFor="30s" class="group mt-3 inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground md:min-h-9">View claim details <ChevronRight class="ml-1 size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></Link>
+              <Link
+                href={`/admin/claims/${claim.id}`}
+                prefetch="hover"
+                cacheFor="30s"
+                class="group mt-3 inline-flex min-h-11 items-center rounded-full border px-3 text-xs font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground md:min-h-9"
+                >View claim details <ChevronRight
+                  class="ml-1 size-3.5 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                /></Link
+              >
             </div>
             {#if waiting(claim)}
               <div class="flex flex-wrap items-center gap-2">
-                <label for={`decision-note-${claim.id}`} class="sr-only">Decision note for {claim.userName ?? 'this customer'}'s claim (optional)</label>
+                <label for={`decision-note-${claim.id}`} class="sr-only"
+                  >Decision note for {claim.userName ?? 'this customer'}'s claim (optional)</label
+                >
                 <input
                   id={`decision-note-${claim.id}`}
                   class="border-input bg-background min-h-11 w-44 rounded-full border px-3 py-1.5 text-sm md:min-h-9"
@@ -97,7 +116,12 @@
                   maxlength={200}
                   bind:value={notes[claim.id]}
                 />
-                <Button size="sm" onclick={() => decide(claim, 'approve')} disabled={decideForm.processing} aria-busy={deciding === claim.id}>
+                <Button
+                  size="sm"
+                  onclick={() => decide(claim, 'approve')}
+                  disabled={decideForm.processing}
+                  aria-busy={deciding === claim.id}
+                >
                   <Check class="size-3.5" aria-hidden="true" /> Approve
                 </Button>
                 <ConfirmDialog
@@ -121,7 +145,13 @@
     {:else}
       <EmptyState icon={ShieldCheck} title="No claims" description="Spot Cover claims arrive here for review." />
     {/if}
-    {#if claimsPage > 1 || claimsHasMore}<Pagination href="/admin/insurance" page={claimsPage} hasMore={claimsHasMore} pageParam="claimsPage" params={{ policiesPage }} />{/if}
+    {#if claimsPage > 1 || claimsHasMore}<Pagination
+        href="/admin/insurance"
+        page={claimsPage}
+        hasMore={claimsHasMore}
+        pageParam="claimsPage"
+        params={{ policiesPage }}
+      />{/if}
   </section>
 
   <section class="flex flex-col gap-3">
@@ -134,7 +164,9 @@
               <StatusBadge status={policy.status} size="xs" />
               <span class="font-medium">{policy.lotName ?? '—'}</span>
               <span class="text-muted-foreground">{policy.userName ?? policy.userEmail ?? '—'}</span>
-              <span class="text-muted-foreground ml-auto text-xs">premium {money(policy.premiumCents)} · covers {money(policy.coverageCents)} · from {fmtDate(policy.startedAt, false)}</span>
+              <span class="text-muted-foreground ml-auto text-xs"
+                >premium {money(policy.premiumCents)} · covers {money(policy.coverageCents)} · from {fmtDate(policy.startedAt, false)}</span
+              >
             </li>
           {/each}
         </ul>
@@ -142,6 +174,12 @@
     {:else}
       <EmptyState icon={ShieldCheck} title="No policies" description="Policies appear as customers add Spot Cover at booking." />
     {/if}
-    {#if policiesPage > 1 || policiesHasMore}<Pagination href="/admin/insurance" page={policiesPage} hasMore={policiesHasMore} pageParam="policiesPage" params={{ claimsPage }} />{/if}
+    {#if policiesPage > 1 || policiesHasMore}<Pagination
+        href="/admin/insurance"
+        page={policiesPage}
+        hasMore={policiesHasMore}
+        pageParam="policiesPage"
+        params={{ claimsPage }}
+      />{/if}
   </section>
 </div>

@@ -9,11 +9,15 @@ const sending = ref(false)
 const sent = ref(false)
 
 const resend = () =>
-  router.post('/email/verification-notification', {}, {
-    onStart: () => (sending.value = true),
-    onSuccess: () => (sent.value = true),
-    onFinish: () => (sending.value = false),
-  })
+  router.post(
+    '/email/verification-notification',
+    {},
+    {
+      onStart: () => (sending.value = true),
+      onSuccess: () => (sent.value = true),
+      onFinish: () => (sending.value = false),
+    },
+  )
 const logout = () => router.post('/logout')
 </script>
 
@@ -39,6 +43,8 @@ const logout = () => router.post('/logout')
       type="button"
       class="text-primary focus-visible:ring-ring rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2"
       @click="logout"
-    >Log out</button>
+    >
+      Log out
+    </button>
   </p>
 </template>

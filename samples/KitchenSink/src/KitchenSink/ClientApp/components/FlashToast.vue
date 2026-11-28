@@ -19,19 +19,13 @@ import { dismissToast, toasts } from '@/composables/useFlashToast';
                 :class="{
                     'border-green-200 bg-green-50 text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200':
                         toast.type === 'success',
-                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200':
-                        toast.type === 'error',
+                    'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200': toast.type === 'error',
                     'border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-950 dark:text-yellow-200':
                         toast.type === 'warning',
                 }"
             >
                 <span class="flex-1">{{ toast.message }}</span>
-                <button
-                    class="shrink-0 opacity-50 hover:opacity-100"
-                    @click="dismissToast(toast.id)"
-                >
-                    &times;
-                </button>
+                <button class="shrink-0 opacity-50 hover:opacity-100" @click="dismissToast(toast.id)">&times;</button>
             </div>
         </TransitionGroup>
     </div>

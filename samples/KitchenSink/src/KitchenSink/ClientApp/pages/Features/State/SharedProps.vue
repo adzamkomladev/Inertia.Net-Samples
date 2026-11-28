@@ -7,10 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'State Management' },
-    { title: 'Shared Props' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'State Management' }, { title: 'Shared Props' }];
 </script>
 
 <template>
@@ -31,51 +28,25 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <!-- Shared props display -->
                 <FeatureCard title="Current Shared Props">
                     <template #description>
-                        Accessed via <code class="text-xs">usePage()</code>.
-                        Available on every page without explicitly passing them.
+                        Accessed via <code class="text-xs">usePage()</code>. Available on every page without explicitly passing them.
                     </template>
                     <div class="space-y-4">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >App Name</span
-                                >
-                                <Badge variant="secondary">{{
-                                    $page.props.name
-                                }}</Badge>
+                                <span class="text-sm font-medium">App Name</span>
+                                <Badge variant="secondary">{{ $page.props.name }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >Auth User</span
-                                >
-                                <Badge variant="outline" class="text-xs">{{
-                                    $page.props.auth?.user?.name ?? 'null'
-                                }}</Badge>
+                                <span class="text-sm font-medium">Auth User</span>
+                                <Badge variant="outline" class="text-xs">{{ $page.props.auth?.user?.name ?? 'null' }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >User Email</span
-                                >
-                                <Badge
-                                    variant="outline"
-                                    class="font-mono text-xs"
-                                    >{{
-                                        $page.props.auth?.user?.email ?? 'null'
-                                    }}</Badge
-                                >
+                                <span class="text-sm font-medium">User Email</span>
+                                <Badge variant="outline" class="font-mono text-xs">{{ $page.props.auth?.user?.email ?? 'null' }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium"
-                                    >Sidebar Open</span
-                                >
-                                <Badge
-                                    :variant="
-                                        $page.props.sidebarOpen
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                    >{{ $page.props.sidebarOpen }}</Badge
-                                >
+                                <span class="text-sm font-medium">Sidebar Open</span>
+                                <Badge :variant="$page.props.sidebarOpen ? 'default' : 'secondary'">{{ $page.props.sidebarOpen }}</Badge>
                             </div>
                         </div>
                     </div>
@@ -84,31 +55,20 @@ const breadcrumbs: BreadcrumbItem[] = [
                 <!-- usePage() raw data -->
                 <FeatureCard info-card title="usePage() Data">
                     <template #description>
-                        The full <code class="text-xs">usePage()</code> object
-                        includes props, url, component, and more.
+                        The full <code class="text-xs">usePage()</code> object includes props, url, component, and more.
                     </template>
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">URL</span>
-                            <Badge
-                                variant="outline"
-                                class="font-mono text-xs"
-                                >{{ $page.url }}</Badge
-                            >
+                            <Badge variant="outline" class="font-mono text-xs">{{ $page.url }}</Badge>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Component</span>
-                            <Badge
-                                variant="outline"
-                                class="font-mono text-xs"
-                                >{{ $page.component }}</Badge
-                            >
+                            <Badge variant="outline" class="font-mono text-xs">{{ $page.component }}</Badge>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-medium">Version</span>
-                            <Badge variant="secondary">{{
-                                $page.version ?? 'null'
-                            }}</Badge>
+                            <Badge variant="secondary">{{ $page.version ?? 'null' }}</Badge>
                         </div>
                     </div>
                 </FeatureCard>

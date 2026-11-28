@@ -10,32 +10,54 @@ namespace TechLandier.Infrastructure.Setup;
 /// </summary>
 public static class RunwickBootstrap
 {
-    public static async Task PrepareAsync(IConfiguration config, ILogger logger, CancellationToken ct = default)
+    public static async Task PrepareAsync(
+        IConfiguration config,
+        ILogger logger,
+        CancellationToken ct = default
+    )
     {
         var connectionString = RunwickSetup.ConnectionString(config);
         var migration = await RunwickPostgresMigrations.MigrateAsync(connectionString, ct);
-        logger.LogInformation("Runwick store ready: schema revision {SchemaRevision}, phases [{Phases}]",
-            migration.SchemaRevision, string.Join(", ", migration.AppliedPhases));
+        logger.LogInformation(
+            "Runwick store ready: schema revision {SchemaRevision}, phases [{Phases}]",
+            migration.SchemaRevision,
+            string.Join(", ", migration.AppliedPhases)
+        );
 
-        if (!config.GetValue("Cron:Enabled", true)) return;
+        if (!config.GetValue("Cron:Enabled", true))
+            return;
 
         await EnsureApplicationRowAsync(connectionString, ct);
         var changes = await RunwickPostgresMigrations.ActivateCapabilityAsync(
-            connectionString, RunwickSetup.ApplicationName, "scheduler", "techlandier-startup", ct);
+            connectionString,
+            RunwickSetup.ApplicationName,
+            "scheduler",
+            "techlandier-startup",
+            ct
+        );
         if (changes.Any(c => c.Changed))
-            logger.LogInformation("Raised Runwick scheduler capability for {Application}", RunwickSetup.ApplicationName);
+            logger.LogInformation(
+                "Raised Runwick scheduler capability for {Application}",
+                RunwickSetup.ApplicationName
+            );
     }
 
     /// <summary>RegisterApplication seeds this row on first contact; creating it here lets the scheduler start on a fresh database.</summary>
-    private static async Task EnsureApplicationRowAsync(string connectionString, CancellationToken ct)
+    private static async Task EnsureApplicationRowAsync(
+        string connectionString,
+        CancellationToken ct
+    )
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand("""
+        await using var command = new NpgsqlCommand(
+            """
             INSERT INTO runwick.application_controls (application, created_at, updated_at)
             VALUES (@application, now(), now())
             ON CONFLICT (application) DO NOTHING
-            """, connection);
+            """,
+            connection
+        );
         command.Parameters.AddWithValue("application", RunwickSetup.ApplicationName);
         await command.ExecuteNonQueryAsync(ct);
     }

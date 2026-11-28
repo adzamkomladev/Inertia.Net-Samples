@@ -34,7 +34,8 @@ function ssrPortFromEnv(): Plugin {
     renderChunk(code, chunk) {
       if (!chunk.isEntry || !this.environment?.config.build.ssr) return null
       const baked = /("port":\s*)13714\b/
-      if (!baked.test(code)) this.error('Could not find the SSR server port in the bundle; update ssrPortFromEnv for this @inertiajs/vite version.')
+      if (!baked.test(code))
+        this.error('Could not find the SSR server port in the bundle; update ssrPortFromEnv for this @inertiajs/vite version.')
       return { code: code.replace(baked, '$1Number(process.env.INERTIA_SSR_PORT) || 13714'), map: null }
     },
   }
@@ -43,7 +44,13 @@ function ssrPortFromEnv(): Plugin {
 export default defineConfig(({ command, isSsrBuild }) => ({
   base: command === 'build' ? '/build/' : '/',
   publicDir: false,
-  plugins: [svelte(), tailwindcss(), inertia({ ssr: { entry: 'ClientApp/ssr.ts', host: '127.0.0.1', port: 13714 } }), hotFile(), ssrPortFromEnv()],
+  plugins: [
+    svelte(),
+    tailwindcss(),
+    inertia({ ssr: { entry: 'ClientApp/ssr.ts', host: '127.0.0.1', port: 13714 } }),
+    hotFile(),
+    ssrPortFromEnv(),
+  ],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'ClientApp') } },
   server: { port: 5173, strictPort: true, cors: true },
   // Bundle deps into ssr/ssr.js so the runtime image needs only the bun binary, no node_modules.

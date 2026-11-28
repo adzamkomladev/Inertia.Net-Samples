@@ -37,10 +37,16 @@
 <PageTitle title="Overview" />
 
 {#snippet lotCell(lot: LotCard)}
-  <Link href={`/admin/lots/${lot.id}`} prefetch="hover" class="inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4 md:min-h-8">{lot.name}</Link>
+  <Link
+    href={`/admin/lots/${lot.id}`}
+    prefetch="hover"
+    class="inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4 md:min-h-8">{lot.name}</Link
+  >
   <span class="text-muted-foreground block text-sm">{lot.area}</span>
 {/snippet}
-{#snippet rateCell(lot: LotCard)}<PriceTag cents={lot.ratePerHourCents} size="sm" /><span class="text-muted-foreground text-sm"> / h</span>{/snippet}
+{#snippet rateCell(lot: LotCard)}<PriceTag cents={lot.ratePerHourCents} size="sm" /><span class="text-muted-foreground text-sm">
+    / h</span
+  >{/snippet}
 {#snippet availCell(lot: LotCard)}<Availability free={lot.free} total={lot.spots} size="sm" class="w-full min-w-36" />{/snippet}
 
 <div class="flex flex-col gap-6">
@@ -60,13 +66,21 @@
         >
           <span class="flex items-start justify-between">
             <span class="font-display block text-4xl leading-none font-bold tabular-nums">{queue.count}</span>
-            <span class={cn('grid size-9 place-items-center rounded-lg', queue.count > 0 ? 'bg-cta/40 text-cta-ink' : 'bg-muted text-muted-foreground')}>
+            <span
+              class={cn(
+                'grid size-9 place-items-center rounded-lg',
+                queue.count > 0 ? 'bg-cta/40 text-cta-ink' : 'bg-muted text-muted-foreground',
+              )}
+            >
               <queue.icon class="size-4" aria-hidden="true" />
             </span>
           </span>
           <span class="mt-2 flex items-center gap-1 text-sm font-medium">
             {queue.label}
-            <ArrowRight class="size-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] group-hover:translate-x-0 group-hover:opacity-100" aria-hidden="true" />
+            <ArrowRight
+              class="size-3.5 -translate-x-1 opacity-0 transition-[opacity,transform] group-hover:translate-x-0 group-hover:opacity-100"
+              aria-hidden="true"
+            />
           </span>
           {#if queue.count === 0}<span class="text-muted-foreground mt-0.5 text-xs">All clear</span>{/if}
         </Link>
@@ -84,7 +98,11 @@
   <section class="bg-card shadow-card overflow-hidden rounded-xl" aria-labelledby="lots-title">
     <header class="flex items-center justify-between px-5 pt-5 pb-3">
       <h2 id="lots-title" class="text-xl font-bold">Lots</h2>
-      <Link href="/admin/lots" prefetch="hover" class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4">Manage lots</Link>
+      <Link
+        href="/admin/lots"
+        prefetch="hover"
+        class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4">Manage lots</Link
+      >
     </header>
     {#if overview.lots.length}
       <DataTable

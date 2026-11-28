@@ -16,6 +16,7 @@ public sealed class Review
     public Product Product { get; set; } = null!;
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
+
     /// The delivered order item that unlocked writing (verified purchase).
     public Guid? OrderItemId { get; set; }
     public OrderItem? OrderItem { get; set; }
@@ -28,6 +29,24 @@ public sealed class Review
     public string? DemoKey { get; set; }
 }
 
-public sealed record ReviewInput(Guid ProductId, int Rating, string? Title, string? Body, Guid? OrderItemId);
+public sealed record ReviewInput(
+    Guid ProductId,
+    int Rating,
+    string? Title,
+    string? Body,
+    Guid? OrderItemId
+);
+
 public sealed record ReviewStateInput(string? State);
-public sealed record AdminReviewRow(Guid Id, string Product, string Slug, string Author, int Rating, string? Title, string Body, string Status, DateTime CreatedAt);
+
+public sealed record AdminReviewRow(
+    Guid Id,
+    string Product,
+    string Slug,
+    string Author,
+    int Rating,
+    string? Title,
+    string Body,
+    string Status,
+    DateTime CreatedAt
+);

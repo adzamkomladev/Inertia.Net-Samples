@@ -9,13 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { money } from '@/lib/money'
 import { fmtDateTime } from '@/lib/time'
 const props = defineProps<{
@@ -43,13 +37,7 @@ const props = defineProps<{
 }>()
 const isRepair = computed(() => props.detail.kind === 'repairs')
 const isInsurance = computed(() => props.detail.kind === 'insurance-claims')
-const title = computed(() =>
-  isRepair.value
-    ? 'Repair details'
-    : isInsurance.value
-      ? 'Insurance claim details'
-      : 'Warranty claim details',
-)
+const title = computed(() => (isRepair.value ? 'Repair details' : isInsurance.value ? 'Insurance claim details' : 'Warranty claim details'))
 const form = useForm({
   decision: 'review',
   payout: props.detail.amount ?? props.detail.coverage ?? 0,
@@ -61,11 +49,7 @@ const form = useForm({
 const actions = computed(() => {
   const s = props.detail.status
   if (isInsurance.value)
-    return s === 'submitted' || s === 'under_review'
-      ? ['review', 'approve', 'reject']
-      : s === 'approved'
-        ? ['pay', 'reject']
-        : []
+    return s === 'submitted' || s === 'under_review' ? ['review', 'approve', 'reject'] : s === 'approved' ? ['pay', 'reject'] : []
   return s === 'submitted' || s === 'in_review'
     ? ['review', 'approve', 'reject']
     : s === 'approved'
@@ -92,11 +76,7 @@ const submit = (decision?: string) => {
     >
     <PageHeader :title="title" :description="detail.device"
       ><template #actions
-        ><StatusBadge
-          :status="detail.status"
-          :kind="
-            isRepair ? 'repair' : isInsurance ? 'insurance' : 'warranty'
-          " /></template
+        ><StatusBadge :status="detail.status" :kind="isRepair ? 'repair' : isInsurance ? 'insurance' : 'warranty'" /></template
     ></PageHeader>
     <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <div class="space-y-6">
@@ -151,11 +131,7 @@ const submit = (decision?: string) => {
         <section v-if="detail.history.length" class="surface space-y-3 p-6">
           <h2 class="font-semibold">Repair history</h2>
           <ol class="space-y-4">
-            <li
-              v-for="(event, index) in detail.history"
-              :key="index"
-              class="border-l-2 pl-4 text-sm"
-            >
+            <li v-for="(event, index) in detail.history" :key="index" class="border-l-2 pl-4 text-sm">
               <p class="font-medium">{{ event.status.replaceAll('_', ' ') }}</p>
               <p class="text-muted-foreground">{{ fmtDateTime(event.at) }}</p>
               <p class="mt-1 whitespace-pre-wrap">{{ event.note }}</p>
@@ -167,22 +143,12 @@ const submit = (decision?: string) => {
         <section class="surface space-y-2 p-6">
           <h2 class="font-semibold">Customer</h2>
           <p>{{ detail.customer }}</p>
-          <a
-            :href="`mailto:${detail.email}`"
-            class="break-all text-sm text-primary underline"
-            >{{ detail.email }}</a
-          ><Link
-            v-if="detail.orderNumber"
-            :href="`/admin/orders/${detail.orderNumber}`"
-            class="block text-sm text-primary underline"
+          <a :href="`mailto:${detail.email}`" class="break-all text-sm text-primary underline">{{ detail.email }}</a
+          ><Link v-if="detail.orderNumber" :href="`/admin/orders/${detail.orderNumber}`" class="block text-sm text-primary underline"
             >Order {{ detail.orderNumber }}</Link
           >
         </section>
-        <form
-          v-if="isRepair || actions.length"
-          class="surface space-y-4 p-6"
-          @submit.prevent="submit()"
-        >
+        <form v-if="isRepair || actions.length" class="surface space-y-4 p-6" @submit.prevent="submit()">
           <h2 class="font-semibold">
             {{ isRepair ? 'Update repair' : 'Review and decide' }}
           </h2>
@@ -191,59 +157,20 @@ const submit = (decision?: string) => {
             ><Select v-model="form.status"
               ><SelectTrigger id="repair-status"><SelectValue /></SelectTrigger
               ><SelectContent
-                ><SelectItem
-                  v-for="s in [
-                    'received',
-                    'quoted',
-                    'repairing',
-                    'ready',
-                    'picked_up',
-                    'closed',
-                  ]"
-                  :key="s"
-                  :value="s"
-                  >{{ s.replaceAll('_', ' ') }}</SelectItem
-                ></SelectContent
+                ><SelectItem v-for="s in ['received', 'quoted', 'repairing', 'ready', 'picked_up', 'closed']" :key="s" :value="s">{{
+                  s.replaceAll('_', ' ')
+                }}</SelectItem></SelectContent
               ></Select
             >
-            <Label for="quote">Quoted cost</Label
-            ><Input
-              id="quote"
-              v-model="form.quotedCost"
-              type="number"
-              min="0"
-              step="0.01"
-            />
-            <Label for="technician">Technician</Label
-            ><Input
-              id="technician"
-              v-model="form.technicianName"
-              maxlength="60"
-            />
+            <Label for="quote">Quoted cost</Label><Input id="quote" v-model="form.quotedCost" type="number" min="0" step="0.01" />
+            <Label for="technician">Technician</Label><Input id="technician" v-model="form.technicianName" maxlength="60" />
           </template>
           <template v-if="isInsurance && detail.status === 'approved'"
             ><Label for="payout">Payout amount</Label
-            ><Input
-              id="payout"
-              v-model="form.payout"
-              type="number"
-              min="0.01"
-              :max="detail.coverage ?? undefined"
-              step="0.01"
+            ><Input id="payout" v-model="form.payout" type="number" min="0.01" :max="detail.coverage ?? undefined" step="0.01"
           /></template>
-          <Label for="case-note">Customer note</Label
-          ><Textarea
-            id="case-note"
-            v-model="form.note"
-            rows="3"
-            maxlength="800"
-          />
-          <p
-            v-for="(error, field) in form.errors"
-            :key="field"
-            class="text-sm text-destructive"
-            role="alert"
-          >
+          <Label for="case-note">Customer note</Label><Textarea id="case-note" v-model="form.note" rows="3" maxlength="800" />
+          <p v-for="(error, field) in form.errors" :key="field" class="text-sm text-destructive" role="alert">
             {{ error }}
           </p>
           <Button v-if="isRepair" :disabled="form.processing || !form.isDirty" type="submit"
@@ -258,11 +185,7 @@ const submit = (decision?: string) => {
               :disabled="form.processing"
               @click="submit(action)"
               ><Loader2 v-if="form.processing && form.decision === action" class="animate-spin" aria-hidden="true" />{{
-                action === 'pay'
-                  ? 'Record payout'
-                  : action === 'ship'
-                    ? 'Replacement shipped'
-                    : action
+                action === 'pay' ? 'Record payout' : action === 'ship' ? 'Replacement shipped' : action
               }}</Button
             >
           </div>

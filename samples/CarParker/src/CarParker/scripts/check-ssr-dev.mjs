@@ -8,7 +8,7 @@ const server = await createServer({
   ...config,
   configFile: false,
   cacheDir: '../../.playwright/ssr-cache',
-  plugins: config.plugins.filter(plugin => plugin.name !== 'inertia-net-hot-file'),
+  plugins: config.plugins.filter((plugin) => plugin.name !== 'inertia-net-hot-file'),
   server: { ...config.server, host: '127.0.0.1', port: 0, strictPort: false, open: false },
 })
 try {
@@ -22,9 +22,13 @@ try {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        component: 'Home', url: '/', version: null,
+        component: 'Home',
+        url: '/',
+        version: null,
         props: { appName: 'SSR check', auth: { user: null }, errors: {}, lots: [] },
-        flash: {}, clearHistory: false, encryptHistory: false,
+        flash: {},
+        clearHistory: false,
+        encryptHistory: false,
       }),
       signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
     })

@@ -14,11 +14,15 @@
   let sent = $state(false)
 
   const resend = () =>
-    router.post('/email/verification-notification', {}, {
-      onStart: () => (sending = true),
-      onSuccess: () => (sent = true),
-      onFinish: () => (sending = false),
-    })
+    router.post(
+      '/email/verification-notification',
+      {},
+      {
+        onStart: () => (sending = true),
+        onSuccess: () => (sent = true),
+        onFinish: () => (sending = false),
+      },
+    )
   const logout = () => router.post('/logout')
 </script>
 
@@ -28,8 +32,8 @@
 </span>
 <h1 class="font-display text-2xl font-semibold tracking-tight">Check your inbox</h1>
 <p class="text-muted-foreground mt-1 text-sm">
-  We sent a verification link to <span class="text-foreground font-medium">{user?.email}</span>. Open it to start
-  booking windows at any CarParker lot.
+  We sent a verification link to <span class="text-foreground font-medium">{user?.email}</span>. Open it to start booking windows at any
+  CarParker lot.
 </p>
 <p class="text-muted-foreground mt-4 text-sm">Nothing arrived? Check your spam folder or request a new link.</p>
 <Button size="lg" class="mt-8 w-full" disabled={sending} onclick={resend}>
@@ -42,6 +46,6 @@
   <button
     type="button"
     class="text-brand focus-visible:ring-ring rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2"
-    onclick={logout}
-  >Log out</button>
+    onclick={logout}>Log out</button
+  >
 </p>

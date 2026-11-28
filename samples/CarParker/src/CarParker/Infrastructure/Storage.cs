@@ -17,11 +17,19 @@ public sealed class Storage : IDisposable
     {
         var s = config.GetSection("Storage");
         // Uploads are served publicly; a separate public bucket (S3_PUBLIC_BUCKET) takes them so they land where S3_PUBLIC_URL points.
-        _bucket = string.IsNullOrWhiteSpace(s["PublicBucket"]) ? s["Bucket"] ?? "uploads" : s["PublicBucket"]!.Trim();
+        _bucket = string.IsNullOrWhiteSpace(s["PublicBucket"])
+            ? s["Bucket"] ?? "uploads"
+            : s["PublicBucket"]!.Trim();
         var serviceUrl = s["ServiceUrl"];
-        var publicUrl = string.IsNullOrWhiteSpace(s["PublicServiceUrl"]) ? serviceUrl : s["PublicServiceUrl"]!.Trim();
+        var publicUrl = string.IsNullOrWhiteSpace(s["PublicServiceUrl"])
+            ? serviceUrl
+            : s["PublicServiceUrl"]!.Trim();
         _publicBaseUrl = string.IsNullOrWhiteSpace(s["PublicBaseUrl"])
-            ? DefaultPublicBase(publicUrl, _bucket, s.GetValue("ForcePathStyle", !string.IsNullOrEmpty(serviceUrl)))
+            ? DefaultPublicBase(
+                publicUrl,
+                _bucket,
+                s.GetValue("ForcePathStyle", !string.IsNullOrEmpty(serviceUrl))
+            )
             : s["PublicBaseUrl"]!.Trim().TrimEnd('/');
         _http = publicUrl?.StartsWith("http://", StringComparison.OrdinalIgnoreCase) == true;
 
@@ -33,9 +41,18 @@ public sealed class Storage : IDisposable
         var region = string.IsNullOrWhiteSpace(s["Region"]) ? "us-east-1" : s["Region"]!.Trim();
         var origins = OriginsOf(_publicBaseUrl, publicUrl).ToList();
         // Virtual-hosted addressing presigns against https://{bucket}.{host}, which differs from both the endpoint and a CDN base.
-        if (!s.GetValue("ForcePathStyle", !string.IsNullOrEmpty(serviceUrl)) && Uri.TryCreate(publicUrl, UriKind.Absolute, out var endpoint))
+        if (
+            !s.GetValue("ForcePathStyle", !string.IsNullOrEmpty(serviceUrl))
+            && Uri.TryCreate(publicUrl, UriKind.Absolute, out var endpoint)
+        )
             origins.Add($"{endpoint.Scheme}://{_bucket}.{endpoint.Authority}");
-        if (string.IsNullOrWhiteSpace(publicUrl)) origins.AddRange([$"https://{_bucket}.s3.{region}.amazonaws.com", $"https://s3.{region}.amazonaws.com"]);
+        if (string.IsNullOrWhiteSpace(publicUrl))
+            origins.AddRange(
+                [
+                    $"https://{_bucket}.s3.{region}.amazonaws.com",
+                    $"https://s3.{region}.amazonaws.com",
+                ]
+            );
         BrowserOrigins = origins.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -44,7 +61,8 @@ public sealed class Storage : IDisposable
 
     static IEnumerable<string> OriginsOf(params string?[] urls) =>
         urls.Where(u => !string.IsNullOrWhiteSpace(u) && Uri.TryCreate(u, UriKind.Absolute, out _))
-            .Select(u => new Uri(u!).GetLeftPart(UriPartial.Authority)).Distinct(StringComparer.OrdinalIgnoreCase);
+            .Select(u => new Uri(u!).GetLeftPart(UriPartial.Authority))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     static AmazonS3Config S3Config(IConfigurationSection s, string? serviceUrl)
     {
@@ -55,9 +73,12 @@ public sealed class Storage : IDisposable
             RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
             ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
         };
-        if (!string.IsNullOrEmpty(serviceUrl)) c.ServiceURL = serviceUrl;
-        if (!string.IsNullOrEmpty(s["Region"])) c.AuthenticationRegion = s["Region"];
-        if (!string.IsNullOrEmpty(s["Region"]) && string.IsNullOrEmpty(serviceUrl)) c.RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(s["Region"]);
+        if (!string.IsNullOrEmpty(serviceUrl))
+            c.ServiceURL = serviceUrl;
+        if (!string.IsNullOrEmpty(s["Region"]))
+            c.AuthenticationRegion = s["Region"];
+        if (!string.IsNullOrEmpty(s["Region"]) && string.IsNullOrEmpty(serviceUrl))
+            c.RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(s["Region"]);
         return c;
     }
 
@@ -73,19 +94,33 @@ public sealed class Storage : IDisposable
             Expires = DateTime.UtcNow.Add(ttl),
             Protocol = _http ? Protocol.HTTP : Protocol.HTTPS,
         };
-        request.Headers["Content-Length"] = size.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        request.Headers["Content-Length"] = size.ToString(
+            System.Globalization.CultureInfo.InvariantCulture
+        );
         return _signer.GetPreSignedURL(request);
     }
 
     /// The first `count` bytes of an object (a ranged GET), for checking what a file really is.
     public async Task<byte[]> ReadHeadAsync(string key, int count, CancellationToken ct)
     {
-        using var response = await _s3.GetObjectAsync(new GetObjectRequest { BucketName = _bucket, Key = key, ByteRange = new ByteRange(0, count - 1) }, ct);
+        using var response = await _s3.GetObjectAsync(
+            new GetObjectRequest
+            {
+                BucketName = _bucket,
+                Key = key,
+                ByteRange = new ByteRange(0, count - 1),
+            },
+            ct
+        );
         await using var stream = response.ResponseStream;
         var buffer = new byte[count];
         var read = 0;
         int n;
-        while (read < count && (n = await stream.ReadAsync(buffer.AsMemory(read, count - read), ct)) > 0) read += n;
+        while (
+            read < count
+            && (n = await stream.ReadAsync(buffer.AsMemory(read, count - read), ct)) > 0
+        )
+            read += n;
         return buffer[..read];
     }
 
@@ -93,24 +128,30 @@ public sealed class Storage : IDisposable
     /// subdomain for virtual-hosted stores. Null only on AWS without an endpoint, where reads fall back to presigned GETs.
     static string? DefaultPublicBase(string? endpoint, string bucket, bool pathStyle)
     {
-        if (string.IsNullOrWhiteSpace(endpoint)) return null;
+        if (string.IsNullOrWhiteSpace(endpoint))
+            return null;
         var uri = new UriBuilder(endpoint.Trim());
-        if (pathStyle) uri.Path = $"{uri.Path.TrimEnd('/')}/{bucket}";
-        else uri.Host = $"{bucket}.{uri.Host}";
+        if (pathStyle)
+            uri.Path = $"{uri.Path.TrimEnd('/')}/{bucket}";
+        else
+            uri.Host = $"{bucket}.{uri.Host}";
         return uri.Uri.AbsoluteUri.TrimEnd('/');
     }
 
     /// Public URL of an object: S3_PUBLIC_URL (bucket or CDN base), else endpoint + bucket; a 1h presigned GET only without either.
-    public string Url(string key) => _publicBaseUrl is not null
-        ? $"{_publicBaseUrl}/{string.Join('/', key.Split('/').Select(Uri.EscapeDataString))}"
-        : _signer.GetPreSignedURL(new GetPreSignedUrlRequest
-        {
-            BucketName = _bucket,
-            Key = key,
-            Verb = HttpVerb.GET,
-            Expires = DateTime.UtcNow.AddHours(1),
-            Protocol = _http ? Protocol.HTTP : Protocol.HTTPS,
-        });
+    public string Url(string key) =>
+        _publicBaseUrl is not null
+            ? $"{_publicBaseUrl}/{string.Join('/', key.Split('/').Select(Uri.EscapeDataString))}"
+            : _signer.GetPreSignedURL(
+                new GetPreSignedUrlRequest
+                {
+                    BucketName = _bucket,
+                    Key = key,
+                    Verb = HttpVerb.GET,
+                    Expires = DateTime.UtcNow.AddHours(1),
+                    Protocol = _http ? Protocol.HTTP : Protocol.HTTPS,
+                }
+            );
 
     public async Task<(long Size, string? ContentType)?> HeadAsync(string key, CancellationToken ct)
     {
@@ -125,20 +166,27 @@ public sealed class Storage : IDisposable
         }
     }
 
-    public async Task DeleteAsync(IReadOnlyCollection<string> keys, CancellationToken ct, string? bucket = null)
+    public async Task DeleteAsync(
+        IReadOnlyCollection<string> keys,
+        CancellationToken ct,
+        string? bucket = null
+    )
     {
         foreach (var chunk in keys.Chunk(1000))
-            await _s3.DeleteObjectsAsync(new DeleteObjectsRequest
-            {
-                BucketName = bucket ?? _bucket,
-                Objects = chunk.Select(k => new KeyVersion { Key = k }).ToList(),
-            }, ct);
+            await _s3.DeleteObjectsAsync(
+                new DeleteObjectsRequest
+                {
+                    BucketName = bucket ?? _bucket,
+                    Objects = chunk.Select(k => new KeyVersion { Key = k }).ToList(),
+                },
+                ct
+            );
     }
-
 
     public void Dispose()
     {
-        if (!ReferenceEquals(_signer, _s3)) _signer.Dispose();
+        if (!ReferenceEquals(_signer, _s3))
+            _signer.Dispose();
         _s3.Dispose();
     }
 }

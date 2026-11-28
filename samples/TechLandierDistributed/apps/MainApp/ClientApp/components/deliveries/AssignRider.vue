@@ -33,21 +33,36 @@ function assign(rider: RiderAdminRow) {
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
-        v-if="!delivery.riderId || delivery.status === 'failed'" size="sm" variant="outline" class="pointer-coarse:h-11"
+        v-if="!delivery.riderId || delivery.status === 'failed'"
+        size="sm"
+        variant="outline"
+        class="pointer-coarse:h-11"
         :aria-label="`${delivery.status === 'failed' ? 'Reassign' : 'Assign'} a rider for ${delivery.orderNumber}`"
       >
         <UserPlus /> {{ delivery.status === 'failed' ? 'Reassign' : 'Assign rider' }}
       </Button>
       <button
-        v-else type="button"
+        v-else
+        type="button"
         class="hover:bg-muted group -mx-2 flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors md:min-h-8 pointer-coarse:min-h-11"
         :aria-label="`Change rider for ${delivery.orderNumber} (currently ${delivery.rider})`"
       >
-        <span class="bg-accent text-accent-foreground flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold">
-          {{ delivery.rider?.split(' ').map((p) => p[0]).join('').slice(0, 2) }}
+        <span
+          class="bg-accent text-accent-foreground flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold"
+        >
+          {{
+            delivery.rider
+              ?.split(' ')
+              .map((p) => p[0])
+              .join('')
+              .slice(0, 2)
+          }}
         </span>
         <span class="truncate">{{ delivery.rider }}</span>
-        <UserRoundCog class="text-muted-foreground size-3.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
+        <UserRoundCog
+          class="text-muted-foreground size-3.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        />
       </button>
     </PopoverTrigger>
     <PopoverContent class="w-80 p-0" align="start">
@@ -57,8 +72,12 @@ function assign(rider: RiderAdminRow) {
           <CommandEmpty>No active rider matches.</CommandEmpty>
           <CommandGroup heading="Available riders">
             <CommandItem
-              v-for="r in available" :key="r.id" :value="`${r.name} ${r.vehicle ?? ''} ${r.service}`"
-              :disabled="form.processing" class="gap-3 py-2" @select="assign(r)"
+              v-for="r in available"
+              :key="r.id"
+              :value="`${r.name} ${r.vehicle ?? ''} ${r.service}`"
+              :disabled="form.processing"
+              class="gap-3 py-2"
+              @select="assign(r)"
             >
               <div class="min-w-0 flex-1">
                 <p class="flex items-center gap-1.5 truncate font-medium">

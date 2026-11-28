@@ -35,7 +35,9 @@
           <tr class="hover:bg-accent/40 border-b transition-colors last:border-b-0">
             <td class="px-4 py-2.5 font-mono text-xs tabular-nums">{occurrence.index + 1}</td>
             <td class="px-4 py-2.5">{fmtDay(occurrence.startAtUtc, timeZone)}</td>
-            <td class="px-4 py-2.5 text-sm tabular-nums">{fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}</td>
+            <td class="px-4 py-2.5 text-sm tabular-nums"
+              >{fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}</td
+            >
             <td class="px-4 py-2.5 text-right"><StatusBadge status={occurrence.status} size="xs" /></td>
           </tr>
         {/each}
@@ -47,7 +49,9 @@
         <li class="bg-muted/40 flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
           <div class="min-w-0">
             <p class="text-sm font-medium">{fmtDay(occurrence.startAtUtc, timeZone)}</p>
-            <p class="text-muted-foreground text-xs tabular-nums">{fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}</p>
+            <p class="text-muted-foreground text-xs tabular-nums">
+              {fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}
+            </p>
           </div>
           <StatusBadge status={occurrence.status} size="xs" />
         </li>

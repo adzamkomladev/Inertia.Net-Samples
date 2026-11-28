@@ -11,11 +11,18 @@ public sealed class CapturingMailHandler : HttpMessageHandler
 {
     public List<JsonElement> Sent { get; } = [];
 
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage request,
+        CancellationToken ct
+    )
     {
         using var doc = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(ct));
-        lock (Sent) Sent.Add(doc.RootElement.Clone());
-        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":{"reference":"test"}}""") };
+        lock (Sent)
+            Sent.Add(doc.RootElement.Clone());
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"data":{"reference":"test"}}"""),
+        };
     }
 }
 
@@ -24,11 +31,15 @@ public sealed class EmailFactory : IDisposable
     public CapturingMailHandler Mail { get; } = new();
     public BlogFactory App { get; }
 
-    public EmailFactory() => App = new BlogFactory(b =>
-    {
-        b.UseSetting("EMAIL_API_KEY", "test-key");
-        b.ConfigureServices(s => s.AddHttpClient<Inkwell.Infrastructure.EmailSender>().ConfigurePrimaryHttpMessageHandler(() => Mail));
-    });
+    public EmailFactory() =>
+        App = new BlogFactory(b =>
+        {
+            b.UseSetting("EMAIL_API_KEY", "test-key");
+            b.ConfigureServices(s =>
+                s.AddHttpClient<Inkwell.Infrastructure.EmailSender>()
+                    .ConfigurePrimaryHttpMessageHandler(() => Mail)
+            );
+        });
 
     public void Dispose() => App.Dispose();
 }
@@ -37,12 +48,18 @@ public class EmailTests(EmailFactory e) : IClassFixture<EmailFactory>
 {
     BlogFactory F => e.App;
 
-    async Task<(BlogFactory.Client Client, Guid Id)> UserAsync(string prefix, bool likeEmails = false)
+    async Task<(BlogFactory.Client Client, Guid Id)> UserAsync(
+        string prefix,
+        bool likeEmails = false
+    )
     {
         var email = BlogFactory.NewEmail(prefix);
         var id = await F.CreateUserAsync(email);
         if (likeEmails)
-            F.WithDb(db => db.Users.Where(u => u.Id == id).ExecuteUpdate(s => s.SetProperty(u => u.Preferences.EmailOnLike, true)));
+            F.WithDb(db =>
+                db.Users.Where(u => u.Id == id)
+                    .ExecuteUpdate(s => s.SetProperty(u => u.Preferences.EmailOnLike, true))
+            );
         var c = F.NewClient();
         await c.LoginOkAsync(email);
         return (c, id);
@@ -50,8 +67,15 @@ public class EmailTests(EmailFactory e) : IClassFixture<EmailFactory>
 
     List<JsonElement> MailTo(Guid userId)
     {
-        var address = F.WithDb(db => db.Users.Where(u => u.Id == userId).Select(u => u.Email).Single());
-        lock (e.Mail.Sent) return e.Mail.Sent.Where(m => m.GetProperty("to")[0].GetProperty("address").GetString() == address).ToList();
+        var address = F.WithDb(db =>
+            db.Users.Where(u => u.Id == userId).Select(u => u.Email).Single()
+        );
+        lock (e.Mail.Sent)
+            return e
+                .Mail.Sent.Where(m =>
+                    m.GetProperty("to")[0].GetProperty("address").GetString() == address
+                )
+                .ToList();
     }
 
     [Fact]
@@ -89,7 +113,10 @@ public class EmailTests(EmailFactory e) : IClassFixture<EmailFactory>
         await F.DeliverJobsAsync("LikeNotification");
 
         var headers = MailTo(authorId)[^1].GetProperty("headers");
-        Assert.Equal("List-Unsubscribe=One-Click", headers.GetProperty("List-Unsubscribe-Post").GetString());
+        Assert.Equal(
+            "List-Unsubscribe=One-Click",
+            headers.GetProperty("List-Unsubscribe-Post").GetString()
+        );
         var url = new Uri(headers.GetProperty("List-Unsubscribe").GetString()!.Trim('<', '>'));
         var http = F.CreateClient();
 
@@ -100,9 +127,18 @@ public class EmailTests(EmailFactory e) : IClassFixture<EmailFactory>
         }
         Assert.True(F.WithDb(db => db.Users.Single(u => u.Id == authorId).Preferences.EmailOnLike));
 
-        using (var done = await http.PostAsync(url.PathAndQuery, new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")])))
+        using (
+            var done = await http.PostAsync(
+                url.PathAndQuery,
+                new FormUrlEncodedContent([new("List-Unsubscribe", "One-Click")])
+            )
+        )
             Assert.Equal(HttpStatusCode.OK, done.StatusCode);
-        Assert.False(F.WithDb(db => db.Users.AsNoTracking().Single(u => u.Id == authorId).Preferences.EmailOnLike));
+        Assert.False(
+            F.WithDb(db =>
+                db.Users.AsNoTracking().Single(u => u.Id == authorId).Preferences.EmailOnLike
+            )
+        );
 
         using var forged = await http.PostAsync("/email/unsubscribe?token=forged", null);
         Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);

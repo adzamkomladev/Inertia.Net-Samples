@@ -13,10 +13,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { submitFormComponent } from '@/wayfinder/App/Http/Controllers/Feature/FormController';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Forms' },
-    { title: 'Form Component' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Forms' }, { title: 'Form Component' }];
 
 const formRef = ref<any>(null);
 
@@ -34,36 +31,22 @@ const setDefaultsOnSuccess = ref(true);
                 docs="the-basics/forms#form-component"
                 controller="app/Http/Controllers/Feature/FormController.php#L32"
             >
-                Template-based &lt;Form&gt; component with slot props. No
-                useForm composable needed.
+                Template-based &lt;Form&gt; component with slot props. No useForm composable needed.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Form -->
                 <FeatureCard title="Demo Form">
-                    <template #description>
-                        Uses the &lt;Form&gt; component with native HTML inputs
-                        and slot props.
-                    </template>
+                    <template #description> Uses the &lt;Form&gt; component with native HTML inputs and slot props. </template>
 
                     <!-- Component Props Toggle -->
-                    <div
-                        class="mb-4 flex flex-wrap gap-4 rounded-md bg-muted p-3"
-                    >
+                    <div class="mb-4 flex flex-wrap gap-4 rounded-md bg-muted p-3">
                         <label class="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                v-model="resetOnSuccess"
-                                class="size-4 rounded border"
-                            />
+                            <input type="checkbox" v-model="resetOnSuccess" class="size-4 rounded border" />
                             resetOnSuccess
                         </label>
                         <label class="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                v-model="setDefaultsOnSuccess"
-                                class="size-4 rounded border"
-                            />
+                            <input type="checkbox" v-model="setDefaultsOnSuccess" class="size-4 rounded border" />
                             setDefaultsOnSuccess
                         </label>
                     </div>
@@ -74,17 +57,7 @@ const setDefaultsOnSuccess = ref(true);
                         :reset-on-success="resetOnSuccess"
                         :set-defaults-on-success="setDefaultsOnSuccess"
                         class="space-y-4"
-                        #default="{
-                            errors,
-                            processing,
-                            isDirty,
-                            recentlySuccessful,
-                            progress,
-                            submit,
-                            reset,
-                            clearErrors,
-                            setError,
-                        }"
+                        #default="{ errors, processing, isDirty, recentlySuccessful, progress, submit, reset, clearErrors, setError }"
                     >
                         <div class="space-y-2">
                             <Label for="fc-name">Name</Label>
@@ -126,27 +99,13 @@ const setDefaultsOnSuccess = ref(true);
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <input
-                                id="fc-subscribe"
-                                type="checkbox"
-                                name="subscribe"
-                                value="1"
-                                class="size-4 rounded border"
-                            />
-                            <Label for="fc-subscribe"
-                                >Subscribe to newsletter</Label
-                            >
+                            <input id="fc-subscribe" type="checkbox" name="subscribe" value="1" class="size-4 rounded border" />
+                            <Label for="fc-subscribe">Subscribe to newsletter</Label>
                         </div>
 
                         <!-- Progress -->
-                        <div
-                            v-if="progress"
-                            class="w-full rounded-full bg-secondary"
-                        >
-                            <div
-                                class="h-2 rounded-full bg-primary transition-all"
-                                :style="{ width: `${progress.percentage}%` }"
-                            />
+                        <div v-if="progress" class="w-full rounded-full bg-secondary">
+                            <div class="h-2 rounded-full bg-primary transition-all" :style="{ width: `${progress.percentage}%` }" />
                         </div>
 
                         <!-- Submit -->
@@ -154,51 +113,18 @@ const setDefaultsOnSuccess = ref(true);
                             <Button type="submit" :disabled="processing">
                                 {{ processing ? 'Submitting...' : 'Submit' }}
                             </Button>
-                            <span
-                                v-if="isDirty"
-                                class="text-sm text-muted-foreground"
-                                >Unsaved changes</span
-                            >
-                            <span
-                                v-if="recentlySuccessful"
-                                class="text-sm text-green-600"
-                                >Saved!</span
-                            >
+                            <span v-if="isDirty" class="text-sm text-muted-foreground">Unsaved changes</span>
+                            <span v-if="recentlySuccessful" class="text-sm text-green-600">Saved!</span>
                         </div>
 
                         <!-- Slot Methods -->
-                        <div
-                            class="space-y-3 rounded-md border border-black/10 p-4 dark:border-white/10"
-                        >
+                        <div class="space-y-3 rounded-md border border-black/10 p-4 dark:border-white/10">
                             <h3 class="text-sm font-semibold">Slot Methods</h3>
                             <div class="flex flex-wrap gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="submit"
-                                    >submit()</Button
-                                >
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="reset()"
-                                    >reset()</Button
-                                >
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="clearErrors()"
-                                    >clearErrors()</Button
-                                >
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="
-                                        setError(
-                                            'name',
-                                            'Manual error via setError()',
-                                        )
-                                    "
+                                <Button variant="outline" size="sm" @click="submit">submit()</Button>
+                                <Button variant="outline" size="sm" @click="reset()">reset()</Button>
+                                <Button variant="outline" size="sm" @click="clearErrors()">clearErrors()</Button>
+                                <Button variant="outline" size="sm" @click="setError('name', 'Manual error via setError()')"
                                     >setError()</Button
                                 >
                             </div>
@@ -216,85 +142,45 @@ const setDefaultsOnSuccess = ref(true);
                         <div class="grid grid-cols-2 gap-2 text-sm">
                             <div class="flex items-center justify-between">
                                 <span>processing</span>
-                                <Badge
-                                    :variant="
-                                        formRef?.processing
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                    class="text-xs"
-                                    >{{ formRef?.processing ?? false }}</Badge
-                                >
+                                <Badge :variant="formRef?.processing ? 'default' : 'secondary'" class="text-xs">{{
+                                    formRef?.processing ?? false
+                                }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>isDirty</span>
-                                <Badge
-                                    :variant="
-                                        formRef?.isDirty
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                    class="text-xs"
-                                    >{{ formRef?.isDirty ?? false }}</Badge
-                                >
+                                <Badge :variant="formRef?.isDirty ? 'default' : 'secondary'" class="text-xs">{{
+                                    formRef?.isDirty ?? false
+                                }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>hasErrors</span>
-                                <Badge
-                                    :variant="
-                                        formRef?.hasErrors
-                                            ? 'destructive'
-                                            : 'secondary'
-                                    "
-                                    class="text-xs"
-                                    >{{ formRef?.hasErrors ?? false }}</Badge
-                                >
+                                <Badge :variant="formRef?.hasErrors ? 'destructive' : 'secondary'" class="text-xs">{{
+                                    formRef?.hasErrors ?? false
+                                }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>wasSuccessful</span>
-                                <Badge
-                                    :variant="
-                                        formRef?.wasSuccessful
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                    class="text-xs"
-                                    >{{
-                                        formRef?.wasSuccessful ?? false
-                                    }}</Badge
-                                >
+                                <Badge :variant="formRef?.wasSuccessful ? 'default' : 'secondary'" class="text-xs">{{
+                                    formRef?.wasSuccessful ?? false
+                                }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>recentlySuccessful</span>
-                                <Badge
-                                    :variant="
-                                        formRef?.recentlySuccessful
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                    class="text-xs"
-                                    >{{
-                                        formRef?.recentlySuccessful ?? false
-                                    }}</Badge
-                                >
+                                <Badge :variant="formRef?.recentlySuccessful ? 'default' : 'secondary'" class="text-xs">{{
+                                    formRef?.recentlySuccessful ?? false
+                                }}</Badge>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span>progress</span>
                                 <Badge variant="secondary" class="text-xs">{{
-                                    formRef?.progress
-                                        ? `${formRef.progress.percentage}%`
-                                        : 'null'
+                                    formRef?.progress ? `${formRef.progress.percentage}%` : 'null'
                                 }}</Badge>
                             </div>
                         </div>
                     </FeatureCard>
 
                     <!-- Ref Methods -->
-                    <FeatureCard
-                        info-card
-                        title="Template Ref Methods"
-                        description="Control the form from outside using a template ref."
-                    >
+                    <FeatureCard info-card title="Template Ref Methods" description="Control the form from outside using a template ref.">
                         <div class="space-y-4">
                             <CodeBlock>
                                 <textarea>
@@ -313,31 +199,13 @@ const setDefaultsOnSuccess = ref(true);
 
                             <p class="text-sm text-muted-foreground">
                                 These buttons call methods via
-                                <code
-                                    class="rounded bg-muted px-1 py-0.5 text-xs"
-                                    >formRef.value?.method()</code
-                                >
+                                <code class="rounded bg-muted px-1 py-0.5 text-xs">formRef.value?.method()</code>
                                 from outside the &lt;Form&gt; slot scope.
                             </p>
                             <div class="flex flex-wrap gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="formRef?.submit()"
-                                    >ref.submit()</Button
-                                >
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="formRef?.reset()"
-                                    >ref.reset()</Button
-                                >
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="formRef?.clearErrors()"
-                                    >ref.clearErrors()</Button
-                                >
+                                <Button variant="outline" size="sm" @click="formRef?.submit()">ref.submit()</Button>
+                                <Button variant="outline" size="sm" @click="formRef?.reset()">ref.reset()</Button>
+                                <Button variant="outline" size="sm" @click="formRef?.clearErrors()">ref.clearErrors()</Button>
                             </div>
                         </div>
                     </FeatureCard>

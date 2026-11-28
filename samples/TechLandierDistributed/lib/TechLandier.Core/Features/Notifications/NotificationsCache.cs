@@ -12,12 +12,20 @@ public static class NotificationsCache
     public static readonly TimeSpan StaleFor = TimeSpan.FromMinutes(1);
 
     public static string Key(Guid userId) => $"notifications:{userId}";
+
     public static string Tag(Guid userId) => $"notifications:{userId}";
 
-    public static async Task InvalidateAsync(IPropCacheInvalidator cache, Guid userId, CancellationToken ct) =>
-        await cache.RemoveByTagAsync(Tag(userId), ct);
+    public static async Task InvalidateAsync(
+        IPropCacheInvalidator cache,
+        Guid userId,
+        CancellationToken ct
+    ) => await cache.RemoveByTagAsync(Tag(userId), ct);
 
-    public static async Task InvalidateAsync(IPropCacheInvalidator cache, IEnumerable<Guid> userIds, CancellationToken ct)
+    public static async Task InvalidateAsync(
+        IPropCacheInvalidator cache,
+        IEnumerable<Guid> userIds,
+        CancellationToken ct
+    )
     {
         foreach (var userId in userIds.Distinct())
             await InvalidateAsync(cache, userId, ct);

@@ -4,10 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite",
-    "build": "vue-tsc --noEmit && bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts",
+    "build": "bun --bun vue-tsc --noEmit && bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts",
     "check:ssr": "bun --bun scripts/check-ssr-dev.mjs",
-    "typecheck": "vue-tsc --noEmit",
-    "types": "dotnet run -- --inertia-types"
+    "typecheck": "bun --bun vue-tsc --noEmit",
+    "types": "dotnet run -- --inertia-types",
+    "lint": "bun --bun oxlint",
+    "format": "bun --bun oxfmt",
+    "format:check": "bun --bun oxfmt --check"
   },
   "dependencies": {
     "@inertiajs/vite": "^3.11.0",
@@ -31,10 +34,12 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^26.6.4",
-    "@vitejs/plugin-vue": "^6.0.9",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "~5.9",
+    "typescript": "^6.0.3",
     "vite": "^8.3.3",
-    "vue-tsc": "^3.3.12"
+    "vue-tsc": "^3.3.14"
   }
 }

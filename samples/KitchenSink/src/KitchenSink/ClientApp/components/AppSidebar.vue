@@ -183,6 +183,16 @@ const featuresSection: NavSectionType = {
                     href: '/features/data-loading/optional-props',
                 },
                 {
+                    title: 'Timeouts',
+                    href: '/features/data-loading/timeouts',
+                    badge: '1.10',
+                },
+                {
+                    title: 'Server Cache',
+                    href: '/features/data-loading/server-cache',
+                    badge: '1.10',
+                },
+                {
                     title: 'Big Integers',
                     href: '/features/data-loading/big-integers',
                     badge: 'v3.8',

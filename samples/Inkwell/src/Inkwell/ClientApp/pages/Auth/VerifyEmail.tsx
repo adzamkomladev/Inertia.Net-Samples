@@ -14,19 +14,23 @@ export default function VerifyEmail({ email }: { email: string; verified: boolea
       </span>
       <h1 className="font-serif text-3xl font-semibold tracking-[-0.02em]">Check your inbox</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        We sent a verification link to <span className="font-medium text-foreground">{email}</span>. Open it to start
-        posting, commenting and liking.
+        We sent a verification link to <span className="font-medium text-foreground">{email}</span>. Open it to start posting, commenting
+        and liking.
       </p>
       <p className="mt-4 text-sm text-muted-foreground">Nothing arrived? Check your spam folder or request a new link.</p>
       <Button
         className="mt-8 h-11 w-full rounded-full active:scale-[0.98]"
         disabled={sending}
         onClick={() =>
-          router.post('/email/verification-notification', {}, {
-            onStart: () => setSending(true),
-            onSuccess: () => setSent(true),
-            onFinish: () => setSending(false),
-          })
+          router.post(
+            '/email/verification-notification',
+            {},
+            {
+              onStart: () => setSending(true),
+              onSuccess: () => setSent(true),
+              onFinish: () => setSending(false),
+            },
+          )
         }
       >
         {sending ? <Loader2 className="animate-spin" aria-hidden /> : sent && <Check aria-hidden />}

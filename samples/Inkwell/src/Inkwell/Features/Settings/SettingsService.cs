@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using Inertia.Net;
 using Inkwell.Data;
 using Inkwell.Features.Auth;
 using Inkwell.Infrastructure;
-using Inertia.Net;
 using Microsoft.EntityFrameworkCore;
 
 namespace Inkwell.Features.Settings;
@@ -15,15 +15,25 @@ public sealed class SettingsService(AppDb db, TimeProvider time, IInertiaCache c
     public async Task<Outcome> UpdateProfileAsync(ProfileInput input, Guid id, CancellationToken ct)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
-        if (user is null) return Outcome.Missing();
+        if (user is null)
+            return Outcome.Missing();
         if (input.RemoveAvatar || input.AvatarUploadId is not null)
         {
             // Unmark the previous avatar so the orphan cleanup removes it after 24 h.
-            await db.Uploads.Where(u => u.OwnerId == id && u.IsAvatar).ExecuteUpdateAsync(s => s.SetProperty(u => u.IsAvatar, false), ct);
+            await db
+                .Uploads.Where(u => u.OwnerId == id && u.IsAvatar)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.IsAvatar, false), ct);
             if (input.AvatarUploadId is { } uploadId && !input.RemoveAvatar)
             {
-                var upload = await db.Uploads.FirstOrDefaultAsync(u => u.Id == uploadId && u.OwnerId == id, ct);
-                if (upload is null) return Outcome.Fail("avatarUploadId", "That image could not be found. Upload it again.");
+                var upload = await db.Uploads.FirstOrDefaultAsync(
+                    u => u.Id == uploadId && u.OwnerId == id,
+                    ct
+                );
+                if (upload is null)
+                    return Outcome.Fail(
+                        "avatarUploadId",
+                        "That image could not be found. Upload it again."
+                    );
                 upload.IsAvatar = true;
                 user.AvatarUrl = upload.Url;
             }
@@ -38,13 +48,21 @@ public sealed class SettingsService(AppDb db, TimeProvider time, IInertiaCache c
         return Outcome.FlashBack("success", "Profile updated");
     }
 
-    public async Task<Outcome> UpdatePreferencesAsync(PreferencesInput input, Guid id, CancellationToken ct)
+    public async Task<Outcome> UpdatePreferencesAsync(
+        PreferencesInput input,
+        Guid id,
+        CancellationToken ct
+    )
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
-        if (user is null) return Outcome.Missing();
-        if (!DigestSchedule.IsValidZone(input.TimeZoneId)) return Outcome.Fail("timeZoneId", "Choose an IANA time zone.");
+        if (user is null)
+            return Outcome.Missing();
+        if (!DigestSchedule.IsValidZone(input.TimeZoneId))
+            return Outcome.Fail("timeZoneId", "Choose an IANA time zone.");
         var p = user.Preferences;
-        var rescheduled = p.TimeZoneId != input.TimeZoneId || p.DailyRecommendationDigest != input.DailyRecommendationDigest;
+        var rescheduled =
+            p.TimeZoneId != input.TimeZoneId
+            || p.DailyRecommendationDigest != input.DailyRecommendationDigest;
         p.TimeZoneId = input.TimeZoneId;
         p.DailyRecommendationDigest = input.DailyRecommendationDigest;
         p.Theme = input.Theme!;
@@ -54,7 +72,10 @@ public sealed class SettingsService(AppDb db, TimeProvider time, IInertiaCache c
         if (!input.DailyRecommendationDigest)
             user.NextDigestAtUtc = null;
         else if (rescheduled || user.NextDigestAtUtc is null)
-            user.NextDigestAtUtc = DigestSchedule.NextDueUtc(input.TimeZoneId, time.GetUtcNow().UtcDateTime);
+            user.NextDigestAtUtc = DigestSchedule.NextDueUtc(
+                input.TimeZoneId,
+                time.GetUtcNow().UtcDateTime
+            );
         await db.SaveChangesAsync(ct);
         await AuthCache.InvalidateAsync(cache, id, ct);
         return Outcome.FlashBack("success", "Preferences saved");

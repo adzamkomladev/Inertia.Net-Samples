@@ -18,8 +18,16 @@ const props = defineProps<{ members: Member[] }>()
 const page = usePage()
 const ownId = computed(() => page.props.auth.user?.id)
 // The signed-in admin first, then everyone else alphabetically.
-const sorted = computed(() => [...props.members].sort((a, b) => Number(b.id === ownId.value) - Number(a.id === ownId.value) || a.name.localeCompare(b.name)))
-const initials = (name: string) => name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()
+const sorted = computed(() =>
+  [...props.members].sort((a, b) => Number(b.id === ownId.value) - Number(a.id === ownId.value) || a.name.localeCompare(b.name)),
+)
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
 // ---------------------------------------------------------------- add
 
@@ -77,7 +85,9 @@ function removeAccess() {
         <p class="text-muted-foreground hidden text-xs sm:block">Removing access keeps their customer account and orders.</p>
       </header>
       <DataTable
-        bare row-key="id" :rows="sorted"
+        bare
+        row-key="id"
+        :rows="sorted"
         :columns="[
           { key: 'name', label: 'Administrator', primary: true },
           { key: 'access', label: 'Access' },
@@ -86,19 +96,36 @@ function removeAccess() {
       >
         <template #cell-name="{ row: m }">
           <span class="flex min-w-0 items-center gap-4">
-            <span class="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">{{ initials(m.name) }}</span>
+            <span
+              class="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+              >{{ initials(m.name) }}</span
+            >
             <span class="min-w-0">
               <span class="flex items-center gap-2 font-medium">
                 <span class="truncate">{{ m.name }}</span>
                 <span v-if="m.id === ownId" class="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium">You</span>
               </span>
-              <a :href="`mailto:${m.email}`" class="text-muted-foreground hover:text-foreground flex items-center gap-1.5 truncate text-sm font-normal"><Mail class="size-3.5 shrink-0" aria-hidden="true" />{{ m.email }}</a>
+              <a
+                :href="`mailto:${m.email}`"
+                class="text-muted-foreground hover:text-foreground flex items-center gap-1.5 truncate text-sm font-normal"
+                ><Mail class="size-3.5 shrink-0" aria-hidden="true" />{{ m.email }}</a
+              >
             </span>
           </span>
         </template>
-        <template #cell-access><span class="text-muted-foreground flex items-center gap-1.5 text-xs"><ShieldCheck class="text-primary size-4" aria-hidden="true" /> Full access</span></template>
+        <template #cell-access
+          ><span class="text-muted-foreground flex items-center gap-1.5 text-xs"
+            ><ShieldCheck class="text-primary size-4" aria-hidden="true" /> Full access</span
+          ></template
+        >
         <template #cell-remove="{ row: m }">
-          <Button v-if="m.id !== ownId" variant="ghost" size="sm" class="text-muted-foreground hover:text-destructive" @click="removing = m">
+          <Button
+            v-if="m.id !== ownId"
+            variant="ghost"
+            size="sm"
+            class="text-muted-foreground hover:text-destructive"
+            @click="removing = m"
+          >
             <UserMinus /> Remove
           </Button>
         </template>
@@ -126,18 +153,44 @@ function removeAccess() {
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <Label for="team-password">Initial password</Label>
-            <button type="button" class="text-primary flex items-center gap-1 text-xs font-medium hover:underline" @click="generatePassword"><Wand2 class="size-3.5" aria-hidden="true" /> Generate</button>
+            <button
+              type="button"
+              class="text-primary flex items-center gap-1 text-xs font-medium hover:underline"
+              @click="generatePassword"
+            >
+              <Wand2 class="size-3.5" aria-hidden="true" /> Generate
+            </button>
           </div>
           <div class="relative">
             <Input
-              id="team-password" v-model="form.password" :type="showPassword ? 'text' : 'password'" maxlength="128"
-              autocomplete="new-password" class="pr-20 font-mono" :aria-invalid="!!form.errors.password" aria-describedby="password-strength"
+              id="team-password"
+              v-model="form.password"
+              :type="showPassword ? 'text' : 'password'"
+              maxlength="128"
+              autocomplete="new-password"
+              class="pr-20 font-mono"
+              :aria-invalid="!!form.errors.password"
+              aria-describedby="password-strength"
             />
             <div class="absolute inset-y-0 right-1 flex items-center">
-              <Button type="button" size="icon-xs" variant="ghost" :aria-label="copied ? 'Copied' : 'Copy password'" :disabled="!form.password" @click="copy(form.password)">
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                :aria-label="copied ? 'Copied' : 'Copy password'"
+                :disabled="!form.password"
+                @click="copy(form.password)"
+              >
                 <Check v-if="copied" class="text-success animate-pop" /><Copy v-else />
               </Button>
-              <Button type="button" size="icon-xs" variant="ghost" :aria-label="showPassword ? 'Hide password' : 'Show password'" :aria-pressed="showPassword" @click="showPassword = !showPassword">
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                :aria-pressed="showPassword"
+                @click="showPassword = !showPassword"
+              >
                 <EyeOff v-if="showPassword" /><Eye v-else />
               </Button>
             </div>
@@ -145,11 +198,15 @@ function removeAccess() {
           <div id="password-strength" class="flex items-center gap-2" aria-live="polite">
             <div class="flex flex-1 gap-1" aria-hidden="true">
               <span
-                v-for="i in 3" :key="i" class="h-1 flex-1 rounded-full transition-colors duration-300"
+                v-for="i in 3"
+                :key="i"
+                class="h-1 flex-1 rounded-full transition-colors duration-300"
                 :class="strength >= i ? (strength === 1 ? 'bg-warning' : 'bg-success') : 'bg-muted'"
               />
             </div>
-            <span class="text-muted-foreground w-28 text-right text-xs">{{ ['At least 12 characters', 'Fair', 'Good', 'Strong'][strength] }}</span>
+            <span class="text-muted-foreground w-28 text-right text-xs">{{
+              ['At least 12 characters', 'Fair', 'Good', 'Strong'][strength]
+            }}</span>
           </div>
           <FieldError :message="form.errors.password" />
         </div>

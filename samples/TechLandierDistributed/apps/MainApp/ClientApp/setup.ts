@@ -17,4 +17,6 @@ export const layout = (name: string, page: Page) => {
 }
 
 export const title = (title: string, page: Page) =>
-  title ? `${title} · ${(page.props as { appName?: string }).appName ?? 'TechLandier'}` : ((page.props as { appName?: string }).appName ?? 'TechLandier')
+  title
+    ? `${title} · ${(page.props as { appName?: string }).appName ?? 'TechLandier'}`
+    : ((page.props as { appName?: string }).appName ?? 'TechLandier')

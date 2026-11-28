@@ -13,7 +13,9 @@ const messages: Record<number, { title: string; description: string }> = {
   500: { title: 'Something went wrong', description: 'An unexpected error occurred. Please try again.' },
   503: { title: 'Service unavailable', description: "We're down for maintenance. Please check back soon." },
 }
-const error = computed(() => messages[props.status] ?? { title: 'Unexpected error', description: 'An unexpected error occurred. Please try again.' })
+const error = computed(
+  () => messages[props.status] ?? { title: 'Unexpected error', description: 'An unexpected error occurred. Please try again.' },
+)
 const goBack = () => window.history.back()
 </script>
 

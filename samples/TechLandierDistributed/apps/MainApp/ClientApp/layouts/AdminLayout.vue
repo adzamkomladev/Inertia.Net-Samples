@@ -1,11 +1,26 @@
 <script setup lang="ts">
 import {
-  Settings, Users, BarChart3, CreditCard, LayoutDashboard, LifeBuoy, Package, ShieldCheck, ShoppingCart, Star, Truck,
+  Settings,
+  Users,
+  BarChart3,
+  CreditCard,
+  LayoutDashboard,
+  LifeBuoy,
+  Package,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Truck,
 } from '@lucide/vue'
 import SidebarShell, { type NavGroup } from '@/components/SidebarShell.vue'
 
 const groups: NavGroup[] = [
-  { items: [{ href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true }, { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 }] },
+  {
+    items: [
+      { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
+      { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+    ],
+  },
   {
     label: 'Sales',
     items: [
@@ -23,10 +38,23 @@ const groups: NavGroup[] = [
       { href: '/admin/reviews', label: 'Reviews', icon: Star },
     ],
   },
-  { label: 'Administration', items: [{ href: '/admin/settings', label: 'Store settings', icon: Settings }, { href: '/admin/team', label: 'Team', icon: Users }] },
+  {
+    label: 'Administration',
+    items: [
+      { href: '/admin/settings', label: 'Store settings', icon: Settings },
+      { href: '/admin/team', label: 'Team', icon: Users },
+    ],
+  },
 ]
 </script>
 
 <template>
-  <SidebarShell :groups="groups" area="Admin" palette :quick="['/admin', '/admin/orders', '/admin/deliveries', '/admin/support']" width="max-w-7xl"><slot /></SidebarShell>
+  <SidebarShell
+    :groups="groups"
+    area="Admin"
+    palette
+    :quick="['/admin', '/admin/orders', '/admin/deliveries', '/admin/support']"
+    width="max-w-7xl"
+    ><slot
+  /></SidebarShell>
 </template>

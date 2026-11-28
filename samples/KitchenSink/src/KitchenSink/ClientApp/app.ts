@@ -1,12 +1,12 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import './app.css';
 import { initializeTheme } from './composables/useAppearance';
-import { signalr } from './lib/inertia-signalr';
+import { live } from './lib/live';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Inertia Kitchen Sink';
 
 void createInertiaApp({
-    live: signalr(),
+    live,
     title: (title) => (title ? `${title} - ${appName}` : appName),
     defaults: {
         visitOptions: (href, options) => ({

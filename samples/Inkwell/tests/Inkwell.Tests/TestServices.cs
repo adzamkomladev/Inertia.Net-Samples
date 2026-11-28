@@ -10,9 +10,13 @@ namespace Inkwell.Tests;
 /// <summary>A migrated temp-file SQLite database plus a minimal container (AppDb, a recording job outbox, fake clock).</summary>
 public sealed class TestServices : IAsyncDisposable
 {
-    private readonly string _path = Path.Combine(Path.GetTempPath(), $"inertiablog-test-{Guid.NewGuid():N}.db");
+    private readonly string _path = Path.Combine(
+        Path.GetTempPath(),
+        $"inertiablog-test-{Guid.NewGuid():N}.db"
+    );
 
-    public FakeTimeProvider Time { get; } = new(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero));
+    public FakeTimeProvider Time { get; } =
+        new(new DateTimeOffset(2026, 10, 6, 12, 0, 0, TimeSpan.Zero));
     public ServiceProvider Provider { get; }
     public RecordingJobOutbox Jobs { get; } = new();
 

@@ -38,7 +38,9 @@
   {:else if kind === 'dashboard'}
     <div class="space-y-6">
       <div class="space-y-2"><Skeleton class="h-8 w-48" /><Skeleton class="h-4 w-72 max-w-full" /></div>
-      <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">{#each Array(4) as _, i (i)}<Skeleton class="h-[7.25rem] rounded-xl" />{/each}</div>
+      <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {#each Array(4) as _, i (i)}<Skeleton class="h-[7.25rem] rounded-xl" />{/each}
+      </div>
       <Skeleton class="h-64 rounded-xl" />
     </div>
   {:else if kind === 'guard'}

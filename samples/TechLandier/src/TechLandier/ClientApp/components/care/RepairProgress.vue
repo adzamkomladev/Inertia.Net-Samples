@@ -20,8 +20,17 @@ const at = computed(() => (props.status === 'closed' ? STEPS.length : STEPS.find
 <template>
   <ol v-if="!compact" class="grid grid-cols-5 gap-1" aria-label="Repair progress">
     <li v-for="(s, i) in STEPS" :key="s.key" class="flex flex-col gap-2" :aria-current="i === at ? 'step' : undefined">
-      <span :class="cn('h-1.5 rounded-full transition-colors duration-500', i < at ? 'bg-primary' : i === at ? 'bg-primary animate-pulse-glow' : 'bg-muted')" />
-      <span :class="cn('flex items-center gap-1 text-[11px] sm:text-xs', i <= at ? 'text-foreground font-medium' : 'text-muted-foreground')">
+      <span
+        :class="
+          cn(
+            'h-1.5 rounded-full transition-colors duration-500',
+            i < at ? 'bg-primary' : i === at ? 'bg-primary animate-pulse-glow' : 'bg-muted',
+          )
+        "
+      />
+      <span
+        :class="cn('flex items-center gap-1 text-[11px] sm:text-xs', i <= at ? 'text-foreground font-medium' : 'text-muted-foreground')"
+      >
         <Check v-if="i < at" class="text-primary hidden size-3 sm:block" aria-hidden="true" />{{ s.label }}
       </span>
     </li>

@@ -15,48 +15,44 @@ namespace TechLandier.Data.Migrations
                 table: "Riders",
                 type: "integer",
                 nullable: false,
-                defaultValue: 6); // existing riders start at the default capacity
+                defaultValue: 6
+            ); // existing riders start at the default capacity
 
             migrationBuilder.AddColumn<int>(
                 name: "Attempts",
                 table: "Deliveries",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "Note",
                 table: "Deliveries",
                 type: "character varying(200)",
                 maxLength: 200,
-                nullable: true);
+                nullable: true
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "ReceivedBy",
                 table: "Deliveries",
                 type: "character varying(80)",
                 maxLength: 80,
-                nullable: true);
+                nullable: true
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Capacity",
-                table: "Riders");
+            migrationBuilder.DropColumn(name: "Capacity", table: "Riders");
 
-            migrationBuilder.DropColumn(
-                name: "Attempts",
-                table: "Deliveries");
+            migrationBuilder.DropColumn(name: "Attempts", table: "Deliveries");
 
-            migrationBuilder.DropColumn(
-                name: "Note",
-                table: "Deliveries");
+            migrationBuilder.DropColumn(name: "Note", table: "Deliveries");
 
-            migrationBuilder.DropColumn(
-                name: "ReceivedBy",
-                table: "Deliveries");
+            migrationBuilder.DropColumn(name: "ReceivedBy", table: "Deliveries");
         }
     }
 }

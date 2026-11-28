@@ -12,5 +12,6 @@ public static class AnalyticsCache
     public static readonly TimeSpan StaleFor = TimeSpan.FromSeconds(120);
 
     public static string UserTag(Guid userId) => $"analytics:user:{userId}";
+
     public static string PostTag(Guid postId) => $"analytics:post:{postId}";
 }

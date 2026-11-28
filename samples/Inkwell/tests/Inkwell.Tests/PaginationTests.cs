@@ -20,7 +20,8 @@ public sealed class PaginationTests(BlogFactory f) : IClassFixture<BlogFactory>
     public async Task Latest_feed_pages_carry_cursor_metadata_and_page_forward()
     {
         var author = await SignedInAsync("p");
-        for (var i = 0; i < 22; i++) await author.CreatePostAsync($"Paged post {i}", "body");
+        for (var i = 0; i < 22; i++)
+            await author.CreatePostAsync($"Paged post {i}", "body");
 
         using var first = await author.GetAsync("/posts");
         var page = await first.GetInertiaPageAsync();
@@ -37,7 +38,8 @@ public sealed class PaginationTests(BlogFactory f) : IClassFixture<BlogFactory>
     [Fact]
     public async Task People_directory_keysets_ascending_and_pages_forward()
     {
-        for (var i = 0; i < 45; i++) await f.CreateUserAsync(BlogFactory.NewEmail("paged"));
+        for (var i = 0; i < 45; i++)
+            await f.CreateUserAsync(BlogFactory.NewEmail("paged"));
         var client = f.NewClient();
         using var first = await client.GetAsync("/users");
         var page = await first.GetInertiaPageAsync();
@@ -45,8 +47,14 @@ public sealed class PaginationTests(BlogFactory f) : IClassFixture<BlogFactory>
 
         var second = await page.LoadNextPageAsync(client.Http, "users");
         new AssertableInertia(second).Has("users.data", 20);
-        var seen = (page.Raw["props"]!["users"]!["data"] as JsonArray)!.Select(u => u!["id"]!.ToString()).ToHashSet();
-        foreach (var id in (second.Raw["props"]!["users"]!["data"] as JsonArray)!.Select(u => u!["id"]!.ToString()))
+        var seen = (page.Raw["props"]!["users"]!["data"] as JsonArray)!
+            .Select(u => u!["id"]!.ToString())
+            .ToHashSet();
+        foreach (
+            var id in (second.Raw["props"]!["users"]!["data"] as JsonArray)!.Select(u =>
+                u!["id"]!.ToString()
+            )
+        )
             Assert.DoesNotContain(id, seen);
     }
 }

@@ -3,13 +3,7 @@ import { Deferred, Form, Head, Link, router } from '@inertiajs/vue3';
 import { Building2, Heart, Mail, Pencil, Phone, Trash2 } from '@lucide/vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
@@ -66,9 +60,7 @@ function deleteContact() {
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-2xl font-semibold tracking-tight">
-                                {{ contact.first_name }} {{ contact.last_name }}
-                            </h1>
+                            <h1 class="text-2xl font-semibold tracking-tight">{{ contact.first_name }} {{ contact.last_name }}</h1>
                             <button
                                 type="button"
                                 @click="toggleFavorite"
@@ -76,19 +68,11 @@ function deleteContact() {
                             >
                                 <Heart
                                     class="size-5 shrink-0"
-                                    :class="
-                                        contact.is_favorite
-                                            ? 'fill-red-500 text-red-500'
-                                            : 'text-muted-foreground hover:text-red-500'
-                                    "
+                                    :class="contact.is_favorite ? 'fill-red-500 text-red-500' : 'text-muted-foreground hover:text-red-500'"
                                 />
                             </button>
                         </div>
-                        <Badge
-                            v-if="contact.organization"
-                            variant="secondary"
-                            class="mt-1"
-                        >
+                        <Badge v-if="contact.organization" variant="secondary" class="mt-1">
                             <Building2 class="size-3 shrink-0" />
                             {{ contact.organization.name }}
                         </Badge>
@@ -101,11 +85,7 @@ function deleteContact() {
                             Edit
                         </Link>
                     </Button>
-                    <Button
-                        variant="outline"
-                        class="text-destructive"
-                        @click="deleteContact"
-                    >
+                    <Button variant="outline" class="text-destructive" @click="deleteContact">
                         <Trash2 class="size-4" />
                         Delete
                     </Button>
@@ -119,32 +99,15 @@ function deleteContact() {
                         <CardTitle>Contact Information</CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-3">
-                        <div
-                            v-if="contact.email"
-                            class="flex items-center gap-2 text-sm"
-                        >
-                            <Mail
-                                class="size-4 shrink-0 text-muted-foreground"
-                            />
-                            <a
-                                :href="`mailto:${contact.email}`"
-                                class="text-primary hover:underline"
-                                >{{ contact.email }}</a
-                            >
+                        <div v-if="contact.email" class="flex items-center gap-2 text-sm">
+                            <Mail class="size-4 shrink-0 text-muted-foreground" />
+                            <a :href="`mailto:${contact.email}`" class="text-primary hover:underline">{{ contact.email }}</a>
                         </div>
-                        <div
-                            v-if="contact.phone"
-                            class="flex items-center gap-2 text-sm"
-                        >
-                            <Phone
-                                class="size-4 shrink-0 text-muted-foreground"
-                            />
+                        <div v-if="contact.phone" class="flex items-center gap-2 text-sm">
+                            <Phone class="size-4 shrink-0 text-muted-foreground" />
                             <span>{{ contact.phone }}</span>
                         </div>
-                        <div
-                            v-if="!contact.email && !contact.phone"
-                            class="text-sm text-muted-foreground"
-                        >
+                        <div v-if="!contact.email && !contact.phone" class="text-sm text-muted-foreground">
                             No contact information available.
                         </div>
                     </CardContent>
@@ -154,10 +117,7 @@ function deleteContact() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Notes</CardTitle>
-                        <CardDescription
-                            >Add and view notes for this
-                            contact</CardDescription
-                        >
+                        <CardDescription>Add and view notes for this contact</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <!-- Add Note Form -->
@@ -175,20 +135,10 @@ function deleteContact() {
                                 class="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:outline-none"
                                 rows="3"
                             />
-                            <div
-                                v-if="errors.body"
-                                class="mt-1 text-sm text-red-600"
-                            >
+                            <div v-if="errors.body" class="mt-1 text-sm text-red-600">
                                 {{ errors.body }}
                             </div>
-                            <Button
-                                type="submit"
-                                size="sm"
-                                class="mt-2"
-                                :disabled="processing"
-                            >
-                                Add Note
-                            </Button>
+                            <Button type="submit" size="sm" class="mt-2" :disabled="processing"> Add Note </Button>
                         </Form>
 
                         <!-- Notes List (Deferred) -->
@@ -199,29 +149,12 @@ function deleteContact() {
                                     <Skeleton class="h-16 w-full" />
                                 </div>
                             </template>
-                            <div
-                                v-if="notes && notes.length > 0"
-                                class="space-y-3"
-                            >
-                                <div
-                                    v-for="note in notes"
-                                    :key="note.id"
-                                    class="rounded-lg bg-muted/30 p-3"
-                                >
-                                    <div
-                                        class="mb-1 flex items-center justify-between"
-                                    >
-                                        <span class="text-sm font-medium">{{
-                                            note.user?.name
-                                        }}</span>
-                                        <time
-                                            class="text-xs text-muted-foreground"
-                                        >
-                                            {{
-                                                new Date(
-                                                    note.created_at!,
-                                                ).toLocaleDateString()
-                                            }}
+                            <div v-if="notes && notes.length > 0" class="space-y-3">
+                                <div v-for="note in notes" :key="note.id" class="rounded-lg bg-muted/30 p-3">
+                                    <div class="mb-1 flex items-center justify-between">
+                                        <span class="text-sm font-medium">{{ note.user?.name }}</span>
+                                        <time class="text-xs text-muted-foreground">
+                                            {{ new Date(note.created_at!).toLocaleDateString() }}
                                         </time>
                                     </div>
                                     <p class="text-sm text-muted-foreground">
@@ -229,9 +162,7 @@ function deleteContact() {
                                     </p>
                                 </div>
                             </div>
-                            <p v-else class="text-sm text-muted-foreground">
-                                No notes yet.
-                            </p>
+                            <p v-else class="text-sm text-muted-foreground">No notes yet.</p>
                         </Deferred>
                     </CardContent>
                 </Card>

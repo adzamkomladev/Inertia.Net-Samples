@@ -9,10 +9,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Events & Lifecycle' },
-    { title: 'Inertia.once' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Events & Lifecycle' }, { title: 'Inertia.once' }];
 
 const eventLog = ref<string[]>([]);
 const pendingRemovers: (() => void)[] = [];
@@ -55,11 +52,7 @@ function clearOnListeners() {
 }
 
 function fireAction() {
-    router.post(
-        '/features/events/once-events/action',
-        {},
-        { preserveScroll: true },
-    );
+    router.post('/features/events/once-events/action', {}, { preserveScroll: true });
 }
 
 onUnmounted(() => {
@@ -78,8 +71,7 @@ onUnmounted(() => {
                 controller="app/Http/Controllers/Feature/EventController.php#L22"
             >
                 Listen to a router event exactly once with
-                <code class="text-xs">router.once()</code>. Listener
-                auto-removes after the first invocation.
+                <code class="text-xs">router.once()</code>. Listener auto-removes after the first invocation.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -90,37 +82,13 @@ onUnmounted(() => {
                 >
                     <div class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <Button
-                                size="sm"
-                                data-test="register-once-before"
-                                @click="registerOnceBefore"
-                            >
-                                once('before')
-                            </Button>
-                            <Button
-                                size="sm"
-                                data-test="register-once-success"
-                                @click="registerOnceSuccess"
-                            >
-                                once('success')
-                            </Button>
+                            <Button size="sm" data-test="register-once-before" @click="registerOnceBefore"> once('before') </Button>
+                            <Button size="sm" data-test="register-once-success" @click="registerOnceSuccess"> once('success') </Button>
                         </div>
 
                         <div class="flex flex-wrap gap-2">
-                            <Button
-                                size="sm"
-                                variant="secondary"
-                                @click="router.reload()"
-                            >
-                                Reload page
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="secondary"
-                                @click="fireAction"
-                            >
-                                POST action
-                            </Button>
+                            <Button size="sm" variant="secondary" @click="router.reload()"> Reload page </Button>
+                            <Button size="sm" variant="secondary" @click="fireAction"> POST action </Button>
                         </div>
 
                         <CodeBlock
@@ -146,45 +114,23 @@ onUnmounted(() => {
                 >
                     <div class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <Button size="sm" @click="compareWithOn">
-                                Register on('before')
-                            </Button>
-                            <Button
-                                size="sm"
-                                variant="destructive"
-                                @click="clearOnListeners"
-                            >
-                                Clear on listeners
-                            </Button>
+                            <Button size="sm" @click="compareWithOn"> Register on('before') </Button>
+                            <Button size="sm" variant="destructive" @click="clearOnListeners"> Clear on listeners </Button>
                         </div>
                         <p class="text-xs text-muted-foreground">
                             Fire several reloads after registering.
-                            <code>on(before)</code> prompts every visit until
-                            cleared. <code>once(before)</code> prompts the next
-                            visit, then auto-removes.
+                            <code>on(before)</code> prompts every visit until cleared. <code>once(before)</code> prompts the next visit,
+                            then auto-removes.
                         </p>
                     </div>
                 </FeatureCard>
 
                 <FeatureCard info-card class="lg:col-span-2" title="Event Log">
                     <template #header-action>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            @click="eventLog = []"
-                        >
-                            Clear
-                        </Button>
+                        <Button variant="ghost" size="sm" @click="eventLog = []"> Clear </Button>
                     </template>
-                    <div
-                        v-if="eventLog.length"
-                        class="max-h-64 space-y-1 overflow-y-auto"
-                    >
-                        <div
-                            v-for="(entry, i) in eventLog"
-                            :key="i"
-                            class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                        >
+                    <div v-if="eventLog.length" class="max-h-64 space-y-1 overflow-y-auto">
+                        <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                             {{ entry }}
                         </div>
                     </div>

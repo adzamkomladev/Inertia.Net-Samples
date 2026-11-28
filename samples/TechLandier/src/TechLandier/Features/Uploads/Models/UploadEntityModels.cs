@@ -1,10 +1,13 @@
-
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Features;
 
 namespace TechLandier.Data;
 
-public enum AssetStatus { Pending, Ready }
+public enum AssetStatus
+{
+    Pending,
+    Ready,
+}
 
 public sealed class Asset
 {

@@ -6,12 +6,16 @@ namespace CarParker.Infrastructure;
 /// due occurrences into durable `cron.scheduled` jobs; the `cron-fixed` pool runs them one at a time.
 public static class CronSetup
 {
-    public static RunwickBuilder AddCronSchedules(this RunwickBuilder runwick, IConfiguration config)
+    public static RunwickBuilder AddCronSchedules(
+        this RunwickBuilder runwick,
+        IConfiguration config
+    )
     {
         foreach (var entry in CronJobs.Schedule)
         {
             var expression = CronJobs.Expression(config, entry.Name);
-            runwick.AddSchedule(entry.Name, new ScheduledCronJob(entry.Name))
+            runwick
+                .AddSchedule(entry.Name, new ScheduledCronJob(entry.Name))
                 .Cron(expression, CronJobs.Format(expression))
                 .OnMisfire(MisfirePolicy.RunOnce, TimeSpan.FromMinutes(10))
                 .Overlap(ScheduleOverlap.Serialize)
@@ -34,7 +38,10 @@ public static class CronSetup
         foreach (var entry in CronJobs.Schedule)
         {
             var expression = CronJobs.Expression(config, entry.Name);
-            var format = CronJobs.Format(expression) == ScheduleCronFormat.SixField ? Cronos.CronFormat.IncludeSeconds : Cronos.CronFormat.Standard;
+            var format =
+                CronJobs.Format(expression) == ScheduleCronFormat.SixField
+                    ? Cronos.CronFormat.IncludeSeconds
+                    : Cronos.CronFormat.Standard;
             _ = Cronos.CronExpression.Parse(expression, format).GetNextOccurrence(DateTime.UtcNow);
         }
     }

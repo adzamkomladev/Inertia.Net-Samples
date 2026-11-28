@@ -31,12 +31,21 @@ public sealed class AdminPulseGate(IJobOutbox jobs, IInertiaLive live)
         }
         // Inside the window: one trailing publish covers the burst. UniqueWhileActive folds dispatches while the job
         // is queued (a refusal keeps the mark); any other dispatch failure forgets it so the next event retries.
-        if (!trailingScheduled.TryGetValue(Channel, out var scheduled) || now - scheduled >= TrailingStale.Ticks)
+        if (
+            !trailingScheduled.TryGetValue(Channel, out var scheduled)
+            || now - scheduled >= TrailingStale.Ticks
+        )
         {
             trailingScheduled[Channel] = now;
-            try { await jobs.DispatchAsync(new PulseReload(), ct); }
+            try
+            {
+                await jobs.DispatchAsync(new PulseReload(), ct);
+            }
             catch (UniquenessConflictException) { }
-            catch (RunwickException) { trailingScheduled.TryRemove(Channel, out _); }
+            catch (RunwickException)
+            {
+                trailingScheduled.TryRemove(Channel, out _);
+            }
         }
     }
 

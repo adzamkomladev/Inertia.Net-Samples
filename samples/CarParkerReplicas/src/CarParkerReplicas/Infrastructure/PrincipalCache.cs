@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Caching.Memory;
 using CarParker.Features;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace CarParker.Infrastructure;
 
@@ -19,15 +19,24 @@ public sealed class PrincipalCache(IMemoryCache cache)
 
     static string Key(Guid userId) => $"principal:{userId}";
 
-    public async Task<AuthAccount?> GetAsync(Guid userId, Func<CancellationToken, Task<AuthAccount?>> load, CancellationToken ct)
+    public async Task<AuthAccount?> GetAsync(
+        Guid userId,
+        Func<CancellationToken, Task<AuthAccount?>> load,
+        CancellationToken ct
+    )
     {
-        if (cache.TryGetValue(Key(userId), out AuthAccount? hit)) return hit;
+        if (cache.TryGetValue(Key(userId), out AuthAccount? hit))
+            return hit;
         var before = generations.GetValueOrDefault(userId);
         // The staleness bound counts from when the read started, not when it finished: a slow load on this replica
         // must not keep a role another replica has since revoked for longer than Ttl.
         var expires = DateTimeOffset.UtcNow + Ttl;
         var account = await load(ct);
-        if (account is not null && generations.GetValueOrDefault(userId) == before && expires > DateTimeOffset.UtcNow)
+        if (
+            account is not null
+            && generations.GetValueOrDefault(userId) == before
+            && expires > DateTimeOffset.UtcNow
+        )
             cache.Set(Key(userId), account, expires);
         return account;
     }

@@ -1,10 +1,10 @@
 using System.Net;
-using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Driver;
-using Inertia.Net.Testing;
 using CarParker.Data;
 using CarParker.Features.Bookings;
 using CarParker.Infrastructure;
+using Inertia.Net.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using MongoDB.Driver;
 
 namespace CarParker.Tests;
 
@@ -15,7 +15,10 @@ public sealed class JobsTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Verification_payload_carries_the_user_id_and_no_rendered_email()
     {
         var (_, userId) = await app.SignUpAndVerifyAsync("payload@example.test", verified: false);
-        Assert.Equal("succeeded", await app.WaitForJobAsync("mail.verification", userId.ToString()));
+        Assert.Equal(
+            "succeeded",
+            await app.WaitForJobAsync("mail.verification", userId.ToString())
+        );
         var payloads = await app.RunwickPayloadsAsync("mail.verification");
         var own = Assert.Single(payloads, p => p.Contains(userId.ToString()));
         Assert.DoesNotContain("<", own);
@@ -31,7 +34,12 @@ public sealed class JobsTests(AppFactory app) : IClassFixture<AppFactory>
         var jobs = scope.ServiceProvider.GetRequiredService<JobEnqueuer>();
         await jobs.DispatchAsync(new RefundPaidEmail(refundId));
         await jobs.DispatchAsync(new RefundPaidEmail(refundId));
-        Assert.Equal(1, (await app.RunwickPayloadsAsync("mail.refund-paid")).Count(p => p.Contains(refundId.ToString())));
+        Assert.Equal(
+            1,
+            (await app.RunwickPayloadsAsync("mail.refund-paid")).Count(p =>
+                p.Contains(refundId.ToString())
+            )
+        );
     }
 
     [Fact]
@@ -43,34 +51,91 @@ public sealed class JobsTests(AppFactory app) : IClassFixture<AppFactory>
 
         // Past: 25 cancelled or ended bookings; the list reads latest end first whatever the creation order.
         var pastIds = AppFactory.OrderedIds(25);
-        var past = pastIds.Select((id, i) => new Reservation
-        {
-            Id = id, UserId = userId, LotId = lot.Id, SpotId = spots[0].Id,
-            Status = i % 2 == 0 ? ReservationStatus.Cancelled : ReservationStatus.Confirmed,
-            CreatedAt = now.AddDays(-60).AddMinutes(i), StartAtUtc = now.AddDays(-30 + i).AddHours(-2), EndAtUtc = now.AddDays(-30 + i),
-            OccurrenceCount = 1,
-        }).ToList();
+        var past = pastIds
+            .Select(
+                (id, i) =>
+                    new Reservation
+                    {
+                        Id = id,
+                        UserId = userId,
+                        LotId = lot.Id,
+                        SpotId = spots[0].Id,
+                        Status =
+                            i % 2 == 0 ? ReservationStatus.Cancelled : ReservationStatus.Confirmed,
+                        CreatedAt = now.AddDays(-60).AddMinutes(i),
+                        StartAtUtc = now.AddDays(-30 + i).AddHours(-2),
+                        EndAtUtc = now.AddDays(-30 + i),
+                        OccurrenceCount = 1,
+                    }
+            )
+            .ToList();
 
         // Upcoming: 21 singles created in the opposite order of their start, plus one weekly booking that started last
         // week and whose next window is the soonest of all.
         var upcomingIds = AppFactory.OrderedIds(21);
-        var singles = upcomingIds.Select((id, i) => new Reservation
-        {
-            Id = id, UserId = userId, LotId = lot.Id, SpotId = spots[0].Id, Status = ReservationStatus.Confirmed,
-            CreatedAt = now.AddMinutes(-30 + i), StartAtUtc = now.AddHours(2 + 21 - i), EndAtUtc = now.AddHours(3 + 21 - i),
-            OccurrenceCount = 1,
-        }).ToList();
+        var singles = upcomingIds
+            .Select(
+                (id, i) =>
+                    new Reservation
+                    {
+                        Id = id,
+                        UserId = userId,
+                        LotId = lot.Id,
+                        SpotId = spots[0].Id,
+                        Status = ReservationStatus.Confirmed,
+                        CreatedAt = now.AddMinutes(-30 + i),
+                        StartAtUtc = now.AddHours(2 + 21 - i),
+                        EndAtUtc = now.AddHours(3 + 21 - i),
+                        OccurrenceCount = 1,
+                    }
+            )
+            .ToList();
         var weekly = new Reservation
         {
-            UserId = userId, LotId = lot.Id, SpotId = spots[0].Id, Status = ReservationStatus.Confirmed, WindowType = WindowType.Recurring,
-            CreatedAt = now.AddDays(-8), StartAtUtc = now.AddDays(-7), EndAtUtc = now.AddDays(7).AddHours(1), OccurrenceCount = 3,
+            UserId = userId,
+            LotId = lot.Id,
+            SpotId = spots[0].Id,
+            Status = ReservationStatus.Confirmed,
+            WindowType = WindowType.Recurring,
+            CreatedAt = now.AddDays(-8),
+            StartAtUtc = now.AddDays(-7),
+            EndAtUtc = now.AddDays(7).AddHours(1),
+            OccurrenceCount = 3,
         };
-        var occurrences = singles.Select(r => new Occurrence { ReservationId = r.Id, StartAtUtc = r.StartAtUtc!.Value, EndAtUtc = r.EndAtUtc!.Value })
-            .Concat([
-                new Occurrence { ReservationId = weekly.Id, Index = 0, StartAtUtc = now.AddDays(-7), EndAtUtc = now.AddDays(-7).AddHours(1), Status = OccurrenceStatus.Done },
-                new Occurrence { ReservationId = weekly.Id, Index = 1, StartAtUtc = now.AddMinutes(30), EndAtUtc = now.AddMinutes(90) },
-                new Occurrence { ReservationId = weekly.Id, Index = 2, StartAtUtc = now.AddDays(7), EndAtUtc = now.AddDays(7).AddHours(1) },
-            ]).ToList();
+        var occurrences = singles
+            .Select(r => new Occurrence
+            {
+                ReservationId = r.Id,
+                StartAtUtc = r.StartAtUtc!.Value,
+                EndAtUtc = r.EndAtUtc!.Value,
+            })
+            .Concat(
+                [
+                    new Occurrence
+                    {
+                        ReservationId = weekly.Id,
+                        Index = 0,
+                        StartAtUtc = now.AddDays(-7),
+                        EndAtUtc = now.AddDays(-7).AddHours(1),
+                        Status = OccurrenceStatus.Done,
+                    },
+                    new Occurrence
+                    {
+                        ReservationId = weekly.Id,
+                        Index = 1,
+                        StartAtUtc = now.AddMinutes(30),
+                        EndAtUtc = now.AddMinutes(90),
+                    },
+                    new Occurrence
+                    {
+                        ReservationId = weekly.Id,
+                        Index = 2,
+                        StartAtUtc = now.AddDays(7),
+                        EndAtUtc = now.AddDays(7).AddHours(1),
+                    },
+                ]
+            )
+            .ToList();
         await app.QueryAsync(async db =>
         {
             await db.Reservations.InsertManyAsync([.. past, .. singles, weekly]);
@@ -86,9 +151,15 @@ public sealed class JobsTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.True(one.Prop("hasMore")!.GetValue<bool>());
         Assert.Equal(weekly.Id, one.Prop("bookings.0.id")!.GetValue<Guid>());
         Assert.Equal(upcomingIds[20], one.Prop("bookings.1.id")!.GetValue<Guid>());
-        Assert.DoesNotContain(one.Prop("bookings")!.AsArray(), b => pastIds.Contains(b!["id"]!.GetValue<Guid>()));
+        Assert.DoesNotContain(
+            one.Prop("bookings")!.AsArray(),
+            b => pastIds.Contains(b!["id"]!.GetValue<Guid>())
+        );
 
-        using var second = await app.InertiaGetAsync(client, "/account/bookings?view=upcoming&page=2");
+        using var second = await app.InertiaGetAsync(
+            client,
+            "/account/bookings?view=upcoming&page=2"
+        );
         var two = await second.GetInertiaPageAsync();
         Assert.Equal(2, two.Prop("bookings")!.AsArray().Count);
         Assert.False(two.Prop("hasMore")!.GetValue<bool>());

@@ -6,10 +6,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'View Transitions' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'View Transitions' }];
 
 const pages = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -29,8 +26,7 @@ const pages = [
                 docs="the-basics/view-transitions"
                 controller="app/Http/Controllers/Feature/NavigationController.php#L40"
             >
-                Use the browser's native View Transitions API for smooth page
-                navigation animations. Falls back to standard transitions in
+                Use the browser's native View Transitions API for smooth page navigation animations. Falls back to standard transitions in
                 unsupported browsers.
             </FeatureHeader>
 
@@ -39,9 +35,7 @@ const pages = [
                 <FeatureCard title="With View Transitions">
                     <template #description>
                         These links use
-                        <code class="rounded bg-muted px-1 py-0.5 text-xs"
-                            >view-transition</code
-                        >
+                        <code class="rounded bg-muted px-1 py-0.5 text-xs">view-transition</code>
                         for a smooth cross-fade animation.
                     </template>
                     <div class="space-y-2">
@@ -58,10 +52,7 @@ const pages = [
                 </FeatureCard>
 
                 <!-- Without View Transitions -->
-                <FeatureCard
-                    title="Without View Transitions"
-                    description="Standard navigation. No cross-fade animation."
-                >
+                <FeatureCard title="Without View Transitions" description="Standard navigation. No cross-fade animation.">
                     <div class="space-y-2">
                         <Link
                             v-for="page in pages"
@@ -75,17 +66,10 @@ const pages = [
                 </FeatureCard>
 
                 <!-- Programmatic -->
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="Programmatic Visits"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="Programmatic Visits">
                     <template #description>
                         Use
-                        <code class="rounded bg-muted px-1 py-0.5 text-xs"
-                            >router.visit(url, {'{'} viewTransition: true
-                            {'}'})</code
-                        >
+                        <code class="rounded bg-muted px-1 py-0.5 text-xs">router.visit(url, {'{'} viewTransition: true {'}'})</code>
                         for programmatic navigation with transitions.
                     </template>
                     <div class="flex flex-wrap gap-2">

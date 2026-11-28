@@ -12,8 +12,12 @@ public static class AuthCache
     public static readonly TimeSpan StaleFor = TimeSpan.FromMinutes(1);
 
     public static string Key(Guid userId) => $"auth:{userId}";
+
     public static string Tag(Guid userId) => $"auth:{userId}";
 
-    public static async Task InvalidateAsync(IInertiaCache cache, Guid userId, CancellationToken ct) =>
-        await cache.RemoveByTagAsync(Tag(userId), ct);
+    public static async Task InvalidateAsync(
+        IInertiaCache cache,
+        Guid userId,
+        CancellationToken ct
+    ) => await cache.RemoveByTagAsync(Tag(userId), ct);
 }

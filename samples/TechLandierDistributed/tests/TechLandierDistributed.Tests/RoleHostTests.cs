@@ -25,11 +25,17 @@ public sealed class RoleHostTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.Equal(System.Net.HttpStatusCode.OK, alive.StatusCode);
 
         // POST /realtime/negotiate exists. The origin middleware rejects an unsafe request without an Origin.
-        using var denied = new HttpRequestMessage(HttpMethod.Post, "/realtime/negotiate?negotiateVersion=1");
+        using var denied = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/realtime/negotiate?negotiateVersion=1"
+        );
         using var deniedResponse = await client.SendAsync(denied);
         Assert.Equal(System.Net.HttpStatusCode.Forbidden, deniedResponse.StatusCode);
 
-        using var negotiate = new HttpRequestMessage(HttpMethod.Post, "/realtime/negotiate?negotiateVersion=1");
+        using var negotiate = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/realtime/negotiate?negotiateVersion=1"
+        );
         negotiate.Headers.Add("Origin", "http://localhost");
         using var accepted = await client.SendAsync(negotiate);
         Assert.Equal(System.Net.HttpStatusCode.OK, accepted.StatusCode);
@@ -47,7 +53,10 @@ public sealed class RoleHostTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.NotNull(realtime.Services.GetRequiredService<IInertiaLiveBroadcaster>());
 
         using var client = realtime.CreateClient();
-        using var negotiate = new HttpRequestMessage(HttpMethod.Post, "/inertia-live/negotiate?negotiateVersion=1");
+        using var negotiate = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/inertia-live/negotiate?negotiateVersion=1"
+        );
         negotiate.Headers.Add("Origin", "http://localhost");
         using var accepted = await client.SendAsync(negotiate);
         Assert.Equal(System.Net.HttpStatusCode.OK, accepted.StatusCode);
@@ -60,33 +69,40 @@ public sealed class RoleHostTests(AppFactory app) : IClassFixture<AppFactory>
         _ = app.Services;
         var builder = Host.CreateApplicationBuilder();
         builder.Environment.EnvironmentName = "Development";
-        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["DATABASE_URL"] = app.ConnectionString,
-            ["App:DataDir"] = app.DataDirectory,
-            ["App:BaseUrl"] = "http://localhost",
-            ["Replicas:Enabled"] = "false",
-            ["Redis:Url"] = "",
-            ["Cache:RedisUrl"] = "",
-            ["Jobs:Enabled"] = "false",
-            ["Cron:Enabled"] = "false",
-            ["Runwick:DatabaseUrl"] = app.ConnectionString,
-            ["Runwick:Demo:Enabled"] = "false",
-            ["EMAIL_API_KEY"] = "",
-        });
+        builder.Configuration.AddInMemoryCollection(
+            new Dictionary<string, string?>
+            {
+                ["DATABASE_URL"] = app.ConnectionString,
+                ["App:DataDir"] = app.DataDirectory,
+                ["App:BaseUrl"] = "http://localhost",
+                ["Replicas:Enabled"] = "false",
+                ["Redis:Url"] = "",
+                ["Cache:RedisUrl"] = "",
+                ["Jobs:Enabled"] = "false",
+                ["Cron:Enabled"] = "false",
+                ["Runwick:DatabaseUrl"] = app.ConnectionString,
+                ["Runwick:Demo:Enabled"] = "false",
+                ["EMAIL_API_KEY"] = "",
+            }
+        );
         builder.AddWorkerServices();
         using var host = builder.Build();
 
-        Assert.NotNull(host.Services.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<StoreHub>>());
+        Assert.NotNull(
+            host.Services.GetRequiredService<Microsoft.AspNetCore.SignalR.IHubContext<StoreHub>>()
+        );
         // Live props: the worker publishes through IInertiaLive with the SignalR broadcaster registered.
         Assert.NotNull(host.Services.GetRequiredService<IInertiaLive>());
         Assert.NotNull(host.Services.GetRequiredService<IInertiaLiveBroadcaster>());
-        Assert.IsType<TechLandier.Caching.NoOpPropCacheInvalidator>(host.Services.GetRequiredService<IPropCacheInvalidator>());
+        Assert.IsType<TechLandier.Caching.NoOpPropCacheInvalidator>(
+            host.Services.GetRequiredService<IPropCacheInvalidator>()
+        );
         await host.StartAsync();
         await host.StopAsync();
     }
 
-    sealed class RealtimeFactory(string connection, string dataDirectory) : WebApplicationFactory<RealtimeHostMarker>
+    sealed class RealtimeFactory(string connection, string dataDirectory)
+        : WebApplicationFactory<RealtimeHostMarker>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {

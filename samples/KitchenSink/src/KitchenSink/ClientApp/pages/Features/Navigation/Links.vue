@@ -12,10 +12,7 @@ defineProps<{
     timestamp: string;
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Navigation' },
-    { title: 'Links & Methods' },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Navigation' }, { title: 'Links & Methods' }];
 
 const eventLog = ref<string[]>([]);
 
@@ -27,9 +24,7 @@ function log(message: string) {
 }
 
 function manualVisit(method: string) {
-    const fn = router[method as keyof typeof router] as (
-        ...args: unknown[]
-    ) => void;
+    const fn = router[method as keyof typeof router] as (...args: unknown[]) => void;
     if (method === 'delete') {
         fn('/features/navigation/links', {
             preserveScroll: true,
@@ -63,41 +58,25 @@ function manualVisit(method: string) {
 
             <div class="grid gap-6 lg:grid-cols-2">
                 <!-- Server Timestamp -->
-                <FeatureCard
-                    info-card
-                    class="lg:col-span-2"
-                    title="Server Response"
-                >
+                <FeatureCard info-card class="lg:col-span-2" title="Server Response">
                     <div class="flex items-center gap-2">
-                        <span class="text-sm text-muted-foreground"
-                            >Server timestamp:</span
-                        >
+                        <span class="text-sm text-muted-foreground">Server timestamp:</span>
                         <Badge variant="outline">{{ timestamp }}</Badge>
                     </div>
                 </FeatureCard>
 
                 <!-- Link Component -->
-                <FeatureCard
-                    title="<Link> Component"
-                    description="Client-side navigation that avoids full page reloads."
-                >
+                <FeatureCard title="<Link> Component" description="Client-side navigation that avoids full page reloads.">
                     <div class="space-y-4">
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                GET Link (default)
-                            </h4>
-                            <Link
-                                href="/features/navigation/links"
-                                class="text-sm text-primary underline underline-offset-2"
-                            >
+                            <h4 class="text-sm font-semibold">GET Link (default)</h4>
+                            <Link href="/features/navigation/links" class="text-sm text-primary underline underline-offset-2">
                                 Reload this page via &lt;Link&gt;
                             </Link>
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                POST as button
-                            </h4>
+                            <h4 class="text-sm font-semibold">POST as button</h4>
                             <Link
                                 href="/features/navigation/links"
                                 method="post"
@@ -123,9 +102,7 @@ function manualVisit(method: string) {
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                DELETE as button
-                            </h4>
+                            <h4 class="text-sm font-semibold">DELETE as button</h4>
                             <Link
                                 href="/features/navigation/links"
                                 method="delete"
@@ -138,9 +115,7 @@ function manualVisit(method: string) {
                         </div>
 
                         <div v-if="$page.props.queryMethod" class="space-y-2">
-                            <h4
-                                class="flex items-center gap-2 text-sm font-semibold"
-                            >
+                            <h4 class="flex items-center gap-2 text-sm font-semibold">
                                 QUERY as button
                                 <span
                                     class="shrink-0 rounded bg-indigo-500/10 px-2 py-1 text-[10px] leading-none font-semibold text-indigo-500"
@@ -160,9 +135,7 @@ function manualVisit(method: string) {
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                Link with data
-                            </h4>
+                            <h4 class="text-sm font-semibold">Link with data</h4>
                             <Link
                                 href="/features/navigation/links"
                                 method="post"
@@ -176,9 +149,7 @@ function manualVisit(method: string) {
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                Link with custom headers
-                            </h4>
+                            <h4 class="text-sm font-semibold">Link with custom headers</h4>
                             <Link
                                 href="/features/navigation/links"
                                 :headers="{ 'X-Custom-Header': 'demo' }"
@@ -191,62 +162,27 @@ function manualVisit(method: string) {
                 </FeatureCard>
 
                 <!-- Manual Visits -->
-                <FeatureCard
-                    title="Programmatic Visits"
-                    description="Navigate using router.get(), router.post(), etc."
-                >
+                <FeatureCard title="Programmatic Visits" description="Navigate using router.get(), router.post(), etc.">
                     <div class="space-y-4">
                         <div class="flex flex-wrap gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('get')"
-                                >router.get()</Button
-                            >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('post')"
-                                >router.post()</Button
-                            >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('put')"
-                                >router.put()</Button
-                            >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('patch')"
-                                >router.patch()</Button
-                            >
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('delete')"
-                                >router.delete()</Button
-                            >
-                            <Button
-                                v-if="$page.props.queryMethod"
-                                variant="outline"
-                                size="sm"
-                                @click="manualVisit('query')"
+                            <Button variant="outline" size="sm" @click="manualVisit('get')">router.get()</Button>
+                            <Button variant="outline" size="sm" @click="manualVisit('post')">router.post()</Button>
+                            <Button variant="outline" size="sm" @click="manualVisit('put')">router.put()</Button>
+                            <Button variant="outline" size="sm" @click="manualVisit('patch')">router.patch()</Button>
+                            <Button variant="outline" size="sm" @click="manualVisit('delete')">router.delete()</Button>
+                            <Button v-if="$page.props.queryMethod" variant="outline" size="sm" @click="manualVisit('query')"
                                 >router.query()</Button
                             >
                         </div>
 
                         <div class="space-y-2">
-                            <h4 class="text-sm font-semibold">
-                                router.reload()
-                            </h4>
+                            <h4 class="text-sm font-semibold">router.reload()</h4>
                             <Button
                                 variant="outline"
                                 size="sm"
                                 @click="
                                     router.reload({
-                                        onSuccess: () =>
-                                            log('router.reload() completed'),
+                                        onSuccess: () => log('router.reload() completed'),
                                     })
                                 "
                             >
@@ -254,30 +190,17 @@ function manualVisit(method: string) {
                             </Button>
                         </div>
 
-                        <div
-                            class="mt-4 rounded-md border border-black/10 p-3 dark:border-white/10"
-                        >
+                        <div class="mt-4 rounded-md border border-black/10 p-3 dark:border-white/10">
                             <div class="mb-2 flex items-center justify-between">
                                 <h4 class="text-sm font-semibold">Event Log</h4>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    @click="eventLog = []"
-                                    >Clear</Button
-                                >
+                                <Button variant="ghost" size="sm" @click="eventLog = []">Clear</Button>
                             </div>
                             <div v-if="eventLog.length" class="space-y-1">
-                                <div
-                                    v-for="(entry, i) in eventLog"
-                                    :key="i"
-                                    class="rounded bg-muted px-2 py-1 font-mono text-xs"
-                                >
+                                <div v-for="(entry, i) in eventLog" :key="i" class="rounded bg-muted px-2 py-1 font-mono text-xs">
                                     {{ entry }}
                                 </div>
                             </div>
-                            <p v-else class="text-xs text-muted-foreground">
-                                Click a button to see events.
-                            </p>
+                            <p v-else class="text-xs text-muted-foreground">Click a button to see events.</p>
                         </div>
                     </div>
                 </FeatureCard>

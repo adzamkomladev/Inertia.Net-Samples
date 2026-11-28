@@ -28,7 +28,7 @@ const props = defineProps<{
 useViewBeacon(() => props.product.id)
 
 // Gallery: the cover first; thumbnails switch the large photo.
-const photos = computed(() => props.product.images.length ? props.product.images : props.product.imageUrl ? [props.product.imageUrl] : [])
+const photos = computed(() => (props.product.images.length ? props.product.images : props.product.imageUrl ? [props.product.imageUrl] : []))
 const photo = ref(0)
 
 // ---------------------------------------------------------------- review form
@@ -51,20 +51,42 @@ const submitReview = () =>
     <nav class="text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm" aria-label="Breadcrumb">
       <Link href="/products" prefetch class="hover:text-foreground -my-3 py-3">Products</Link>
       <span aria-hidden="true">/</span>
-      <Link :href="`/products?category=${product.categorySlug}`" prefetch class="hover:text-foreground -my-3 py-3">{{ product.categoryName }}</Link>
+      <Link :href="`/products?category=${product.categorySlug}`" prefetch class="hover:text-foreground -my-3 py-3">{{
+        product.categoryName
+      }}</Link>
     </nav>
 
     <div class="mt-5 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_25rem]">
       <div class="lg:col-start-1">
         <div class="bg-card overflow-hidden rounded-xl">
-          <Transition mode="out-in" enter-active-class="transition duration-200" enter-from-class="opacity-0" leave-active-class="transition duration-100" leave-to-class="opacity-0">
-            <ProductArt :key="photo" :seed="product.slug" :icon="product.icon" :brand="product.brand" :image-url="photos[photo] ?? null" :alt="product.name" rounded="rounded-none" class="aspect-square object-contain sm:aspect-[4/3]" />
+          <Transition
+            mode="out-in"
+            enter-active-class="transition duration-200"
+            enter-from-class="opacity-0"
+            leave-active-class="transition duration-100"
+            leave-to-class="opacity-0"
+          >
+            <ProductArt
+              :key="photo"
+              :seed="product.slug"
+              :icon="product.icon"
+              :brand="product.brand"
+              :image-url="photos[photo] ?? null"
+              :alt="product.name"
+              rounded="rounded-none"
+              class="aspect-square object-contain sm:aspect-[4/3]"
+            />
           </Transition>
         </div>
         <div v-if="photos.length > 1" class="mt-3 flex gap-2 overflow-x-auto" role="group" aria-label="Product photos">
           <button
-            v-for="(src, i) in photos" :key="src" type="button" :aria-pressed="i === photo" :aria-label="`Show photo ${i + 1}`"
-            class="size-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all sm:size-20" :class="i === photo ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'"
+            v-for="(src, i) in photos"
+            :key="src"
+            type="button"
+            :aria-pressed="i === photo"
+            :aria-label="`Show photo ${i + 1}`"
+            class="size-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all sm:size-20"
+            :class="i === photo ? 'border-primary' : 'border-transparent opacity-70 hover:opacity-100'"
             @click="photo = i"
           >
             <img :src="src" alt="" class="size-full object-cover" loading="lazy" />
@@ -96,7 +118,9 @@ const submitReview = () =>
             <span class="price text-5xl font-semibold tracking-tight">{{ product.ratingAvg.toFixed(1) }}</span>
             <div class="space-y-1">
               <RatingStars :rating="product.ratingAvg" />
-              <p class="text-muted-foreground text-sm">{{ product.ratingCount.toLocaleString() }} verified {{ product.ratingCount === 1 ? 'review' : 'reviews' }}</p>
+              <p class="text-muted-foreground text-sm">
+                {{ product.ratingCount.toLocaleString() }} verified {{ product.ratingCount === 1 ? 'review' : 'reviews' }}
+              </p>
             </div>
           </div>
           <Deferred data="reviews">
@@ -116,7 +140,9 @@ const submitReview = () =>
 
     <Deferred data="related">
       <template #fallback>
-        <div class="mt-16 flex gap-4 overflow-hidden"><Skeleton v-for="i in 4" :key="i" class="aspect-[4/5] w-56 shrink-0 rounded-xl" /></div>
+        <div class="mt-16 flex gap-4 overflow-hidden">
+          <Skeleton v-for="i in 4" :key="i" class="aspect-[4/5] w-56 shrink-0 rounded-xl" />
+        </div>
       </template>
       <Rail v-if="related?.length" title="You might also like" class="!px-0">
         <ProductCard v-for="p in related" :key="p.id" :product="p" class="w-56 shrink-0 snap-start sm:w-60" />

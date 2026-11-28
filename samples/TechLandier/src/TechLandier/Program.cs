@@ -8,7 +8,9 @@ builder.Configuration.ApplyPlainNames();
 builder.AddStoreData().AddStoreAuth().AddStoreInertia().AddStoreFeatures().AddStoreRunwick();
 
 var app = builder.Build();
-if (await Cli.TryRunAsync(app, args)) return;
+if (await Cli.TryRunAsync(app, args))
+    return;
+
 // The dashboard and its management API are terminal branches: map them before UseInertia so the
 // app's Inertia version check never sees their requests.
 app.MapRunwickDashboard(RunwickSetup.DashboardPath);
@@ -16,13 +18,20 @@ app.MapRunwickManagement(RunwickSetup.ManagementPath);
 app.MapRunwickManagementLogin();
 app.UseStorePipeline();
 app.MapHub<StoreHub>("/realtime", options => options.CloseOnAuthenticationExpiration = true);
-// Live props: admin dashboards, customer notifications and order timelines refresh over this hub.
-app.MapInertiaLiveHub();
 
-app.MapGet("/error", () => Render("Error", new InertiaProps { ["status"] = 500 }).WithStatusCode(500));
+// Live props: admin dashboards, customer notifications and order timelines refresh over SSE; the PostgreSQL
+// backplane forwards publishes from every instance and from Runwick jobs.
+app.MapInertiaLiveSse();
+
+app.MapGet(
+    "/error",
+    () => Render("Error", new InertiaProps { ["status"] = 500 }).WithStatusCode(500)
+);
 app.MapHealthChecks("/health");
+
 // The client heartbeat proves the session is alive; unnamed so the route generator skips it.
 app.MapGet("/ping", () => Results.NoContent());
+
 // One-click unsubscribe pages, and (Development only) the email template gallery.
 app.MapEmailEndpoints();
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
@@ -45,7 +54,8 @@ features.MapManagement();
 features.MapDocuments();
 features.MapAuth();
 features.MapUploads();
-if (RunwickSetup.DemoEnabled(app.Configuration, app.Environment)) app.MapRunwickDemoJobs();
+if (RunwickSetup.DemoEnabled(app.Configuration, app.Environment))
+    app.MapRunwickDemoJobs();
 
 app.Run();
 

@@ -49,7 +49,11 @@ export function useRealtime(identity: Ref<string | undefined>) {
       connection = next
       next.on('OrderChanged', (order: { orderNumber: string; status: string }) => {
         if (disposed || attempt !== generation) return
-        openNotification({ title: `Order ${order.orderNumber}`, body: `Status: ${order.status.replaceAll('_', ' ')}`, href: `/admin/orders/${order.orderNumber}` })
+        openNotification({
+          title: `Order ${order.orderNumber}`,
+          body: `Status: ${order.status.replaceAll('_', ' ')}`,
+          href: `/admin/orders/${order.orderNumber}`,
+        })
       })
       next.on('StockAlert', (alert: { productId: string; stock: number }) => {
         if (disposed || attempt !== generation) return
@@ -59,10 +63,13 @@ export function useRealtime(identity: Ref<string | undefined>) {
       next.on('OrderTimelineUpdated', (event: { orderNumber: string }) => {
         if (disposed || attempt !== generation) return
         // The open tracking/order page updates itself through the live transport; elsewhere speak up.
-        const onOrderPage = (page.component === 'orders/Track' && orderNumberOnPage() === event.orderNumber)
-          || (page.component === 'account/Order' && window.location.pathname.endsWith(`/${event.orderNumber}`))
+        const onOrderPage =
+          (page.component === 'orders/Track' && orderNumberOnPage() === event.orderNumber) ||
+          (page.component === 'account/Order' && window.location.pathname.endsWith(`/${event.orderNumber}`))
         if (!onOrderPage)
-          toast.info(`Order ${event.orderNumber} was updated`, { action: { label: 'View', onClick: () => router.visit(`/orders/${event.orderNumber}`) } })
+          toast.info(`Order ${event.orderNumber} was updated`, {
+            action: { label: 'View', onClick: () => router.visit(`/orders/${event.orderNumber}`) },
+          })
       })
       next.on('Notification', (n: Notification) => {
         if (!disposed && attempt === generation) openNotification(n)
@@ -74,7 +81,9 @@ export function useRealtime(identity: Ref<string | undefined>) {
     }
   }
 
-  const unlock = () => { void unlockNotificationSound().catch(() => {}) }
+  const unlock = () => {
+    void unlockNotificationSound().catch(() => {})
+  }
   onMounted(() => {
     mounted = true
     document.addEventListener('pointerdown', unlock, { passive: true })

@@ -2,9 +2,9 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -19,8 +19,14 @@ public sealed record RunwickAdminCredentials(string Username, string Password)
 {
     public bool Matches(string username, string password)
     {
-        var userMatches = CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Username), Encoding.UTF8.GetBytes(username));
-        var passwordMatches = CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(Password), Encoding.UTF8.GetBytes(password));
+        var userMatches = CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(Username),
+            Encoding.UTF8.GetBytes(username)
+        );
+        var passwordMatches = CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(Password),
+            Encoding.UTF8.GetBytes(password)
+        );
         return userMatches & passwordMatches;
     }
 }
@@ -41,37 +47,57 @@ public static class RunwickManagementAuth
     public static bool DashboardAllowed(IConfiguration config, IHostEnvironment env) =>
         env.IsDevelopment() || Credentials(config).Password != DefaultPassword;
 
-    public static RunwickAdminCredentials Credentials(IConfiguration config) => new(
-        config["Runwick:Management:Username"] is { Length: > 0 } username ? username : DefaultUsername,
-        config["Runwick:Management:Password"] is { Length: > 0 } password ? password : DefaultPassword);
+    public static RunwickAdminCredentials Credentials(IConfiguration config) =>
+        new(
+            config["Runwick:Management:Username"] is { Length: > 0 } username
+                ? username
+                : DefaultUsername,
+            config["Runwick:Management:Password"] is { Length: > 0 } password
+                ? password
+                : DefaultPassword
+        );
 
-    public static WebApplicationBuilder AddRunwickManagementAuth(this WebApplicationBuilder builder, RunwickAdminCredentials credentials)
+    public static WebApplicationBuilder AddRunwickManagementAuth(
+        this WebApplicationBuilder builder,
+        RunwickAdminCredentials credentials
+    )
     {
         builder.Services.AddSingleton(credentials);
-        builder.Services.AddAuthentication().AddCookie(Scheme, o =>
-        {
-            o.LoginPath = LoginPath;
-            o.LogoutPath = LogoutPath;
-            o.AccessDeniedPath = LoginPath;
-            o.Cookie.Name = ".runwick.auth";
-            o.Cookie.HttpOnly = true;
-            o.Cookie.SameSite = SameSiteMode.Lax;
-            o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-            o.ExpireTimeSpan = TimeSpan.FromDays(7);
-            o.SlidingExpiration = true;
-            // The dashboard is mounted as a path branch, so its PathBase is /runwick. The default redirect
-            // would point at /runwick/runwick-login; keep the login page outside the mount instead.
-            o.Events.OnRedirectToLogin = async context =>
-            {
-                context.Response.Redirect($"{LoginPath}?ReturnUrl={Uri.EscapeDataString(CurrentPath(context.Request))}");
-                await Task.CompletedTask;
-            };
-            o.Events.OnRedirectToAccessDenied = async context =>
-            {
-                context.Response.Redirect($"{LoginPath}?denied=1&ReturnUrl={Uri.EscapeDataString(CurrentPath(context.Request))}");
-                await Task.CompletedTask;
-            };
-        });
+        builder
+            .Services.AddAuthentication()
+            .AddCookie(
+                Scheme,
+                o =>
+                {
+                    o.LoginPath = LoginPath;
+                    o.LogoutPath = LogoutPath;
+                    o.AccessDeniedPath = LoginPath;
+                    o.Cookie.Name = ".runwick.auth";
+                    o.Cookie.HttpOnly = true;
+                    o.Cookie.SameSite = SameSiteMode.Lax;
+                    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                        ? CookieSecurePolicy.SameAsRequest
+                        : CookieSecurePolicy.Always;
+                    o.ExpireTimeSpan = TimeSpan.FromDays(7);
+                    o.SlidingExpiration = true;
+                    // The dashboard is mounted as a path branch, so its PathBase is /runwick. The default redirect
+                    // would point at /runwick/runwick-login; keep the login page outside the mount instead.
+                    o.Events.OnRedirectToLogin = async context =>
+                    {
+                        context.Response.Redirect(
+                            $"{LoginPath}?ReturnUrl={Uri.EscapeDataString(CurrentPath(context.Request))}"
+                        );
+                        await Task.CompletedTask;
+                    };
+                    o.Events.OnRedirectToAccessDenied = async context =>
+                    {
+                        context.Response.Redirect(
+                            $"{LoginPath}?denied=1&ReturnUrl={Uri.EscapeDataString(CurrentPath(context.Request))}"
+                        );
+                        await Task.CompletedTask;
+                    };
+                }
+            );
         return builder;
     }
 
@@ -80,43 +106,79 @@ public static class RunwickManagementAuth
 
     public static IEndpointRouteBuilder MapRunwickManagementLogin(this IEndpointRouteBuilder app)
     {
-        app.MapGet(LoginPath, (HttpContext context, IAntiforgery antiforgery, string? returnUrl) =>
-            RenderLogin(context, antiforgery, returnUrl, error: null, StatusCodes.Status200OK));
+        app.MapGet(
+            LoginPath,
+            (HttpContext context, IAntiforgery antiforgery, string? returnUrl) =>
+                RenderLogin(context, antiforgery, returnUrl, error: null, StatusCodes.Status200OK)
+        );
 
-        app.MapPost(LoginPath, async (HttpContext context, IAntiforgery antiforgery, RunwickAdminCredentials credentials) =>
-        {
-            var form = await context.Request.ReadFormAsync(context.RequestAborted);
-            var username = form["username"].ToString();
-            var password = form["password"].ToString();
-            var returnUrl = form["returnUrl"].ToString();
-            if (!credentials.Matches(username, password))
-            {
-                return RenderLogin(context, antiforgery, returnUrl, "Invalid username or password.", StatusCodes.Status401Unauthorized);
-            }
+        app.MapPost(
+                LoginPath,
+                async (
+                    HttpContext context,
+                    IAntiforgery antiforgery,
+                    RunwickAdminCredentials credentials
+                ) =>
+                {
+                    var form = await context.Request.ReadFormAsync(context.RequestAborted);
+                    var username = form["username"].ToString();
+                    var password = form["password"].ToString();
+                    var returnUrl = form["returnUrl"].ToString();
+                    if (!credentials.Matches(username, password))
+                    {
+                        return RenderLogin(
+                            context,
+                            antiforgery,
+                            returnUrl,
+                            "Invalid username or password.",
+                            StatusCodes.Status401Unauthorized
+                        );
+                    }
 
-            var identity = new ClaimsIdentity(
-            [
-                new Claim(ClaimTypes.NameIdentifier, credentials.Username),
-                new Claim(ClaimTypes.Name, credentials.Username),
-                new Claim(ClaimTypes.Role, "runwick-admin"),
-            ], Scheme);
-            await context.SignInAsync(Scheme, new ClaimsPrincipal(identity),
-                new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) });
-            return Results.LocalRedirect(SafeReturnUrl(returnUrl));
-        }).RequireRateLimiting(RateLimits.Auth);
+                    var identity = new ClaimsIdentity(
+                        [
+                            new Claim(ClaimTypes.NameIdentifier, credentials.Username),
+                            new Claim(ClaimTypes.Name, credentials.Username),
+                            new Claim(ClaimTypes.Role, "runwick-admin"),
+                        ],
+                        Scheme
+                    );
+                    await context.SignInAsync(
+                        Scheme,
+                        new ClaimsPrincipal(identity),
+                        new AuthenticationProperties
+                        {
+                            IsPersistent = true,
+                            ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7),
+                        }
+                    );
+                    return Results.LocalRedirect(SafeReturnUrl(returnUrl));
+                }
+            )
+            .RequireRateLimiting(RateLimits.Auth);
 
         // The dashboard's sign-out form posts here without a dashboard token; SameSite=Lax plus an
         // antiforgery-exempt POST is the sample's trade-off for a one-click sign-out.
-        app.MapPost(LogoutPath, async (HttpContext context) =>
-        {
-            await context.SignOutAsync(Scheme);
-            return Results.LocalRedirect("/");
-        }).DisableAntiforgery();
+        app.MapPost(
+                LogoutPath,
+                async (HttpContext context) =>
+                {
+                    await context.SignOutAsync(Scheme);
+                    return Results.LocalRedirect("/");
+                }
+            )
+            .DisableAntiforgery();
 
         return app;
     }
 
-    private static IResult RenderLogin(HttpContext context, IAntiforgery antiforgery, string? returnUrl, string? error, int status)
+    private static IResult RenderLogin(
+        HttpContext context,
+        IAntiforgery antiforgery,
+        string? returnUrl,
+        string? error,
+        int status
+    )
     {
         var tokens = antiforgery.GetAndStoreTokens(context);
         var html = HtmlEncoder.Default;
@@ -148,7 +210,9 @@ public static class RunwickManagementAuth
                 <p class="lede">Inkwell job operations</p>
                 {{errorHtml}}
                 <form method="post" action="{{LoginPath}}">
-                  <input type="hidden" name="__RequestVerificationToken" value="{{html.Encode(tokens.RequestToken ?? "")}}">
+                  <input type="hidden" name="__RequestVerificationToken" value="{{html.Encode(
+                tokens.RequestToken ?? ""
+            )}}">
                   <input type="hidden" name="returnUrl" value="{{returnValue}}">
                   <label for="username">Username</label>
                   <input id="username" name="username" autocomplete="username" required autofocus>
@@ -165,7 +229,10 @@ public static class RunwickManagementAuth
     }
 
     private static string SafeReturnUrl(string? returnUrl) =>
-        returnUrl is { Length: > 1 } value && value[0] == '/' && !value.StartsWith("//", StringComparison.Ordinal) && !value.Contains('\\')
+        returnUrl is { Length: > 1 } value
+        && value[0] == '/'
+        && !value.StartsWith("//", StringComparison.Ordinal)
+        && !value.Contains('\\')
             ? value
             : "/runwick";
 }

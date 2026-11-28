@@ -22,7 +22,17 @@ function plural(count: number, one: string) {
   return `${count.toLocaleString()} ${count === 1 ? one : `${one}s`}`
 }
 
-function ActionButton({ label, count, noun, active, icon: Icon, tone, onClick, disabled, href }: {
+function ActionButton({
+  label,
+  count,
+  noun,
+  active,
+  icon: Icon,
+  tone,
+  onClick,
+  disabled,
+  href,
+}: {
   /** A stable verb ("Like"); the pressed state is announced by aria-pressed, never by swapping the label. */
   label: string
   count?: number
@@ -42,20 +52,38 @@ function ActionButton({ label, count, noun, active, icon: Icon, tone, onClick, d
     <>
       <Icon
         className={cn('size-[18px] transition-transform', active && 'fill-current', bumped && active && 'animate-pop')}
-        strokeWidth={1.75} onAnimationEnd={() => setBumped(false)} aria-hidden
+        strokeWidth={1.75}
+        onAnimationEnd={() => setBumped(false)}
+        aria-hidden
       />
-      {!!count && <span key={count} className="min-w-3 animate-tick text-[13px] tabular-nums" aria-hidden>{count}</span>}
+      {!!count && (
+        <span key={count} className="min-w-3 animate-tick text-[13px] tabular-nums" aria-hidden>
+          {count}
+        </span>
+      )}
     </>
   )
   const className = cn(
     'flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50',
     active && activeTone[tone],
   )
-  if (href) return <Link href={href} className={className} aria-label={name}>{body}</Link>
+  if (href)
+    return (
+      <Link href={href} className={className} aria-label={name}>
+        {body}
+      </Link>
+    )
   return (
     <button
-      type="button" className={className} aria-label={name} aria-pressed={active} disabled={disabled}
-      onClick={() => { setBumped(true); onClick?.() }}
+      type="button"
+      className={className}
+      aria-label={name}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={() => {
+        setBumped(true)
+        onClick?.()
+      }}
     >
       {body}
     </button>
@@ -63,14 +91,45 @@ function ActionButton({ label, count, noun, active, icon: Icon, tone, onClick, d
 }
 
 /** Comment / repost / like / bookmark buttons, shared by post rows and the sticky bar on the post page. */
-export default function PostActionBar({ post, showBookmark = true, className }: { post: ActionPost; showBookmark?: boolean; className?: string }) {
+export default function PostActionBar({
+  post,
+  showBookmark = true,
+  className,
+}: {
+  post: ActionPost
+  showBookmark?: boolean
+  className?: string
+}) {
   const user = usePage<SharedProps>().props.auth.user
   const verified = !!user?.verified
-  const like = useSocialToggle({ url: `/posts/${post.id}/like`, id: post.id, field: 'liked', active: !!post.liked, count: post.likeCount, countField: 'likeCount' })
-  const repost = useSocialToggle({ url: `/posts/${post.id}/repost`, id: post.id, field: 'reposted', active: !!post.reposted, count: post.repostCount, countField: 'repostCount' })
+  const like = useSocialToggle({
+    url: `/posts/${post.id}/like`,
+    id: post.id,
+    field: 'liked',
+    active: !!post.liked,
+    count: post.likeCount,
+    countField: 'likeCount',
+  })
+  const repost = useSocialToggle({
+    url: `/posts/${post.id}/repost`,
+    id: post.id,
+    field: 'reposted',
+    active: !!post.reposted,
+    count: post.repostCount,
+    countField: 'repostCount',
+  })
   const bookmark = useSocialToggle({ url: `/posts/${post.id}/bookmark`, id: post.id, field: 'bookmarked', active: !!post.bookmarked })
   const row = cn('flex items-center', className)
-  const comments = <ActionButton label="Comments" noun="comment" count={post.commentCount} icon={MessageCircle} tone="comment" href={`/posts/${post.id}#comments`} />
+  const comments = (
+    <ActionButton
+      label="Comments"
+      noun="comment"
+      count={post.commentCount}
+      icon={MessageCircle}
+      tone="comment"
+      href={`/posts/${post.id}#comments`}
+    />
+  )
 
   if (!user) {
     return (
@@ -83,7 +142,7 @@ export default function PostActionBar({ post, showBookmark = true, className }: 
     )
   }
 
-  const requireVerified = (action: () => void) => verified ? action : () => router.visit('/email/verify')
+  const requireVerified = (action: () => void) => (verified ? action : () => router.visit('/email/verify'))
   const saveToggle = () => {
     const saving = !bookmark.active
     bookmark.toggle()
@@ -94,17 +153,33 @@ export default function PostActionBar({ post, showBookmark = true, className }: 
     <div className={row}>
       {comments}
       <ActionButton
-        label={verified ? 'Repost' : 'Verify email to repost'} noun="repost" count={repost.count} active={repost.active}
-        icon={Repeat2} tone="repost" disabled={!!post.archivedAt || repost.pending} onClick={requireVerified(repost.toggle)}
+        label={verified ? 'Repost' : 'Verify email to repost'}
+        noun="repost"
+        count={repost.count}
+        active={repost.active}
+        icon={Repeat2}
+        tone="repost"
+        disabled={!!post.archivedAt || repost.pending}
+        onClick={requireVerified(repost.toggle)}
       />
       <ActionButton
-        label={verified ? 'Like' : 'Verify email to like'} noun="like" count={like.count} active={like.active}
-        icon={Heart} tone="like" disabled={!!post.archivedAt || like.pending} onClick={requireVerified(like.toggle)}
+        label={verified ? 'Like' : 'Verify email to like'}
+        noun="like"
+        count={like.count}
+        active={like.active}
+        icon={Heart}
+        tone="like"
+        disabled={!!post.archivedAt || like.pending}
+        onClick={requireVerified(like.toggle)}
       />
       {showBookmark && (
         <ActionButton
-          label="Save" active={bookmark.active}
-          icon={Bookmark} tone="bookmark" disabled={bookmark.pending} onClick={saveToggle}
+          label="Save"
+          active={bookmark.active}
+          icon={Bookmark}
+          tone="bookmark"
+          disabled={bookmark.pending}
+          onClick={saveToggle}
         />
       )}
     </div>

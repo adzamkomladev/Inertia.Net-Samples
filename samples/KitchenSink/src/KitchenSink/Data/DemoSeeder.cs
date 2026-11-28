@@ -13,10 +13,14 @@ public static class DemoSeeder
         new PasswordHasher<User>().HashPassword(user, password);
 
     public static bool Verify(string hash, User user, string password) =>
-        new PasswordHasher<User>().VerifyHashedPassword(user, hash, password) != PasswordVerificationResult.Failed;
+        new PasswordHasher<User>().VerifyHashedPassword(user, hash, password)
+        != PasswordVerificationResult.Failed;
 
     /// <summary>Creates the shared demo login and CRM data when the database is empty.</summary>
-    public static async Task EnsureSeededAsync(AppDb db, CancellationToken cancellationToken = default)
+    public static async Task EnsureSeededAsync(
+        AppDb db,
+        CancellationToken cancellationToken = default
+    )
     {
         await db.Database.EnsureCreatedAsync(cancellationToken);
 
@@ -29,7 +33,10 @@ public static class DemoSeeder
     }
 
     /// <summary>Replaces the CRM demo data, keeping the shared demo login and its sessions.</summary>
-    public static async Task<DateTime?> ResetAsync(AppDb db, CancellationToken cancellationToken = default)
+    public static async Task<DateTime?> ResetAsync(
+        AppDb db,
+        CancellationToken cancellationToken = default
+    )
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -47,15 +54,24 @@ public static class DemoSeeder
         return await ResetAtAsync(db, cancellationToken);
     }
 
-    public static async Task<DateTime?> ResetAtAsync(AppDb db, CancellationToken cancellationToken = default) =>
-        await db.Organizations.OrderBy(o => o.CreatedAt).Select(o => (DateTime?)o.CreatedAt).FirstOrDefaultAsync(cancellationToken);
+    public static async Task<DateTime?> ResetAtAsync(
+        AppDb db,
+        CancellationToken cancellationToken = default
+    ) =>
+        await db
+            .Organizations.OrderBy(o => o.CreatedAt)
+            .Select(o => (DateTime?)o.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
 
     static async Task SeedAsync(AppDb db, CancellationToken cancellationToken)
     {
         var now = DateTime.UtcNow;
         var faker = new Faker();
 
-        var user = await db.Users.SingleOrDefaultAsync(u => u.Email == DemoEmail, cancellationToken);
+        var user = await db.Users.SingleOrDefaultAsync(
+            u => u.Email == DemoEmail,
+            cancellationToken
+        );
         if (user is null)
         {
             user = new User
@@ -74,11 +90,13 @@ public static class DemoSeeder
         var organizations = new List<Organization>();
         for (var i = 0; i < 15; i++)
         {
-            organizations.Add(new Organization
-            {
-                Name = $"{faker.Company.CompanyName()} {i + 1}",
-                CreatedAt = now,
-            });
+            organizations.Add(
+                new Organization
+                {
+                    Name = $"{faker.Company.CompanyName()} {i + 1}",
+                    CreatedAt = now,
+                }
+            );
         }
 
         db.Organizations.AddRange(organizations);
@@ -87,30 +105,34 @@ public static class DemoSeeder
         var contacts = new List<Contact>();
         for (var i = 0; i < 75; i++)
         {
-            contacts.Add(new Contact
-            {
-                FirstName = faker.Name.FirstName(),
-                LastName = faker.Name.LastName(),
-                Email = $"contact{i}@example.test",
-                Phone = faker.Phone.PhoneNumber(),
-                OrganizationId = organizations[i % organizations.Count].Id,
-                IsFavorite = Random.Shared.Next(1, 101) <= 20,
-                CreatedAt = now,
-            });
+            contacts.Add(
+                new Contact
+                {
+                    FirstName = faker.Name.FirstName(),
+                    LastName = faker.Name.LastName(),
+                    Email = $"contact{i}@example.test",
+                    Phone = faker.Phone.PhoneNumber(),
+                    OrganizationId = organizations[i % organizations.Count].Id,
+                    IsFavorite = Random.Shared.Next(1, 101) <= 20,
+                    CreatedAt = now,
+                }
+            );
         }
 
         for (var i = 0; i < 25; i++)
         {
-            contacts.Add(new Contact
-            {
-                FirstName = faker.Name.FirstName(),
-                LastName = faker.Name.LastName(),
-                Email = $"contact{i + 75}@example.test",
-                Phone = faker.Phone.PhoneNumber(),
-                OrganizationId = null,
-                IsFavorite = Random.Shared.Next(1, 101) <= 20,
-                CreatedAt = now,
-            });
+            contacts.Add(
+                new Contact
+                {
+                    FirstName = faker.Name.FirstName(),
+                    LastName = faker.Name.LastName(),
+                    Email = $"contact{i + 75}@example.test",
+                    Phone = faker.Phone.PhoneNumber(),
+                    OrganizationId = null,
+                    IsFavorite = Random.Shared.Next(1, 101) <= 20,
+                    CreatedAt = now,
+                }
+            );
         }
 
         db.Contacts.AddRange(contacts);
@@ -122,13 +144,15 @@ public static class DemoSeeder
             var count = Random.Shared.Next(1, 6);
             for (var i = 0; i < count; i++)
             {
-                db.Notes.Add(new Note
-                {
-                    Body = faker.Lorem.Paragraph(),
-                    ContactId = contact.Id,
-                    UserId = user.Id,
-                    CreatedAt = now.AddMinutes(-Random.Shared.Next(0, 7 * 24 * 60)),
-                });
+                db.Notes.Add(
+                    new Note
+                    {
+                        Body = faker.Lorem.Paragraph(),
+                        ContactId = contact.Id,
+                        UserId = user.Id,
+                        CreatedAt = now.AddMinutes(-Random.Shared.Next(0, 7 * 24 * 60)),
+                    }
+                );
             }
         }
 

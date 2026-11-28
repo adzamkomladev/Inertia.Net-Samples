@@ -20,7 +20,7 @@ const activeCategory = computed(() => props.categories.find((c) => c.slug === pr
 </script>
 
 <template>
-  <Head :title="filters.q ? `Search: ${filters.q}` : (activeCategory ? activeCategory.name : 'All products')" />
+  <Head :title="filters.q ? `Search: ${filters.q}` : activeCategory ? activeCategory.name : 'All products'" />
 
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <PageHeader

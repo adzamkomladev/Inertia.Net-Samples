@@ -13,7 +13,11 @@
   useFlashToast()
   useTheme()
 
-  const steps = ['Pick a numbered bay on the lot map.', 'Choose the hours, or a weekly repeat.', 'Show your plate at the gate and drive in.']
+  const steps = [
+    'Pick a numbered bay on the lot map.',
+    'Choose the hours, or a weekly repeat.',
+    'Show your plate at the gate and drive in.',
+  ]
 </script>
 
 <div class="bg-background grid min-h-screen lg:grid-cols-2">
@@ -36,7 +40,10 @@
     <ol class="relative grid max-w-md gap-4 2xl:max-w-lg">
       {#each steps as step, i (step)}
         <li class="flex items-start gap-4">
-          <span class="bg-primary-foreground text-primary font-display grid size-8 shrink-0 place-items-center rounded-full text-base font-bold">{i + 1}</span>
+          <span
+            class="bg-primary-foreground text-primary font-display grid size-8 shrink-0 place-items-center rounded-full text-base font-bold"
+            >{i + 1}</span
+          >
           <p class="pt-0.5 text-lg leading-snug">{step}</p>
         </li>
       {/each}

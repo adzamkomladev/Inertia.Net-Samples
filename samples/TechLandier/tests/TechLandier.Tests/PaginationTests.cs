@@ -21,7 +21,9 @@ public sealed class PaginationTests(DemoFactory app) : IClassFixture<DemoFactory
         using var firstResponse = await app.InertiaGetAsync(guest, "/products");
         var first = await firstResponse.GetInertiaPageAsync();
         // The storefront rails load with one page of twelve and metadata that the InfiniteScroll uses.
-        new AssertableInertia(first).HasScroll("products", 1, 2).Has("products.data", 12);
+        new AssertableInertia(first)
+            .HasScroll("products", 1, 2)
+            .Has("products.data", 12);
         var firstPage = PagedJson(first, "products");
         Assert.Equal(1, (int)firstPage["currentPage"]!);
         Assert.Equal(12, (int)firstPage["perPage"]!);
@@ -92,7 +94,12 @@ public sealed class PaginationTests(DemoFactory app) : IClassFixture<DemoFactory
         Assert.Null(orders["lastPage"]);
 
         // SignalR pulse reloads fetch just the orders prop with the same shape.
-        using var partial = await app.InertiaPartialAsync(admin, "/admin/orders?page=2", "admin/Orders", "orders");
+        using var partial = await app.InertiaPartialAsync(
+            admin,
+            "/admin/orders?page=2",
+            "admin/Orders",
+            "orders"
+        );
         var reload = await partial.GetInertiaPageAsync();
         var reloaded = PagedJson(reload, "orders");
         Assert.Equal(2, (int)reloaded["currentPage"]!);
@@ -109,11 +116,16 @@ public sealed class PaginationTests(DemoFactory app) : IClassFixture<DemoFactory
         {
             var now = DateTime.UtcNow;
             for (var i = 0; i < 55; i++)
-                db.Alerts.Add(new Alert
-                {
-                    UserId = uid, Kind = AlertKinds.OrderStatus, Title = $"Alert {i}",
-                    Body = "Seeded for pagination", CreatedAt = now.AddMinutes(-i),
-                });
+                db.Alerts.Add(
+                    new Alert
+                    {
+                        UserId = uid,
+                        Kind = AlertKinds.OrderStatus,
+                        Title = $"Alert {i}",
+                        Body = "Seeded for pagination",
+                        CreatedAt = now.AddMinutes(-i),
+                    }
+                );
             return await db.SaveChangesAsync();
         });
 

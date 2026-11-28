@@ -3,13 +3,7 @@ export default { inheritAttrs: false };
 </script>
 
 <script setup lang="ts">
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 defineProps<{
     title: string;
@@ -22,16 +16,13 @@ defineProps<{
 <template>
     <Card v-bind="$attrs" :class="{ 'info-card': infoCard }">
         <CardHeader>
-            <div
-                v-if="$slots['header-action']"
-                class="flex items-center justify-between"
-            >
+            <div v-if="$slots['header-action']" class="flex items-center justify-between">
                 <div>
                     <CardTitle class="flex items-center gap-2">
                         {{ title }}
                         <span
                             v-if="badge"
-                            class="shrink-0 rounded bg-indigo-500/10 px-2 py-1 text-[10px] leading-none font-semibold text-indigo-500"
+                            class="shrink-0 rounded bg-indigo-500/15 px-2 py-1 text-[10px] leading-none font-semibold text-indigo-700 dark:text-indigo-300"
                             >{{ badge }}</span
                         >
                     </CardTitle>
@@ -46,7 +37,7 @@ defineProps<{
                     {{ title }}
                     <span
                         v-if="badge"
-                        class="shrink-0 rounded bg-indigo-500/10 px-2 py-1 text-[10px] leading-none font-semibold text-indigo-500"
+                        class="shrink-0 rounded bg-indigo-500/15 px-2 py-1 text-[10px] leading-none font-semibold text-indigo-700 dark:text-indigo-300"
                         >{{ badge }}</span
                     >
                 </CardTitle>
