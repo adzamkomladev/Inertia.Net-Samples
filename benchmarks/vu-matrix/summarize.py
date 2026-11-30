@@ -357,7 +357,7 @@ def main() -> int:
     lines.append("| TechLandier | `:5199` | 1 ASP.NET app + managed Bun SSR | PostgreSQL 18 (`:5433`) | public, auth |")
     lines.append("| CarParker | `:5199` | 1 ASP.NET app + managed Bun SSR | MongoDB 9 replica set (`:27017`) | public, auth |")
     lines.append("| KitchenSink | `:5170` | 1 ASP.NET app, no SSR | SQLite (`App_Data/kitchen-sink.db`) | auth only |")
-    lines.append("| CarParkerReplicas | native edge `:8184` (HAProxy in production) | 3 ASP.NET apps + 3 managed SSR processes | MongoDB replica set (`:27018`), Redis (`:6388`), Runwick PostgreSQL (`:5444`) | public, auth |")
+    lines.append("| CarParkerReplicas | native edge `:8184` (HAProxy in production) | 3 ASP.NET apps + 3 managed SSR processes | MongoDB replica set (`:27018`), Redis (`:6388`), Runwick Redis (`:6391`) | public, auth |")
     lines.append("| TechLandierDistributed | native edge `:8185` (HAProxy in production) | 3 MainApps + 3 SSR + Worker + Realtime | PgDog `:5443` -> PostgreSQL primary `:5442` + 2 replicas, critical Redis `:6389`, cache Redis `:6390` | public, auth |")
     lines.append("")
     lines.append("KitchenSink has no public read-only pages: every CRM/showcase route requires the demo login, so only the authenticated workload is reported.")

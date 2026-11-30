@@ -737,8 +737,8 @@ POSTGRES_PORT=5442
 PGDOG_PORT=5443
 REDIS_PORT=6389
 CACHE_REDIS_PORT=6390
-DATABASE_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=primary;Maximum Pool Size=10
-DATABASE_READ_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=replica;Maximum Pool Size=10
+DATABASE_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true
+DATABASE_READ_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true
 DATABASE_MIGRATE_URL=Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=...
 DATABASE_MIGRATE_ON_STARTUP=false
 REDIS_URL=redis://redis:6379

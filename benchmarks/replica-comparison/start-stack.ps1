@@ -171,8 +171,8 @@ switch ($Variant) {
         $workerDir = Join-Path $artifacts 'TechLandierDistributed\Worker'
         $realtimeDir = Join-Path $artifacts 'TechLandierDistributed\Realtime'
         $common = @{
-            DATABASE_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=primary;Maximum Pool Size=10'
-            DATABASE_READ_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=replica;Maximum Pool Size=5'
+            DATABASE_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true'
+            DATABASE_READ_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true'
             DATABASE_MIGRATE_URL = 'Host=localhost;Port=5442;Database=techlandier;Username=techlandier;Password=local-dev-password;Maximum Pool Size=5'
             DATABASE_MIGRATE_ON_STARTUP = 'false'
             REDIS_URL = 'redis://localhost:6389'

@@ -501,7 +501,7 @@ function Start-Stack {
                     REDIS_URL = 'redis://localhost:6388'
                     REPLICA_NAMESPACE = 'CarParkerReplicas:perf'
                     CACHE_VERSION = 'v1'
-                    RUNWICK_DATABASE_URL = 'Host=localhost;Port=5444;Database=carparker_runwick;Username=carparker;Password=local-dev-password'
+                    RUNWICK_REDIS_URL = 'redis://localhost:6391'
                     Replicas__Enabled = 'true'
                     Database__InitializeOnStartup = 'false'
                     Inertia__SsrBasePort = "$ssrPort"
@@ -525,8 +525,8 @@ function Start-Stack {
             $realtimeDir = Join-Path $artifact 'Realtime'
             $common = @{
                 APP_BASE_URL = 'http://127.0.0.1:8185'
-                DATABASE_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=primary;Maximum Pool Size=50'
-                DATABASE_READ_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=replica;Maximum Pool Size=25'
+                DATABASE_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true'
+                DATABASE_READ_URL = 'Host=localhost;Port=5443;Database=techlandier;Username=techlandier;Password=local-dev-password;Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true'
                 DATABASE_MIGRATE_URL = 'Host=localhost;Port=5442;Database=techlandier;Username=techlandier;Password=local-dev-password;Maximum Pool Size=5'
                 DATABASE_MIGRATE_ON_STARTUP = 'false'
                 RUNWICK_DATABASE_URL = 'Host=localhost;Port=5442;Database=techlandier;Username=techlandier;Password=local-dev-password;Maximum Pool Size=20'
