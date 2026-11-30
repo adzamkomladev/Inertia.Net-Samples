@@ -241,6 +241,8 @@ public sealed class CheckoutService(
         await tx.CommitAsync(ct);
         // The new order changes every sales KPI and both storefront rails, and its stock change can alter related products.
         await cache.RemoveByTagAsync(StoreCache.Sales, ct);
+        await cache.RemoveByTagAsync(StoreCache.Orders, ct);
+        await cache.RemoveByTagAsync(StoreCache.UserOrders(uid), ct);
         await cache.RemoveByTagAsync(StoreCache.Catalog, ct);
         await cache.RemoveByTagAsync(StoreCache.Home, ct);
         await cache.RemoveByTagAsync(StoreCache.Product(productId), ct);

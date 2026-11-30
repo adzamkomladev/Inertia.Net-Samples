@@ -515,6 +515,9 @@ public sealed class OrderService(
     {
         if (moves.Count == 0)
             return;
+        await cache.RemoveByTagAsync(StoreCache.Orders, ct);
+        foreach (var uid in moves.Select(m => m.Order.UserId).Distinct())
+            await cache.RemoveByTagAsync(StoreCache.UserOrders(uid), ct);
         await NotificationsCache.InvalidateAsync(
             cache,
             moves.Where(m => m.AlertAdded).Select(m => m.Order.UserId).Distinct(),

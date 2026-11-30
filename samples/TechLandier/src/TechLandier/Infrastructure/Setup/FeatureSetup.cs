@@ -52,6 +52,8 @@ public static class FeatureSetup
         services.AddSingleton<ViewTracker>();
         services.AddHostedService<ViewEventWriter>();
         services.AddSingleton<Storage>();
+        services.AddMemoryCache();
+        services.AddSingleton<PrincipalCache>();
         // Runwick already retries; a retried POST could double-send an email.
         services
             .AddHttpClient<Mailer>()

@@ -11,6 +11,10 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       ANALYTICS_SALT: ${ANALYTICS_SALT:?set a long random value}
       DATABASE_URL: ${DATABASE_URL:?set your PostgreSQL connection URL}
+      # GC: the default gen0 budget is tiny on small hosts, so a busy process collected several times a second and spent up to a third
+      # of its time suspending threads (about 24% paused at 500 users). A 64 MB gen0 budget cut that to about 5%; see docs/PERFORMANCE_GC.md.
+      DOTNET_GCgen0size: "0x4000000"
+      DOTNET_gcConcurrent: "0"
       S3_ENDPOINT: ${S3_ENDPOINT:-}
       S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-}
       S3_PUBLIC_URL: ${S3_PUBLIC_URL:-}

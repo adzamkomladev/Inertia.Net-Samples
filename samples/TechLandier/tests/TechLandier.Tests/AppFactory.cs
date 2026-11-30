@@ -410,10 +410,14 @@ public class AppFactory : WebApplicationFactory<Program>
         );
     }
 
+    /// Direct database access for tests. A write made here bypasses the app's own invalidation points (a promoted role, an edited name), so the
+    /// in-process principal cache is dropped afterwards, as if the app had invalidated it.
     public async Task<T> QueryAsync<T>(Func<AppDb, Task<T>> query)
     {
         await using var scope = Services.CreateAsyncScope();
-        return await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        var result = await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        (scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>() as Microsoft.Extensions.Caching.Memory.MemoryCache)?.Clear();
+        return result;
     }
 
     /// An Inertia form submission: JSON body + X-Inertia + the antiforgery header.

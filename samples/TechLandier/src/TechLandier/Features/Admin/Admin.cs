@@ -184,16 +184,37 @@ public static class Admin
     {
         if (Guid.TryParse(edit, out var editId))
             return Results.Redirect($"/admin/catalog/{editId}");
-        var data = await svc.GetCatalogAsync(q, status, page, ct);
+        // Plain status and page views are cached (every product, category and stock change drops the catalog tag); a text search is
+        // the long tail and stays live. One read feeds the three props.
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var live = await svc.GetCatalogAsync(q, status, page, ct);
+            return Render(
+                "admin/Catalog",
+                new InertiaProps
+                {
+                    ["products"] = live.Products,
+                    ["q"] = q,
+                    ["status"] = status ?? "all",
+                    ["counts"] = live.Counts,
+                    ["categories"] = live.Categories,
+                }
+            );
+        }
+
+        var shared = new SharedProps<AdminService, CatalogData>(
+            async (service, token) => await service.GetCatalogAsync(q, status, page, token)
+        );
+        var key = $"admin:catalog:{status}:{page.Page}";
         return Render(
             "admin/Catalog",
             new InertiaProps
             {
-                ["products"] = data.Products,
-                ["q"] = q ?? "",
+                ["products"] = shared.Part(d => d.Products, $"{key}:products", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
+                ["q"] = "",
                 ["status"] = status ?? "all",
-                ["counts"] = data.Counts,
-                ["categories"] = data.Categories,
+                ["counts"] = shared.Part(d => d.Counts, $"{key}:counts", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
+                ["categories"] = shared.Part(d => d.Categories, $"{key}:categories", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
             }
         );
     }
