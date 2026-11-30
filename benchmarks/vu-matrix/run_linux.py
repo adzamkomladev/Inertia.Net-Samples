@@ -395,6 +395,58 @@ def pg_stats(container: str) -> dict | None:
     return {"xactCommit": int(c[0]), "tupReturned": int(c[1]), "tupFetched": int(c[2]), "blocksHit": int(c[3]), "blocksRead": int(c[4]), "connections": int(lines[1]), "maxConnections": 200}
 
 
+
+# ---- TechLandier (single instance): one app + managed SSR + PostgreSQL --------------------------------------------------------------
+
+TL_DIR = ROOT / "samples" / "TechLandier"
+TL_PROJECT = "tl-bench"
+TL_PG = f"{TL_PROJECT}-postgres-1"
+
+
+def tl_env() -> dict[str, str]:
+    return {
+        "APP_BASE_URL": "http://127.0.0.1:5199",
+        "DATABASE_URL": f"postgresql://techlandier:{PG_PW}@localhost:5463/techlandier",
+        "DATABASE_POOL_SIZE": os.environ.get("BENCH_PG_POOL", "100"),
+        "Inertia__SsrBasePort": "13815", "ASPNETCORE_URLS": "http://127.0.0.1:5199",
+        # The compose file's GC settings (docs/PERFORMANCE_GC.md).
+        "DOTNET_GCgen0size": "0x4000000", "DOTNET_gcConcurrent": "0",
+    }
+
+
+def tl_infra_up() -> None:
+    sh(f"docker compose -f {TL_DIR / 'docker-compose.dev.yml'} -p {TL_PROJECT} down -v", check=False)
+    r = sh(f"docker compose -f {TL_DIR / 'docker-compose.dev.yml'} -p {TL_PROJECT} up -d --wait", check=False, env=dict(os.environ, POSTGRES_PORT="5463"))
+    if r.returncode != 0:
+        raise RuntimeError("compose up failed: " + (r.stdout + r.stderr)[-600:])
+
+
+def tl_infra_down() -> None:
+    sh(f"docker compose -f {TL_DIR / 'docker-compose.dev.yml'} -p {TL_PROJECT} down -v", check=False)
+
+
+def tl_seed() -> None:
+    art = ART / "TechLandier"
+    x = subprocess.run(["dotnet", str(art / "TechLandier.dll"), "--seed-demo"], cwd=art, env=app_env(tl_env()), capture_output=True, text=True, timeout=900)
+    (HERE / "logs" / "tl-seed.log").write_text(x.stdout + x.stderr)
+    if x.returncode != 0:
+        raise RuntimeError(f"seed failed, see logs/tl-seed.log: {(x.stdout + x.stderr)[-300:]}")
+
+
+def start_tl_stack() -> dict:
+    art = ART / "TechLandier"
+    logs = HERE / "logs"
+    logs.mkdir(exist_ok=True)
+    p = subprocess.Popen(["dotnet", str(art / "TechLandier.dll")], cwd=art, env=app_env(tl_env()), stdout=open(logs / "tl-app.out.log", "w"),
+                         stderr=subprocess.STDOUT, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_NOFILE, (65535, 65535)))
+    procs.append(p)
+    if not wait_http("http://127.0.0.1:5199/health"):
+        raise RuntimeError("techlandier not healthy; see logs/tl-app.out.log")
+    time.sleep(1)
+    ssr = [c for c in children(p.pid) if comm(c).startswith(("bun", "node"))]
+    return {"app_pids": [p.pid], "ssr_pids": sorted(set(ssr)), "aux_pids": [], "base_url": "http://127.0.0.1:5199", "app_kind": "techlandier"}
+
+
 # ---- database snapshots ------------------------------------------------------------------------------------
 
 MONGO_JS = ("const s=db.adminCommand({serverStatus:1}); JSON.stringify({query:Number(s.opcounters.query),command:Number(s.opcounters.command),"
@@ -428,6 +480,8 @@ def redis_stats(container: str) -> dict | None:
 
 
 def snapshot(sample: str) -> dict:
+    if sample == "techlandier":
+        return {"postgres": {"primary": pg_stats(TL_PG)}}
     if sample == "techlandierdistributed":
         return {"postgres": {"primary": pg_stats(f"{TLD_PROJECT}-postgres-primary-1"), "replica1": pg_stats(f"{TLD_PROJECT}-postgres-replica-1-1"),
                              "replica2": pg_stats(f"{TLD_PROJECT}-postgres-replica-2-1")},
@@ -513,7 +567,7 @@ def report_line(m: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("sample", choices=["carparker", "carparkerreplicas", "techlandierdistributed"])
+    ap.add_argument("sample", choices=["carparker", "carparkerreplicas", "techlandier", "techlandierdistributed"])
     ap.add_argument("--workloads", default="public,auth")
     ap.add_argument("--levels", default="10,50,100,200,500,1000")
     ap.add_argument("--duration", type=int, default=60)
@@ -533,9 +587,14 @@ def main() -> int:
 
     try:
         tld = sample == "techlandierdistributed"
+        tl = sample == "techlandier"
         if not args.no_infra:
             print("starting databases ...", flush=True)
-            if tld:
+            if tl:
+                tl_infra_up()
+                print("seeding ...", flush=True)
+                tl_seed()
+            elif tld:
                 tld_infra_up()
                 print("migrating and seeding ...", flush=True)
                 tld_seed()
@@ -547,7 +606,7 @@ def main() -> int:
             sh(f"docker exec {TLD_PROJECT}-postgres-primary-1 psql -U techlandier -d techlandier -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements'", check=False)
         if tld:
             tld_wait_replicas()
-        state = start_tld_stack() if tld else start_stack(sample)
+        state = start_tld_stack() if tld else start_tl_stack() if tl else start_stack(sample)
         print(f"stack ready: {sample} {state['base_url']} apps={state['app_pids']} ssr={state['ssr_pids']} aux={state['aux_pids']}", flush=True)
         groups = [{"role": "app", "pids": state["app_pids"]}, {"role": "ssr", "pids": state["ssr_pids"]}, {"role": "aux", "pids": state["aux_pids"]}]
 
@@ -563,7 +622,10 @@ def main() -> int:
             proc_map["worker"], proc_map["realtime"] = [state["worker_pid"]], [state["realtime_pid"]]
         if nginx_pids:
             proc_map["nginx"] = nginx_pids
-        if tld:
+        if tl:
+            containers = [TL_PG]
+            probes = {}
+        elif tld:
             containers = TLD_CONTAINERS
             probes = {"pgdog": pgdog_probe, "postgres": pg_probe, "redis": lambda: redis_probe("critical", f"{TLD_PROJECT}-redis-1") | redis_probe("cache", f"{TLD_PROJECT}-cache-1")}
         else:
@@ -643,7 +705,9 @@ def main() -> int:
             MON.stop()
         stop_stack()
         if not args.no_infra:
-            if sample == "techlandierdistributed":
+            if sample == "techlandier":
+                tl_infra_down()
+            elif sample == "techlandierdistributed":
                 tld_infra_down()
             else:
                 stop_infra()
