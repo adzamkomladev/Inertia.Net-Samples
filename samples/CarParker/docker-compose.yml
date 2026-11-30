@@ -11,7 +11,7 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       ANALYTICS_SALT: ${ANALYTICS_SALT:?set a long random value}
       MONGO_MODE: ${MONGO_MODE:-replica}
-      # maxPoolSize bounds the app's Mongo pool: 3 (compose replicas) x 50 leaves headroom under mongod's default max_connections (see docs/DEPLOY.md).
+      # maxPoolSize bounds the app's Mongo pool: one process x 50 stays under mongod's default max_connections (see docs/DEPLOY.md).
       DATABASE_URL: ${DATABASE_URL_DOCKER:-mongodb://mongo:27017/?replicaSet=rs0&maxPoolSize=50}
       DATABASE_NAME: ${DATABASE_NAME:-carparker}
       S3_ENDPOINT: ${S3_ENDPOINT:-}
@@ -37,6 +37,9 @@ services:
 
   mongo:
     image: mongo:9
+    # mongod needs one file descriptor per client connection; a 1024 soft limit starves it at a few hundred connections.
+    ulimits:
+      nofile: { soft: 1048576, hard: 1048576 }
     restart: unless-stopped
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     volumes:

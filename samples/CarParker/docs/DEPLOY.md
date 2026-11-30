@@ -116,8 +116,9 @@ The environment example contains connection/secret/provider values only. Optiona
 ### Connection pool sizing
 
 The Mongo driver pools connections per app process. The production Compose `DATABASE_URL` carries
-`maxPoolSize=50` (the busiest test peaked far below it, and three replicas at 50 stay well under mongod's
-default 1,000,000 `max_connections` and its RAM-proportional limits); size the cap from the peak "in use" of
+`maxPoolSize=50` for now. Raise it when load needs it: in the benchmarks a 200 cap was exhausted at 1,000+ concurrent users and
+requests failed with a full wait queue (HTTP 500) rather than queueing, while 500 gave zero failures up to 2,000 virtual users
+(mongod needs a file-descriptor limit above the pool; compose sets `ulimits.nofile`); size the cap from the peak "in use" of
 your heaviest test plus headroom, not from the average — a cap below the peak queues requests and inflates
 p95 without protecting the database. When several app replicas share one mongod, sum their pools (and the
 Runwick worker's own connections) against what the server accepts. The `views` beacon and page loads hold a

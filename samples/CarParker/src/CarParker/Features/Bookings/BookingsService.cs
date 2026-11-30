@@ -228,6 +228,17 @@ public sealed class BookingsService(
 
     // ---------- customer pages ----------
 
+    /// <summary>The lots this customer has booked, for the account page's `lots` prop (its own cached prop, so a hit skips AccountAsync).</summary>
+    public async Task<List<LotOption>> BookedLotsAsync(Guid userId, CancellationToken ct)
+    {
+        var ids = await db.Reservations.DistinctListAsync(r => r.LotId, r => r.UserId == userId, ct);
+        if (ids.Count == 0)
+            return [];
+        return (await db.Lots.Find(l => ids.Contains(l.Id)).SortBy(l => l.Name).ToListAsync(ct))
+            .Select(l => new LotOption(l.Id, l.Name))
+            .ToList();
+    }
+
     public async Task<AccountData> AccountAsync(Guid userId, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
@@ -998,6 +1009,7 @@ public sealed class BookingsService(
 
         await realtime.SpotChangedAsync(lotId, spotId, "booked");
         await AnalyticsCache.LotActivityAsync(cache, lotId, ct);
+        await PageCache.UserChangedAsync(cache, reservation.UserId, ct);
         // After the commit: the confirmation mail carries ids only and is unique per reservation.
         await jobs.DispatchAsync(new BookingConfirmedEmail(reservation.Id), ct);
         return Outcome.RedirectTo($"/account/bookings/{reservation.Id}");
@@ -1052,6 +1064,7 @@ public sealed class BookingsService(
             cancellationToken: ct
         );
         await AnalyticsCache.LotActivityAsync(cache, reservation.LotId, ct);
+        await PageCache.UserChangedAsync(cache, reservation.UserId, ct);
         return Outcome.FlashBack(new Toast("success", "Payment received."));
     }
 
@@ -1139,6 +1152,7 @@ public sealed class BookingsService(
             ct: ct
         );
         await AnalyticsCache.LotActivityAsync(cache, reservation.LotId, ct);
+        await PageCache.UserChangedAsync(cache, reservation.UserId, ct);
         if (refundRequested)
             await AnalyticsCache.RefundsChangedAsync(cache, ct);
         return Outcome.FlashBack(new Toast("success", "Booking cancelled."));

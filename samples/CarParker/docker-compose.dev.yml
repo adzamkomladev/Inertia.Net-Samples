@@ -2,6 +2,9 @@
 services:
   mongo:
     image: mongo:9
+    # mongod needs one file descriptor per client connection; a 1024 soft limit starves it at a few hundred connections.
+    ulimits:
+      nofile: { soft: 1048576, hard: 1048576 }
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     ports:
       - "${MONGO_PORT:-27018}:27017"

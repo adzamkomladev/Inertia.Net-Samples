@@ -51,7 +51,7 @@ public sealed record DayAvailability(string Date, int Free, int Total);
 public sealed record LotOption(Guid Id, string Name);
 
 // Page records: the component name is declared once and the generated TypeScript type follows these props.
-public sealed record HomePage(LotCard[] Lots) : IInertiaPage
+public sealed record HomePage([property: InertiaPropType(typeof(LotCard[]))] InertiaProp Lots) : IInertiaPage
 {
     public static string Component => "Home";
 }
@@ -67,10 +67,10 @@ public sealed record LotsIndexPage(
 }
 
 public sealed record LotShowPage(
-    LotCard Lot,
-    SpotView[] Spots,
+    [property: InertiaPropType(typeof(LotCard))] InertiaProp Lot,
+    [property: InertiaPropType(typeof(SpotView[]))] InertiaProp Spots,
     Tariff Tariff,
-    DayAvailability[] Calendar
+    [property: InertiaPropType(typeof(DayAvailability[]))] InertiaProp Calendar
 ) : IInertiaPage
 {
     public static string Component => "lots/Show";

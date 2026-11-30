@@ -265,10 +265,15 @@ public class AppFactory : WebApplicationFactory<Program>
             .ToArray();
     }
 
-    public async Task<T> QueryAsync<T>(Func<AppDb, Task<T>> query)
+    /// Direct database access for tests. A write made here bypasses the app's own invalidation points, so the cached pages
+    /// (account, bookings, lots, admin overview) are dropped afterwards, as if every tag had been removed.
+    public async Task<T> QueryAsync<T>(Func<AppDb, Task<T>> query, bool dropPageCache = true)
     {
         await using var scope = Services.CreateAsyncScope();
-        return await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        var result = await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        if (dropPageCache)
+            await scope.ServiceProvider.GetRequiredService<IInertiaCache>().ClearPropsAsync();
+        return result;
     }
 
     // ---------- customer booking helpers (the write paths the domain tests lean on) ----------

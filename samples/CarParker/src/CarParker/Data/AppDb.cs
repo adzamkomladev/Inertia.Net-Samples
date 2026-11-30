@@ -229,6 +229,11 @@ public sealed class AppDb
                         "lot_created"
                     ),
                     Index<Reservation>(k => k.Descending(x => x.CreatedAt), "created"),
+                    // admin bookings (all statuses): newest first with the id tie-breaker the page sorts on, so no COLLSCAN + sort.
+                    Index<Reservation>(
+                        k => k.Descending(x => x.CreatedAt).Descending(x => x.Id),
+                        "created_id"
+                    ),
                     // admin bookings filter by status, newest first.
                     Index<Reservation>(
                         k =>

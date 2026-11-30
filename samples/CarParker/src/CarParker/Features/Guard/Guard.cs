@@ -80,33 +80,27 @@ public static class Guard
             .WithName("guard.incidents.resolve");
     }
 
-    static async Task<IResult> ConsoleAsync(Guid? lot, GuardService svc, CancellationToken ct)
+    /// <summary>The console is a live board, so its cache window is short (five seconds) and the booking, check-in and check-out
+    /// activity that changes it drops the entries at once; the board event still refreshes open consoles.</summary>
+    static IResult ConsoleAsync(Guid? lot)
     {
-        var page = await svc.ConsoleAsync(lot, ct);
+        var shared = new Shared<GuardService, ConsolePage?>(async (svc, ct) => await svc.ConsoleAsync(lot, ct));
         var board = StaffEvents.Board();
-        if (page is null)
-            return Render(
-                "guard/Console",
-                new InertiaProps
-                {
-                    ["lots"] = Live(Array.Empty<LotOption>(), board),
-                    ["lotId"] = (Guid?)null,
-                    ["spots"] = Live(Array.Empty<SpotView>(), board),
-                    ["queue"] = Live(Array.Empty<QueueRow>(), board),
-                    ["openSessions"] = Live(Array.Empty<SessionRow>(), board),
-                }
-            );
-
+        var key = $"guard:{lot}";
+        InertiaProp Part<T>(string prop, Func<ConsolePage?, T> pick) =>
+            shared
+                .Part(pick, $"{key}:{prop}", PageCache.LiveFreshFor, PageCache.LiveStaleFor, PageCache.AdminTag, PageCache.LotsTag)
+                .Live(board);
         return Render(
             "guard/Console",
             new InertiaProps
             {
-                ["lots"] = Live(page.Lots, board),
-                ["lotId"] = page.LotId,
-                ["lotTimeZoneId"] = page.LotTimeZoneId,
-                ["spots"] = Live(page.Spots, board),
-                ["queue"] = Live(page.Queue, board),
-                ["openSessions"] = Live(page.OpenSessions, board),
+                ["lots"] = Part("lots", p => p?.Lots ?? []),
+                ["lotId"] = Part("lotId", p => p?.LotId),
+                ["lotTimeZoneId"] = Part("tz", p => p?.LotTimeZoneId),
+                ["spots"] = Part("spots", p => p?.Spots ?? []),
+                ["queue"] = Part("queue", p => p?.Queue ?? []),
+                ["openSessions"] = Part("open", p => p?.OpenSessions ?? []),
                 ["grace"] = new
                 {
                     checkIn = GuardService.GraceMinutes,

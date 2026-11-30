@@ -20,6 +20,21 @@ public sealed record AdminOverview(
     LotCard[] Lots
 );
 
+/// <summary>The shape of the admin overview prop (what the page reads), cacheable as one value.</summary>
+public sealed record AdminOverviewProp(AdminNeedsAttention NeedsAttention, AdminToday Today, LotCard[] Lots)
+{
+    public static AdminOverviewProp From(AdminOverview d) =>
+        new(
+            new(d.RefundsPending, d.ClaimsPending, d.OverdueSessions, d.OpenIncidents, d.NoShowsToday),
+            new(d.ReservationsToday, d.SessionsToday, d.RevenueTodayCents),
+            d.Lots
+        );
+}
+
+public sealed record AdminNeedsAttention(long RefundsPending, long ClaimsPending, long OverdueSessions, long OpenIncidents, long NoShowsToday);
+
+public sealed record AdminToday(long Reservations, long Sessions, long RevenueCents);
+
 public sealed record AdminLotDetail(LotCard Lot, AdminLotSpot[] Spots, BookingView[] Upcoming);
 
 public sealed record AdminLotSpot(

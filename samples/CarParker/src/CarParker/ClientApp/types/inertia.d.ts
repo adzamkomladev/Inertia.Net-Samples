@@ -19,14 +19,14 @@ export interface AboutPage {
 }
 
 export interface HomePage {
-  lots: LotCard[]
+  lots?: LotCard[]
 }
 
 export interface LotShowPage {
-  lot: LotCard
-  spots: SpotView[]
+  lot?: LotCard
+  spots?: SpotView[]
   tariff: Tariff
-  calendar: DayAvailability[]
+  calendar?: DayAvailability[]
 }
 
 export interface LotsIndexPage {
