@@ -1,7 +1,14 @@
 [general]
 host = "0.0.0.0"
 port = 6432
-default_pool_size = 80
+# Tokio threads for the whole pooler (default 2). Without a client-side pool every request opens new SCRAM-authenticated connections, so
+# the accept and auth work is the load; PgDog recommends two per vCPU.
+workers = 8
+# Pending connections waiting to be accepted (default 1024; capped by net.core.somaxconn).
+listen_backlog = 4096
+default_pool_size = 200
+# A request past default_pool_size waits here (cl_waiting in SHOW POOLS) instead of in the app; PgDog's default gives up after 5 s.
+checkout_timeout = 15_000
 min_pool_size = 10
 pooler_mode = "transaction"
 load_balancing_strategy = "round_robin"
@@ -15,6 +22,8 @@ lsn_check_interval = 1000
 # Set ban_replica_lag as an additional time bound if your workload needs it.
 ban_replica_lag_bytes = 16777216
 prepared_statements = "extended"
+# Per-server-connection cap on cached prepared statements (EF Core emits many distinct SQL shapes). Raise it if PgDog memory climbs.
+prepared_statements_limit = 500
 
 # Local-only admin credentials. Production must inject a secret.
 [admin]

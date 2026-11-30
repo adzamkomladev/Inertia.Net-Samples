@@ -17,14 +17,25 @@ public static class Orders
         account
             .MapGet(
                 "/",
-                async (ClaimsPrincipal user, OrderService orders, CancellationToken ct) =>
-                    Render(
+                (ClaimsPrincipal user) =>
+                {
+                    var uid = user.UserId();
+                    async Task<List<AccountOrderRow>> Load(OrderService orders, CancellationToken ct) =>
+                        await orders.AccountOrdersAsync(uid, ct);
+                    return Render(
                         "account/Orders",
                         new InertiaProps
                         {
-                            ["orders"] = await orders.AccountOrdersAsync(user.UserId(), ct),
+                            ["orders"] = Prop<OrderService, List<AccountOrderRow>>(Load)
+                                .Cache(
+                                    $"account:orders:{uid}",
+                                    StoreCache.OrdersFreshFor,
+                                    StoreCache.OrdersStaleFor,
+                                    [StoreCache.UserOrders(uid)]
+                                ),
                         }
-                    )
+                    );
+                }
             )
             .WithName("account.orders.index");
         account.MapGet("/{number}", AccountOrder).WithName("account.orders.show");
@@ -162,18 +173,26 @@ public static class Orders
         int? page,
         OrderService orders,
         CancellationToken ct
-    ) =>
-        Render(
+    )
+    {
+        // Lazy, so a Pulse reloads only this page query instead of re-running the whole handler. Plain filter and page views are
+        // cached (the key carries both); a text search is the long tail and stays live.
+        async Task<Paged<AdminOrderRow>> Load(OrderService service, CancellationToken ct) =>
+            await service.AdminOrdersAsync(status, q, page, ct);
+        var list = string.IsNullOrWhiteSpace(q)
+            ? Prop<OrderService, Paged<AdminOrderRow>>(Load)
+                .Cache($"admin:orders:{status}:{page}", StoreCache.OrdersFreshFor, StoreCache.OrdersStaleFor, [StoreCache.Orders])
+            : Prop(async c => await orders.AdminOrdersAsync(status, q, page, c));
+        return Render(
             "admin/Orders",
             new InertiaProps
             {
-                // Lazy, so a Pulse reloads only this page query instead of re-running the whole handler.
-                ["orders"] = Prop(async c => await orders.AdminOrdersAsync(status, q, page, c))
-                    .Live(LiveEvents.AdminPulse()),
+                ["orders"] = list.Live(LiveEvents.AdminPulse()),
                 ["statusFilter"] = status ?? "",
                 ["q"] = q ?? "",
             }
         );
+    }
 
     static async Task<IResult> AdminOrder(string number, OrderService orders, CancellationToken ct)
     {

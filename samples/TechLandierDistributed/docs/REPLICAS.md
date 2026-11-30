@@ -89,9 +89,9 @@ it. Configure `timeout tunnel` (the sample uses 1 hour) and allow Upgrade/Connec
 ## Connection pools
 
 Npgsql defaults to a pool of 100 per process. Those are client connections to PgDog, not direct
-PostgreSQL connections: PgDog keeps `default_pool_size=20` server connections per backend and
-multiplexes transactions. Compose still sizes `Maximum Pool Size` per role (10/10/5) to bound client
-connections and PgDog queueing. Keep migrations direct to the primary. Raise the Npgsql/PgDog limits
+PostgreSQL connections: PgDog keeps `default_pool_size=200` server connections per backend and
+multiplexes transactions. Connections through PgDog keep a small client-side pool (`Maximum Pool Size` 100 per role,
+`No Reset On Close=true`); PgDog's `default_pool_size` and `checkout_timeout` bound the real connections and the waiting.
 only with measured capacity and PostgreSQL `max_connections` headroom.
 
 ## Deploy order

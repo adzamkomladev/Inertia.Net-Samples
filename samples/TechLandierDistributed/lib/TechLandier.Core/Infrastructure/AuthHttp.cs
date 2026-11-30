@@ -32,10 +32,15 @@ public static class AuthHttp
     public static async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
         var http = context.HttpContext;
+        var principals = http.RequestServices.GetService<PrincipalCache>();
         var found = context.Principal?.UserIdOrNull() is { } id
-            ? await http
-                .RequestServices.GetRequiredService<AuthService>()
-                .FindAsync(id, http.RequestAborted)
+            ? principals is null
+                ? await http.RequestServices.GetRequiredService<AuthService>().FindAsync(id, http.RequestAborted)
+                : await principals.GetAsync(
+                    id,
+                    async token => await http.RequestServices.GetRequiredService<AuthService>().FindAsync(id, token),
+                    http.RequestAborted
+                )
             : null;
         if (found is not { } account)
         {

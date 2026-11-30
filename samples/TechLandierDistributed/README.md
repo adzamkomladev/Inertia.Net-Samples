@@ -164,7 +164,7 @@ lives in [docs/DEPLOY.md](docs/DEPLOY.md). The important distributed settings ar
 
 | Setting | Purpose |
 |---|---|
-| `DATABASE_URL` | PgDog connection for normal roles, with `Options=-c pgdog.role=primary`. Size `Maximum Pool Size` per role. |
+| `DATABASE_URL` | PgDog connection for normal roles, with `Options=-c pgdog.role=primary`. Connections through PgDog keep a small client-side pool (`Maximum Pool Size=100` per role, `No Reset On Close=true`); PgDog does the real pooling and the queue forms there (`default_pool_size`, `checkout_timeout`). |
 | `DATABASE_READ_URL` | PgDog connection with `Options=-c pgdog.role=replica` for selected lag-tolerant reads. |
 | `DATABASE_MIGRATE_URL` | Direct primary connection used by `--migrate`/seed (DDL bypasses PgDog). |
 | `RUNWICK_DATABASE_URL` | Direct primary for Runwick. Never a PgDog/proxy or replica. |

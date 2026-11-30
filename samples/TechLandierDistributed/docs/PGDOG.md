@@ -77,8 +77,8 @@ retention; the container restart policy retries a clean base backup. For a quiet
 Npgsql example:
 
 ```text
-Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=primary;Maximum Pool Size=50
-Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=replica;Maximum Pool Size=25
+Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true
+Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true
 ```
 
 PgDog's conservative strategy sends manual transactions to the primary; read-only transactions may
@@ -196,3 +196,7 @@ period, run `RECONNECT` in the admin DB first; replication itself remains health
 
 The opt-in `PgDogReadTests` test uses `PGDOG_TEST_PRIMARY_URL` and `PGDOG_TEST_READ_URL` and proves
 the same through Npgsql/EF Core. The normal suite does not require PgDog.
+
+## Npgsql settings behind PgDog
+
+PgDog does the real connection pooling; the app keeps a client-side pool in front of it (`Maximum Pool Size=100` per role per process) with `No Reset On Close=true` (Npgsql Compatibility Notes, "Manage client pooling"), because PgDog tracks session state itself and Npgsql's `DISCARD ALL` on return would only add a round trip. The pool keeps connection churn off PgDog: with `Pooling=false` every call opened a new SCRAM-authenticated connection (about 640 per second at 500 users), and PgDog's default `workers = 2` and 1,024-entry accept queue then reset connections during the handshake. `pgdog.toml` now sets `workers = 8` and `listen_backlog = 4096` as well, so a burst of new connections no longer overflows it. Waiting beyond the app pool happens at PgDog, bounded by `default_pool_size` (real PostgreSQL connections) and `checkout_timeout`, and is visible as `cl_waiting` in `SHOW POOLS`. EF Core can emit many distinct SQL shapes: `prepared_statements_limit = 500` in `pgdog.toml` caps PgDog's per-connection statement cache; raise it (or cap `Max Auto Prepare` in the connection string) if PgDog memory climbs.

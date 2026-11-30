@@ -1,3 +1,4 @@
+using TechLandier.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Data;
 
@@ -5,7 +6,7 @@ namespace TechLandier.Features;
 
 /// Customer dashboard widgets, profile and notification preferences. The widget loaders run as parallel
 /// Inertia props, so they use their own contexts.
-public sealed class AccountService(AppDb db, IDbContextFactory<AppDb> dbs)
+public sealed class AccountService(AppDb db, IDbContextFactory<AppDb> dbs, PrincipalCache principals)
 {
     static readonly string[] Themes = ["system", "light", "dark"];
 
@@ -130,6 +131,7 @@ public sealed class AccountService(AppDb db, IDbContextFactory<AppDb> dbs)
                         .SetProperty(u => u.AvatarAssetId, input.AvatarAssetId),
                 ct
             );
+        principals.Invalidate(uid);
         return SaveResult.Success("Profile updated.");
     }
 
@@ -155,6 +157,7 @@ public sealed class AccountService(AppDb db, IDbContextFactory<AppDb> dbs)
             TimeZoneId = zone,
         };
         await db.SaveChangesAsync(ct);
+        principals.Invalidate(uid);
         return SaveResult.Success("Preferences saved.");
     }
 }

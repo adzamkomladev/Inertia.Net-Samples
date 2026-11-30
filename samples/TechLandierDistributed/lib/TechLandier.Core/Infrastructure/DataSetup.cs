@@ -41,6 +41,8 @@ public static class DataSetup
             sp.GetRequiredService<IDbContextFactory<AppDb>>().CreateDbContext()
         );
         builder.Services.AddSingleton<Storage>();
+        builder.Services.AddMemoryCache();
+        builder.Services.AddSingleton<PrincipalCache>();
         builder.Services.AddSingleton<IReadDbFactory, ReadOnlyDbFactory>();
 
         var namespaceName = ReplicaSetup.Namespace(builder);

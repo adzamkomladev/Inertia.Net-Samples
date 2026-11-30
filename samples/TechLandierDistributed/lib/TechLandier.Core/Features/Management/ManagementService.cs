@@ -1,3 +1,4 @@
+using TechLandier.Infrastructure;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
@@ -6,7 +7,7 @@ using TechLandier.Data;
 
 namespace TechLandier.Features;
 
-public sealed class ManagementService(AppDb db)
+public sealed class ManagementService(AppDb db, PrincipalCache? principals = null)
 {
     /// IANA ids on every OS (Windows reports its own ids, which never match the stored "Africa/Accra"), plus the saved zone.
     public static List<string> TimeZoneIds(string current) =>
@@ -113,6 +114,7 @@ public sealed class ManagementService(AppDb db)
             return SaveResult.Missing;
         user.Role = "customer";
         await db.SaveChangesAsync(ct);
+        principals?.Invalidate(user.Id);
         return SaveResult.Success("Admin access removed. Their customer account is preserved.");
     }
 }

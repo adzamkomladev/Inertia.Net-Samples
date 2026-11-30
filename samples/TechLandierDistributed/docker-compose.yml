@@ -10,6 +10,11 @@ x-host: &host
     App__BaseUrl: ${APP_BASE_URL:-http://localhost:8185}
     ANALYTICS_SALT: ${ANALYTICS_SALT:-local-dev-salt}
     DATA_DIR: /data
+    # GC: the default gen0 budget is tiny on small hosts, so a busy role collected several times a second and spent up to a third of its
+    # time suspending threads for it (about 24% paused at 500 users). A 64 MB gen0 budget cut that to about 5%, and non-concurrent GC
+    # (no background GC thread) trimmed the tail further; see docs/PERFORMANCE_GC.md.
+    DOTNET_GCgen0size: "0x4000000"
+    DOTNET_gcConcurrent: "0"
     REDIS_URL: redis://redis:6379
     CACHE_REDIS_URL: redis://cache:6379
     REPLICA_NAMESPACE: ${REPLICA_NAMESPACE:-TechLandierDistributed:production}
@@ -119,8 +124,8 @@ services:
       replicas: 3
     environment:
       <<: *environment
-      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=10"
-      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=5"
+      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true"
+      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true"
       DATABASE_MIGRATE_URL: "Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Maximum Pool Size=5"
       REPLICAS_ENABLED: "true"
       INERTIA__SSR: "true"
@@ -140,8 +145,8 @@ services:
       replicas: 2
     environment:
       <<: *environment
-      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=10"
-      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=5"
+      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true"
+      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true"
       DATABASE_MIGRATE_URL: "Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Maximum Pool Size=5"
       REPLICAS_ENABLED: "true"
       INERTIA__SSR: "false"
@@ -166,8 +171,8 @@ services:
       replicas: 2
     environment:
       <<: *environment
-      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=5"
-      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=5"
+      DATABASE_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=primary;Maximum Pool Size=100;No Reset On Close=true"
+      DATABASE_READ_URL: "Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Options=-c pgdog.role=replica;Maximum Pool Size=100;No Reset On Close=true"
       DATABASE_MIGRATE_URL: "Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=${POSTGRES_PASSWORD:-local-dev-password};Maximum Pool Size=5"
       REPLICAS_ENABLED: "true"
       INERTIA__SSR: "false"
@@ -231,7 +236,7 @@ services:
   postgres-primary:
     image: postgres:18-alpine
     restart: unless-stopped
-    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "hot_standby=on"]
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "hot_standby=on", "-c", "max_connections=300"]
     environment:
       <<: *database
       REPLICATOR_PASSWORD: ${REPLICATOR_PASSWORD:-local-replication-password}
