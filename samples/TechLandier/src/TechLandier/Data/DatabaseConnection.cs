@@ -43,6 +43,12 @@ public static class DatabaseConnection
                 connection[key] = option.ToString();
         }
 
+        // Pool size is deployable per environment without rewriting the URL. It must stay below
+        // PostgreSQL max_connections together with the Runwick and health-check connections.
+        var poolSize = Environment.GetEnvironmentVariable("DATABASE_POOL_SIZE");
+        if (int.TryParse(poolSize, out var parsedPoolSize) && parsedPoolSize > 0)
+            connection.MaxPoolSize = parsedPoolSize;
+
         return connection.ConnectionString;
     }
 }

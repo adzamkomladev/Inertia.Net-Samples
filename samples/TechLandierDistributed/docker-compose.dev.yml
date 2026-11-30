@@ -30,7 +30,7 @@ services:
   postgres-primary:
     image: postgres:18-alpine
     restart: unless-stopped
-    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "hot_standby=on"]
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10", "-c", "hot_standby=on", "-c", "max_connections=200"]
     environment:
       <<: *database
       REPLICATOR_PASSWORD: ${REPLICATOR_PASSWORD:-local-replication-password}

@@ -57,8 +57,8 @@ schema is ready.
 |---|---|---|
 | `APP_BASE_URL` | `https://shop.example.com` | Required outside Development. Used in email links. |
 | `ANALYTICS_SALT` | 64 random hex chars | Required. `openssl rand -hex 32`; keep it stable. |
-| `DATABASE_URL` | `Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=<secret>;Options=-c pgdog.role=primary;Maximum Pool Size=10` | Normal role connection through PgDog, pinned to the primary. Size Npgsql pools per role. |
-| `DATABASE_READ_URL` | `Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=<secret>;Options=-c pgdog.role=replica;Maximum Pool Size=5` | Selected public/analytics reads through PgDog replicas. |
+| `DATABASE_URL` | `Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=<secret>;Options=-c pgdog.role=primary;Maximum Pool Size=50` | Normal role connection through PgDog, pinned to the primary. Size Npgsql pools per role. |
+| `DATABASE_READ_URL` | `Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=<secret>;Options=-c pgdog.role=replica;Maximum Pool Size=25` | Selected public/analytics reads through PgDog replicas. |
 | `DATABASE_MIGRATE_URL` | `Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=<secret>` | Direct primary for the one-shot migrate/seed CLI. Never PgDog. |
 | `POSTGRES_PASSWORD`, `REPLICATOR_PASSWORD` | local secrets | App role and streaming replication credentials. |
 | `PGDOG_PORT`, `PGDOG_METRICS_PORT` | `5443`, `9090` | Local host ports for PgDog and OpenMetrics. |
@@ -237,8 +237,8 @@ crowd a small primary; the Compose file already sets explicit, modest values, an
 both sides explicitly, for example:
 
 ```
-DATABASE_URL="...&Maximum Pool Size=10"          # per MainApp replica, through PgDog
-postgres -c max_connections=150                  # role pools + JOBS_CONCURRENCY workers + health/migrations + headroom
+DATABASE_URL="...&Maximum Pool Size=50"          # per MainApp replica, through PgDog
+postgres -c max_connections=200                  # role pools + JOBS_CONCURRENCY workers + health/migrations + headroom
 ```
 
 The `views` beacon and the other GET pages hold a connection only for the query's duration; parallel deferred and

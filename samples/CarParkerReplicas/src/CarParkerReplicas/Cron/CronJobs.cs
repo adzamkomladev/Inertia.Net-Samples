@@ -137,8 +137,7 @@ public static class CronJobs
         if (ids.Count == 0)
             return;
         var withBookings = await db
-            .Reservations.Distinct(r => r.UserId, r => ids.Contains(r.UserId))
-            .ToListAsync(ct);
+            .Reservations.DistinctListAsync(r => r.UserId, r => ids.Contains(r.UserId), ct);
         var removable = ids.Except(withBookings).ToArray();
         if (removable.Length == 0)
             return;
@@ -168,12 +167,11 @@ public static class CronJobs
             return;
         var reservationIds = upcoming.Select(o => o.ReservationId).Distinct().ToArray();
         var confirmed = (
-            await db
-                .Reservations.Distinct(
-                    r => r.Id,
-                    r => reservationIds.Contains(r.Id) && r.Status == ReservationStatus.Confirmed
-                )
-                .ToListAsync(ct)
+            await db.Reservations.DistinctListAsync(
+                r => r.Id,
+                r => reservationIds.Contains(r.Id) && r.Status == ReservationStatus.Confirmed,
+                ct
+            )
         ).ToHashSet();
         var markers = upcoming.Select(o => $"occurrence:{o.Id}").ToArray();
         var swept = (

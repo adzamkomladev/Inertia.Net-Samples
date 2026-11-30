@@ -1,10 +1,11 @@
 // Authenticated read-only load profile for Inkwell, CarParker and TechLandier.
 //
 // Logs in once per role in setup, then reuses the auth cookie for every VU. No writes.
-// Environment: BASE_URL, APP, PROFILE (rps|vus), RPS, VUS, DURATION, SUMMARY_PATH.
+// Environment: BASE_URL, APP, PROFILE (rps|vus|ramp), RPS, VUS, RAMP_SECONDS, THINK_TIME,
+// DURATION, SUMMARY_PATH.
 
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 
 const BASE_URLS = (__ENV.BASE_URLS || __ENV.BASE_URL || 'http://127.0.0.1:5100')
@@ -18,7 +19,9 @@ const PROFILE = (__ENV.PROFILE || 'vus').toLowerCase();
 const RPS = Number(__ENV.RPS || 100);
 const VUS = Number(__ENV.VUS || 8);
 const DURATION = __ENV.DURATION || '60s';
-const PASSWORD = 'Password@12345';
+const RAMP_SECONDS = Number(__ENV.RAMP_SECONDS || 10);
+const THINK_TIME = Number(__ENV.THINK_TIME || 0);
+const PASSWORD = APP === 'kitchensink' ? 'password' : 'Password@12345';
 // Read-only auth benchmark: the "bot" token makes TechLandier's view tracker skip ProductViews writes.
 const UA = 'k6-benchmark-bot';
 
@@ -33,9 +36,22 @@ const scenario = PROFILE === 'rps'
         maxVUs: Math.max(100, RPS * 4),
       },
     }
-  : {
-      load: { executor: 'constant-vus', vus: VUS, duration: DURATION },
-    };
+  : PROFILE === 'ramp'
+    ? {
+        load: {
+          executor: 'ramping-vus',
+          startVUs: 0,
+          stages: [
+            { duration: `${RAMP_SECONDS}s`, target: VUS },
+            { duration: DURATION, target: VUS },
+            { duration: '5s', target: 0 },
+          ],
+          gracefulRampDown: '5s',
+        },
+      }
+    : {
+        load: { executor: 'constant-vus', vus: VUS, duration: DURATION },
+      };
 
 export const options = {
   scenarios: scenario,
@@ -59,6 +75,10 @@ const ACCOUNTS = {
   techlandier: {
     admin: 'inertia.demo42.techlandier.admin@yopmail.com',
     customer: 'inertia.demo42.techlandier.customer@yopmail.com',
+  },
+  kitchensink: {
+    admin: 'test@example.com',
+    customer: 'test@example.com',
   },
 };
 
@@ -96,6 +116,16 @@ const ROUTES = {
     { name: 'admin_catalog_html', path: '/admin/catalog', role: 'admin', html: true, weight: 10 },
     { name: 'account_json', path: '/account', role: 'customer', html: false, weight: 5 },
   ],
+  kitchensink: [
+    { name: 'dashboard_html', path: '/dashboard', role: 'admin', html: true, weight: 25 },
+    { name: 'contacts_html', path: '/contacts', role: 'admin', html: true, weight: 25 },
+    { name: 'organizations_html', path: '/organizations', role: 'admin', html: true, weight: 15 },
+    { name: 'dashboard_json', path: '/dashboard', role: 'admin', html: false, weight: 10 },
+    { name: 'contacts_json', path: '/contacts', role: 'admin', html: false, weight: 10 },
+    { name: 'deferred_props_html', path: '/features/data-loading/deferred-props', role: 'admin', html: true, weight: 5 },
+    { name: 'partial_reloads_html', path: '/features/data-loading/partial-reloads', role: 'admin', html: true, weight: 5 },
+    { name: 'server_cache_html', path: '/features/data-loading/server-cache', role: 'admin', html: true, weight: 5 },
+  ],
 }[APP];
 
 function decodePageJson(html) {
@@ -105,10 +135,29 @@ function decodePageJson(html) {
   return JSON.parse(match[1]);
 }
 
+function mergeCookies(existing, setCookies) {
+  const values = new Map();
+  for (const part of existing.split(';')) {
+    const at = part.indexOf('=');
+    if (at > 0) values.set(part.slice(0, at).trim(), part.slice(at + 1).trim());
+  }
+  for (const [name, entries] of Object.entries(setCookies || {})) {
+    if (entries && entries[0]) values.set(name, entries[0].value);
+  }
+  return [...values].map(([name, value]) => `${name}=${value}`).join('; ');
+}
+
+const LOGIN_LANDING = {
+  inkwell: '/posts',
+  carparker: '/lots',
+  techlandier: '/products',
+  kitchensink: '/dashboard',
+}[APP];
+
 function login(email) {
   // A k6 VU has one cookie jar; clear it so a second role's GET /login is not redirected.
   for (const url of BASE_URLS) http.cookieJar().clear(url);
-  const landing = http.get(`${baseUrl()}/login`, { headers: { Accept: 'text/html', 'User-Agent': UA } });
+  const landing = http.get(`${baseUrl()}/login`, { headers: { Accept: 'text/html', 'User-Agent': UA }, timeout: '30s' });
   if (landing.status !== 200) throw new Error(`GET /login returned ${landing.status}`);
   const page = decodePageJson(landing.body);
   const xsrfCookie = landing.cookies['XSRF-TOKEN'] && landing.cookies['XSRF-TOKEN'][0];
@@ -119,6 +168,7 @@ function login(email) {
     JSON.stringify({ email, password: PASSWORD, remember: true }),
     {
       redirects: 0,
+      timeout: '30s',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -131,16 +181,29 @@ function login(email) {
     }
   );
   if (res.status >= 400) throw new Error(`POST /login for ${email} returned ${res.status}`);
-  const cookies = Object.entries(res.cookies || {})
-    .map(([name, values]) => `${name}=${values[0].value}`)
-    .join('; ');
+  // Keep the anonymous antiforgery cookie issued by GET /login. The login POST only rotates
+  // XSRF-TOKEN and adds the auth cookie; without the original `.cpr.af` cookie the token cannot
+  // validate and every page load throws AntiforgeryValidationException.
+  let cookies = mergeCookies('', landing.cookies);
+  cookies = mergeCookies(cookies, res.cookies);
   if (!cookies) throw new Error(`Login for ${email} did not set a cookie`);
+
+  // The login POST rotates the antiforgery token: the anonymous token used above is no longer
+  // valid for the signed-in user. One page load issues the user-bound token; keep it so every
+  // later page load reuses a valid token instead of throwing AntiforgeryValidationException and
+  // writing a fresh Set-Cookie on every request.
+  const warm = http.get(`${baseUrl()}${LOGIN_LANDING}`, {
+    headers: { Accept: 'text/html', Cookie: cookies, 'User-Agent': UA },
+    timeout: '30s',
+  });
+  if (warm.status === 200) cookies = mergeCookies(cookies, warm.cookies);
   for (const url of BASE_URLS) http.cookieJar().clear(url);
   return { cookie: cookies, version: page.version };
 }
 
 function page(path, cookie, version) {
   const res = http.get(`${baseUrl()}${path}`, {
+    timeout: '30s',
     headers: { Accept: 'application/json', 'X-Inertia': 'true', 'X-Inertia-Version': version, Cookie: cookie, 'User-Agent': UA },
   });
   if (res.status !== 200) throw new Error(`GET ${path} returned ${res.status}`);
@@ -165,13 +228,15 @@ export function setup() {
     const bookings = page('/account/bookings', customer.cookie, customer.version);
     const bookingRows = Array.isArray(bookings.props.bookings) ? bookings.props.bookings : bookings.props.bookings?.data;
     ids.bookingId = bookingRows?.[0]?.id ?? '';
-  } else {
+  } else if (APP === 'techlandier') {
     const products = page('/products', customer.cookie, customer.version);
     ids.productSlug = products.props.products.data[0].slug;
     ids.productId = products.props.products.data[0].id;
     const orders = page('/account/orders', customer.cookie, customer.version);
     const orderRows = Array.isArray(orders.props.orders) ? orders.props.orders : orders.props.orders?.data;
     ids.orderNumber = orderRows?.[0]?.number ?? '';
+  } else if (APP !== 'kitchensink') {
+    throw new Error(`No id resolution for APP '${APP}'`);
   }
 
   const routes = [];
@@ -182,7 +247,7 @@ export function setup() {
     const headers = route.html
       ? { Accept: 'text/html', Cookie: account.cookie, 'User-Agent': UA }
       : { Accept: 'application/json', 'X-Inertia': 'true', 'X-Inertia-Version': account.version, Cookie: account.cookie, 'User-Agent': UA };
-    const probe = http.get(`${baseUrl()}${path}`, { headers });
+    const probe = http.get(`${baseUrl()}${path}`, { headers, timeout: '30s' });
     if (probe.status !== 200) continue;
     routes.push({ ...route, path, cookie: account.cookie, version: account.version });
   }
@@ -206,13 +271,14 @@ export default function (data) {
   const headers = route.html
     ? { Accept: 'text/html', Cookie: route.cookie, 'User-Agent': UA }
     : { Accept: 'application/json', 'X-Inertia': 'true', 'X-Inertia-Version': route.version, Cookie: route.cookie, 'User-Agent': UA };
-  const res = http.get(`${baseUrl()}${route.path}`, { headers, tags: { route: route.name, app: APP } });
+  const res = http.get(`${baseUrl()}${route.path}`, { headers, timeout: '30s', tags: { route: route.name, app: APP } });
   routeTrends[route.name].add(res.timings.duration);
   routeCounts[route.name].add(1);
   check(res, {
     [`${route.name} 200`]: (r) => r.status === 200,
     [`${route.name} has content`]: (r) => r.body && r.body.length > 500,
   });
+  if (THINK_TIME > 0) sleep(THINK_TIME);
 }
 
 export function handleSummary(data) {
@@ -223,8 +289,9 @@ export function handleSummary(data) {
     profile: PROFILE,
     authenticated: true,
     rpsTarget: PROFILE === 'rps' ? RPS : null,
-    vus: PROFILE === 'vus' ? VUS : null,
+    vus: PROFILE === 'vus' || PROFILE === 'ramp' ? VUS : null,
     duration: DURATION,
+    thinkTime: THINK_TIME,
     requests: metrics.http_reqs ? metrics.http_reqs.values.count : 0,
     iterations: metrics.iterations ? metrics.iterations.values.count : 0,
     droppedIterations: metrics.dropped_iterations ? metrics.dropped_iterations.values.count : 0,

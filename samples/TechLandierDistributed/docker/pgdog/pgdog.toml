@@ -1,8 +1,8 @@
 [general]
 host = "0.0.0.0"
 port = 6432
-default_pool_size = 20
-min_pool_size = 2
+default_pool_size = 80
+min_pool_size = 10
 pooler_mode = "transaction"
 load_balancing_strategy = "round_robin"
 read_write_split = "include_primary_if_replica_banned"

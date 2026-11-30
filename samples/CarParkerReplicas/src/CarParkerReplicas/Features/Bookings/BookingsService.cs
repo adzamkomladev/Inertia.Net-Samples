@@ -259,18 +259,22 @@ public sealed class BookingsService(
         var occurrenceIdsTask =
             confirmedIds.Length == 0
                 ? Task.FromResult(new List<Guid>())
-                : db
-                    .Occurrences.Distinct(o => o.Id, o => confirmedIds.Contains(o.ReservationId))
-                    .ToListAsync(ct);
+                : db.Occurrences.DistinctListAsync(
+                    o => o.Id,
+                    o => confirmedIds.Contains(o.ReservationId),
+                    ct
+                );
         var paidIn30DaysTask = db
             .Payments.Find(p =>
                 p.UserId == userId && p.Status == PaymentStatus.Paid && p.PaidAt >= now.AddDays(-30)
             )
             .Project(p => p.AmountCents)
             .ToListAsync(ct);
-        var allLotIdsTask = db
-            .Reservations.Distinct(r => r.LotId, r => r.UserId == userId)
-            .ToListAsync(ct);
+        var allLotIdsTask = db.Reservations.DistinctListAsync(
+            r => r.LotId,
+            r => r.UserId == userId,
+            ct
+        );
         var unreadTask = alerts.CountUnreadAsync(userId, ct);
         await Task.WhenAll(
             nextOccurrenceTask,

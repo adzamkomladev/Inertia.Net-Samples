@@ -316,12 +316,11 @@ public sealed class InsuranceService(
         if (active.Count == 0)
             return 0;
         var reservationIds = active.Select(p => p.ReservationId).ToArray();
-        var stillRunning = await db
-            .Occurrences.Distinct(
-                o => o.ReservationId,
-                o => reservationIds.Contains(o.ReservationId) && o.EndAtUtc > DateTime.UtcNow
-            )
-            .ToListAsync(ct);
+        var stillRunning = await db.Occurrences.DistinctListAsync(
+            o => o.ReservationId,
+            o => reservationIds.Contains(o.ReservationId) && o.EndAtUtc > DateTime.UtcNow,
+            ct
+        );
         var expiredIds = active
             .Where(p => !stillRunning.Contains(p.ReservationId))
             .Select(p => p.Id)

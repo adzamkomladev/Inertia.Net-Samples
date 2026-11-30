@@ -21,4 +21,4 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
     -h postgres-primary -U replicator -D "$PGDATA" -Fp -Xs -P -R
 fi
 
-exec docker-entrypoint.sh postgres
+exec docker-entrypoint.sh postgres -c max_connections=200

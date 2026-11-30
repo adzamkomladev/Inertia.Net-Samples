@@ -10,11 +10,13 @@
 //   PROFILE     rps (default) | vus | ramp
 //   RPS         iterations/second for the rps profile (default 100)
 //   VUS         virtual users for the vus/ramp profiles (default 16)
-//   DURATION    measured duration (default 60s)
+//   RAMP_SECONDS ramp-up duration for the ramp profile (default 10)
+//   THINK_TIME  seconds between iterations (default 0)
+//   DURATION    measured hold duration (default 60s)
 //   SUMMARY_PATH optional JSON output path
 
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 
 const BASE_URLS = (__ENV.BASE_URLS || __ENV.BASE_URL || 'http://127.0.0.1:5100')
@@ -28,8 +30,11 @@ const PROFILE = (__ENV.PROFILE || 'rps').toLowerCase();
 const RPS = Number(__ENV.RPS || 100);
 const VUS = Number(__ENV.VUS || 16);
 const START_VUS = Number(__ENV.START_VUS || 0);
-const RAMP_SECONDS = Number(__ENV.RAMP_SECONDS || 15);
+const RAMP_SECONDS = Number(__ENV.RAMP_SECONDS || 10);
 const DURATION = __ENV.DURATION || '60s';
+// Per-iteration pause. The historical saturation runs used 0; the VU matrix uses 0.5 s so each
+// virtual user behaves like a browsing user instead of a closed-loop request generator.
+const THINK_TIME = Number(__ENV.THINK_TIME || 0);
 
 const scenario = PROFILE === 'rps'
   ? {
@@ -50,7 +55,7 @@ const scenario = PROFILE === 'rps'
           stages: [
             { duration: `${RAMP_SECONDS}s`, target: VUS },
             { duration: DURATION, target: VUS },
-            { duration: '10s', target: 0 },
+            { duration: '5s', target: 0 },
           ],
           gracefulRampDown: '5s',
         },
@@ -110,7 +115,7 @@ function decodePageJson(html) {
 }
 
 function get(path, headers) {
-  return http.get(`${baseUrl()}${path}`, { headers, tags: { app: APP } });
+  return http.get(`${baseUrl()}${path}`, { headers, timeout: '30s', tags: { app: APP } });
 }
 
 export function setup() {
@@ -182,6 +187,7 @@ export default function (data) {
   const headers = route.html ? { Accept: 'text/html' } : inertiaHeaders(data.version, data.component, route.partial);
   const res = http.get(`${baseUrl()}${route.path}`, {
     headers,
+    timeout: '30s',
     tags: { route: route.name, app: APP },
   });
 
@@ -191,6 +197,7 @@ export default function (data) {
     [`${route.name} 200`]: (r) => r.status === 200,
     [`${route.name} has content`]: (r) => r.body && r.body.length > 500,
   });
+  if (THINK_TIME > 0) sleep(THINK_TIME);
 }
 
 export function handleSummary(data) {
@@ -202,6 +209,7 @@ export function handleSummary(data) {
     rpsTarget: PROFILE === 'rps' ? RPS : null,
     vus: PROFILE === 'vus' || PROFILE === 'ramp' ? VUS : null,
     duration: DURATION,
+    thinkTime: THINK_TIME,
     requests: metrics.http_reqs ? metrics.http_reqs.values.count : 0,
     iterations: metrics.iterations ? metrics.iterations.values.count : 0,
     droppedIterations: metrics.dropped_iterations ? metrics.dropped_iterations.values.count : 0,

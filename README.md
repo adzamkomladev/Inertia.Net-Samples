@@ -73,6 +73,7 @@ omit `--volumes` to preserve data.
 - [Inertia.Net 1.2.0 upgrade baseline](docs/INERTIA_1_2_UPGRADE.md)
 - [Inertia.Net 1.1.0 upgrade measurements](docs/INERTIA_1_1_UPGRADE.md)
 - [Memory at rest and database performance research](docs/MEMORY_AND_DB_RESEARCH.md)
+- [VU-matrix load test: 10-500 VUs on all six samples](docs/LOAD_TEST_VU_MATRIX_2026_11_30.md)
 - [Performance optimization results](docs/PERFORMANCE_OPTIMIZATION_RESULTS.md)
 - [Performance playbook adoption](docs/PERFORMANCE_PLAYBOOK_ADOPTION.md)
 - [Native AOT compatibility experiment](docs/NATIVE_AOT_2026_10_22.md)

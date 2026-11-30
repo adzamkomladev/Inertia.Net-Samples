@@ -104,9 +104,11 @@ public sealed class LotsService(AppDb db)
         if (Enum.TryParse<SpotType>(type, ignoreCase: true, out var wanted))
             filter &= Builders<Lot>.Filter.In(
                 l => l.Id,
-                await db
-                    .Spots.Distinct(s => s.LotId, s => s.Active && s.Type == wanted)
-                    .ToListAsync(ct)
+                await db.Spots.DistinctListAsync(
+                    s => s.LotId,
+                    s => s.Active && s.Type == wanted,
+                    ct
+                )
             );
 
         if (sort == "occupancy")

@@ -120,12 +120,15 @@ The app pools its DbContexts (`AddPooledDbContextFactory`) on one Npgsql pool, a
 connections to the same database. Size the pool against the database's `max_connections`, not against the app alone:
 sum the app pool, the Runwick worker connections, any health-check and migration connections, then leave headroom.
 Npgsql defaults `Max Pool Size` to 100, which is plenty for one app instance but already a quarter of Postgres's
-default `max_connections` (100); on a small database instance set both explicitly, for example:
+default `max_connections` (100). The pool is updateable without rewriting the URL:
 
 ```
-DATABASE_URL="...&Maximum Pool Size=50"          # app pool (the busiest test peaked well below it)
-postgres -c max_connections=150                  # 50 app + JOBS_CONCURRENCY worker + health/migrations + headroom
+DATABASE_POOL_SIZE=100                           # app pool per process
+postgres -c max_connections=200                  # app + Runwick worker + health/migrations + headroom
 ```
+
+`DATABASE_POOL_SIZE` overrides a `Maximum Pool Size` query parameter. On a smaller database, lower the pool and
+`max_connections` together; size the cap from the peak in-use count plus headroom, not the average.
 
 The `views` beacon and the other GET pages hold a connection only for the query's duration; parallel deferred and
 parallel loaders each take one briefly, so a page's peak is the number of loaders running at once, not the pool size.

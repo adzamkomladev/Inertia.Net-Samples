@@ -142,6 +142,19 @@ python benchmarks/replica-comparison/summarize.py > benchmarks/replica-compariso
 HAProxy. Publish the artifacts into `benchmarks/artifacts/perf/` first, as described in the report's reproduce
 section. Run one variant at a time.
 
+## VU-matrix harness
+
+The newer [`vu-matrix/`](vu-matrix/README.md) harness runs every sample at 10, 50, 100, 200 and
+500 virtual users with a 60 s hold, a 0.5 s think time and a 10 s ramp, and records exact
+per-request percentiles plus 500 ms process and database counters. Its report is
+[`docs/LOAD_TEST_VU_MATRIX_2026_11_30.md`](../docs/LOAD_TEST_VU_MATRIX_2026_11_30.md).
+
+```powershell
+pwsh benchmarks/vu-matrix/publish-all.ps1
+pwsh benchmarks/vu-matrix/run.ps1 -Sample inkwell -Workloads both
+python benchmarks/vu-matrix/summarize.py
+```
+
 ## Notes
 
 - The suite targets a local demo database. It does not seed; seeding is a one-time sample step

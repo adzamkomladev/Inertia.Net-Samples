@@ -112,8 +112,8 @@ Baseline `pgdog.toml` used by the sample:
 [general]
 host = "0.0.0.0"
 port = 6432
-default_pool_size = 20
-min_pool_size = 2
+default_pool_size = 80
+min_pool_size = 10
 pooler_mode = "transaction"
 load_balancing_strategy = "round_robin"
 read_write_split = "include_primary_if_replica_banned"
@@ -178,8 +178,8 @@ role explicitly.
 Use two Npgsql connection strings, both pointing at PgDog:
 
 ```text
-DATABASE_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=primary;Maximum Pool Size=10
-DATABASE_READ_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=replica;Maximum Pool Size=10
+DATABASE_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=primary;Maximum Pool Size=50
+DATABASE_READ_URL=Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=...;Options=-c pgdog.role=replica;Maximum Pool Size=50
 DATABASE_MIGRATE_URL=Host=postgres-primary;Port=5432;Database=techlandier;Username=techlandier;Password=...
 ```
 
@@ -239,8 +239,8 @@ syntax that has not been tested with the pinned version.
 
 PgDog multiplexes app connections, so the database no longer needs one backend per Npgsql pool slot.
 
-- `default_pool_size = 20`, `min_pool_size = 2` in the local sample.
-- Npgsql `Maximum Pool Size=10` per app/worker/realtime process is enough because PgDog queues/checkouts
+- `default_pool_size = 80`, `min_pool_size = 10` in the local sample.
+- Npgsql `Maximum Pool Size=50` per app/worker/realtime process is enough because PgDog queues/checkouts
   transactions rather than pinning a backend per client.
 - Keep `default_pool_size * 3 servers` below PostgreSQL `max_connections`, with headroom for migrations, admin
   access and maintenance.

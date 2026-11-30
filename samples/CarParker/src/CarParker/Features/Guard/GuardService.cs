@@ -442,12 +442,11 @@ public sealed class GuardService(
 
         var occurrenceIds = overdue.Select(o => o.Id).ToArray();
         var withSession = (
-            await db
-                .ParkingSessions.Distinct(
-                    s => s.OccurrenceId,
-                    s => occurrenceIds.Contains(s.OccurrenceId)
-                )
-                .ToListAsync(ct)
+            await db.ParkingSessions.DistinctListAsync(
+                s => s.OccurrenceId,
+                s => occurrenceIds.Contains(s.OccurrenceId),
+                ct
+            )
         ).ToHashSet();
         var reservationIds = overdue.Select(o => o.ReservationId).Distinct().ToArray();
         var reservations = (
@@ -566,12 +565,11 @@ public sealed class GuardService(
         // A bay stays Booked while any confirmed reservation (including a later window of the no-show's own) has a window ahead.
         var spotIds = won.Select(o => reservations[o.ReservationId].SpotId).Distinct().ToArray();
         var held = await db.HeldSpotIdsAsync(spotIds, now, ct);
-        var parked = await db
-            .ParkingSessions.Distinct(
-                s => s.SpotId,
-                s => spotIds.Contains(s.SpotId) && s.Status == SessionStatus.InProgress
-            )
-            .ToListAsync(ct);
+        var parked = await db.ParkingSessions.DistinctListAsync(
+            s => s.SpotId,
+            s => spotIds.Contains(s.SpotId) && s.Status == SessionStatus.InProgress,
+            ct
+        );
         var released = spotIds.Except(held).Except(parked).ToArray();
         await db.Spots.UpdateManyAsync(
             s => released.Contains(s.Id) && s.State == SpotState.Booked,

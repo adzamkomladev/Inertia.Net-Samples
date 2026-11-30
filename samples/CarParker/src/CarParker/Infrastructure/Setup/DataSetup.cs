@@ -24,7 +24,13 @@ public static class DataSetup
             config["DATABASE_URL"]
             ?? config.GetConnectionString("Default")
             ?? throw new InvalidOperationException("DATABASE_URL must be configured.");
-        builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoUrl));
+        var mongoSettings = MongoClientSettings.FromConnectionString(mongoUrl);
+        // The driver default is 100 pooled connections and a blocking wait for a free one.
+        // Keep enough headroom for the request fan-out, and treat the pool as a latency control
+        // rather than a hard ceiling.
+        mongoSettings.MaxConnectionPoolSize = config.GetValue("Mongo:MaxConnectionPoolSize", 300);
+        mongoSettings.MinConnectionPoolSize = config.GetValue("Mongo:MinConnectionPoolSize", 10);
+        builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoSettings));
         builder.Services.AddSingleton<AppDb>();
         builder
             .Services.AddDataProtection()

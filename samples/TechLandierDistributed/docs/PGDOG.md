@@ -77,8 +77,8 @@ retention; the container restart policy retries a clean base backup. For a quiet
 Npgsql example:
 
 ```text
-Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=primary;Maximum Pool Size=10
-Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=replica;Maximum Pool Size=5
+Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=primary;Maximum Pool Size=50
+Host=pgdog;Port=6432;Database=techlandier;Username=techlandier;Password=…;Options=-c pgdog.role=replica;Maximum Pool Size=25
 ```
 
 PgDog's conservative strategy sends manual transactions to the primary; read-only transactions may
