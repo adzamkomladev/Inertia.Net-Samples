@@ -48,8 +48,8 @@ The existing CarParker boundaries are already multi-process safe:
 | Concern | Mechanism |
 |---|---|
 | Bookings, payments, refunds | Mongo conditional updates and `WithTransactionAsync`; `w=majority` |
-| Durable jobs | Runwick on shared PostgreSQL: atomic claims, at-least-once delivery; idempotent handlers |
-| Cron | Runwick schedules in the dedicated PostgreSQL store; atomic materialization lets every replica schedule |
+| Durable jobs | Runwick on a dedicated Redis: atomic claims, at-least-once delivery; idempotent handlers |
+| Cron | Runwick schedules in the dedicated Redis store; atomic materialization lets every replica schedule |
 | Realtime delivery | `RealtimeEvents` enqueues `RealtimePush`; workers publish through the Redis SignalR backplane |
 | Auth/antiforgery/state | Shared Data Protection key ring in Redis; scoped cookie names |
 | Rate limits | Redis fixed-window counters shared by all replicas |
@@ -92,7 +92,7 @@ with overlapping cookie names; this sample uses `.cpr.auth`, `.cpr.af`, `.cpr.st
   (`server-template app 1-10 app:8080`).
 - Keep at least one replica with `JOBS_ENABLED=true`. Disabling jobs on every replica leaves queued realtime
   pushes and emails undelivered.
-- Every replica may run cron because Runwick materializes schedule occurrences atomically in its own PostgreSQL
+- Every replica may run cron because Runwick materializes schedule occurrences atomically in its own Redis
   store. If the duplicate scheduler work is noisy, set `CRON_ENABLED=false` on web replicas and run a dedicated
   app-shaped cron process. The sample keeps cron on every replica to demonstrate the safe default.
 - Each app replica runs its own Node SSR process on loopback `13714`. SSR CPU scales with app replicas. The shared

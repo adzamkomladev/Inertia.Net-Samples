@@ -61,7 +61,7 @@ required behavior: the initializer must not create a file key ring that app repl
 |---|---|---|
 | `APP_BASE_URL` | `https://park.example.com` | Required outside Development. Used in email links. |
 | `ANALYTICS_SALT` | 64 random hex chars | Required. `openssl rand -hex 32`; keep it stable. |
-| `DATABASE_URL` | `mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0&w=majority&maxPoolSize=50` | Multi-node URL: do not add `directConnection=true`. |
+| `DATABASE_URL` | `mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0&w=majority&maxPoolSize=200` | Multi-node URL: do not add `directConnection=true`. |
 | `DATABASE_NAME` | `carparker_replicas` | Same in every process. |
 | `MONGO_MODE` | `replica` | `single` is allowed for a standalone image-only deployment. |
 | `REDIS_URL` | `redis://redis:6379/0` | Required when `Replicas:Enabled=true`. Supports `rediss://`, auth and DB path. |
@@ -77,10 +77,10 @@ required behavior: the initializer must not create a file key ring that app repl
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET` | | `docker/s3/` has policies and CORS. Use a bucket or key prefix dedicated to this sample. |
 | `EMAIL_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | | Maileroo. Required in production (sending throws without a key). |
 | `TRUSTED_PROXY_NETWORKS` | private CIDRs | Default covers Docker networks. |
-| `JOBS_CONCURRENCY` | `4` | Maximum concurrency of each Runwick `mail` and `events` pool per process (each scales from 1); size against provider and PostgreSQL capacity. |
+| `JOBS_CONCURRENCY` | `4` | Maximum concurrency of each Runwick `mail` and `events` pool per process (each scales from 1); size against provider and Redis capacity. |
 | `JOBS_ENABLED` | `true` | Runs the Runwick worker in this process. Do not set false everywhere; email, realtime and cleanup jobs are queued. |
 | `CRON_ENABLED` | `true` | Runs the Runwick scheduler in this process. Materialization is atomic, so every replica may schedule; a production option is cron on one role only. |
-| `RUNWICK_DATABASE_URL` | `Host=runwick-db;Port=5432;Database=carparker_runwick;...;Maximum Pool Size=30` | Required. PostgreSQL store for every job and schedule; `Maximum Pool Size` bounds each replica's pool (see Connection pools). |
+| `RUNWICK_REDIS_URL` | `redis://runwick-redis:6379` | Required. Dedicated Redis store for every job and schedule. It must run `appendfsync always` (or set `Runwick:Persistence=AofEverySecond`) and `maxmemory-policy noeviction`; never point it at the shared cache Redis. |
 | `RUNWICK_ADMIN_USERNAME`, `RUNWICK_ADMIN_PASSWORD` | | Required outside Development: the host refuses to start with the sample `Admin` / `Admin@12345` dashboard login. Compose requires them. |
 | `RUNWICK_DEMO_ENABLED` | `false` (`true` in Development) | Registers the demo sleep queues and pools and the admin-only `/demo/jobs` endpoints. |
 | `APP_REPLICAS` | `3` | Compose scaling convenience, not read by the app. |
@@ -123,11 +123,9 @@ cache if needed. Deploy job-compatible code in an order that lets old and new re
 
 ## Connection pools
 
-MongoDB's driver defaults to 100 connections per process. The Compose URL uses `maxPoolSize=50`; with three app
+MongoDB's driver defaults to 100 connections per process; a smaller pool answers 500 (wait queue full) under load instead of queueing, so the app defaults to 200. The Compose URL uses `maxPoolSize=200`; with three app
 replicas that is 150 connections plus the initializer. Measure `serverStatus().connections` and lower the pool
-before adding replicas. Runwick's PostgreSQL store is capped the same way: the Compose connection string sets
-`Maximum Pool Size=30` per replica (90 across three) and the Compose `runwick-db` starts with
-`max_connections=150`. Measure `pg_stat_activity` and lower the pool before adding replicas. Redis connections
+before adding replicas. Runwick's Redis store multiplexes over a few connections per replica, so there is no pool to size. Redis connections
 are separate per replica (multiplexer + SignalR backplane); use a managed plan that supports the total client
 count, or add a Redis proxy.
 
@@ -196,8 +194,8 @@ key prefix (Redis ACL patterns can restrict `~CarParkerReplicas:*`).
 ## Worker capacity
 
 All background work (email, realtime pushes, asset cleanup and the wall-clock schedules) runs on Runwick against the
-shared `runwick-db` PostgreSQL store; there is no Mongo job queue any more. **Topology:** every replica runs a worker
-and the scheduler by default. That is safe because job claims and schedule materialization are atomic in PostgreSQL:
+dedicated `runwick-redis` store; there is no Mongo job queue any more. **Topology:** every replica runs a worker
+and the scheduler by default. That is safe because job claims and schedule materialization are atomic in Redis (Lua scripts):
 each job and each cron occurrence executes on exactly one process cluster-wide, whichever replica wins the claim.
 To pin the work to one process instead, set `JOBS_ENABLED=false` and `CRON_ENABLED=false` on the web replicas and keep
 `true` on one dedicated worker (web replicas still dispatch durably). Never set `JOBS_ENABLED=false` everywhere:
@@ -205,7 +203,7 @@ pending jobs stay durable but nothing delivers them. A service commits its Mongo
 right after, because Runwick cannot join a MongoDB transaction: a crash in that window loses the job, never the write.
 Delivery is at least once: uniqueness keys and unique alert source keys stop duplicate jobs and alerts, but a worker that dies after a mail was accepted and before Runwick records success can send that mail again; size `JOBS_CONCURRENCY`
 and each job's execution timeout against that. The retired Mongo `jobs` collection is dropped at startup only when it
-holds no Pending or Running rows; otherwise it is kept and a warning logs the count. Back up `runwick-db` with the rest
+holds no Pending or Running rows; otherwise it is kept and a warning logs the count. Back up `runwick-redis` (its AOF) with the rest
 of the data. The Runwick dashboard is at `/runwick`; the sample `Admin` / `Admin@12345` login works in Development only
 and startup fails elsewhere until `RUNWICK_ADMIN_USERNAME` / `RUNWICK_ADMIN_PASSWORD` are set.
 

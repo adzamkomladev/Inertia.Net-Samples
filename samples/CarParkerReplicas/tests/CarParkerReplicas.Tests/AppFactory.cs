@@ -3,10 +3,12 @@ using System.Net.Http.Json;
 using CarParker.Data;
 using CarParker.Features.Bookings;
 using CarParker.Features.Lots;
+using CarParker.Infrastructure;
 using Inertia.Net.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Runwick;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
@@ -50,91 +52,68 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("Replicas:Enabled", "false");
         builder.UseSetting("REDIS_URL", "");
         builder.UseSetting("Redis:Url", "");
-        // Runwick keeps every job in PostgreSQL. Each fixture gets its own database so one fixture's worker never claims
+        // Runwick keeps every job in Redis. Each fixture gets its own Runwick application so one fixture's worker never claims
         // another fixture's jobs (handlers read that fixture's own Mongo database).
-        builder.UseSetting("RUNWICK_DATABASE_URL", RunwickConnection);
+        RedisStore.Value.GetAwaiter().GetResult();
+        builder.UseSetting("RUNWICK_REDIS_URL", RunwickRedis);
+        builder.UseSetting("Runwick:Persistence", "AofEverySecond");
+        builder.UseSetting("Runwick:Application", RunwickApplication);
         builder.UseSetting("RUNWICK_ADMIN_USERNAME", "runwick-test");
         builder.UseSetting("RUNWICK_ADMIN_PASSWORD", "runwick-test-password");
     }
 
-    /// Admin connection to a disposable PostgreSQL server (INERTIA_TEST_POSTGRES) used only to create and drop per-fixture databases.
-    internal static string PostgresAdmin =>
-        Environment.GetEnvironmentVariable("INERTIA_TEST_POSTGRES")
-        ?? "Host=localhost;Port=5446;Username=postgres;Password=test;Database=postgres";
+    static readonly Lazy<Task> RedisStore = new(async () =>
+        await Runwick.RunwickRedisMigrations.MigrateAsync(
+            RunwickRedis,
+            new Runwick.RedisOptions { Persistence = Runwick.RedisPersistence.AofEverySecond },
+            default
+        )
+    );
 
-    readonly string _runwickDatabase = "carparker_runwick_test_" + Guid.NewGuid().ToString("N");
-    string? _runwickConnection;
+    /// Runwick's own disposable Redis (INERTIA_TEST_REDIS): started with appendfsync everysec, noeviction and aof-load-truncated no.
+    internal static string RunwickRedis =>
+        Environment.GetEnvironmentVariable("INERTIA_TEST_REDIS") ?? "localhost:6391";
 
-    /// <summary>Runwick's PostgreSQL store for this fixture (jobs, payloads); created on first use.</summary>
-    string RunwickConnection => _runwickConnection ??= CreateRunwickDatabase();
+    string RunwickApplication => "carparker-test-" + _databaseName[^12..];
 
-    string CreateRunwickDatabase()
+    static readonly Lazy<StackExchange.Redis.ConnectionMultiplexer> RedisMux = new(() =>
+        StackExchange.Redis.ConnectionMultiplexer.Connect(RunwickRedis)
+    );
+
+    /// Every job of this fixture's Runwick application as (name, state, payload). Reads Runwick's Redis layout directly
+    /// (`rw:{hex(application)}:job:<id>` hash with name/state, `...:pay:<id>` JSON payload): a test-only coupling to 0.1.5, since
+    /// the store has no public query API that returns payloads.
+    async Task<List<(string Name, string State, string Payload)>> RunwickJobsAsync()
     {
-        using (var admin = new Npgsql.NpgsqlConnection(PostgresAdmin))
-        {
-            admin.Open();
-            using var create = admin.CreateCommand();
-            create.CommandText = $"CREATE DATABASE \"{_runwickDatabase}\"";
-            create.ExecuteNonQuery();
-        }
-        return new Npgsql.NpgsqlConnectionStringBuilder(PostgresAdmin)
-        {
-            Database = _runwickDatabase,
-            Pooling = false,
-        }.ConnectionString;
+        var mux = RedisMux.Value;
+        var db = mux.GetDatabase();
+        var prefix = $"rw:{{{Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(RunwickApplication)).ToLowerInvariant()}}}";
+        var jobs = new List<(string, string, string)>();
+        foreach (var endpoint in mux.GetEndPoints())
+            foreach (var key in mux.GetServer(endpoint).Keys(pattern: prefix + ":job:*"))
+            {
+                var id = key.ToString()[(prefix.Length + 5)..];
+                if (id.Contains(':'))
+                    continue;
+                var fields = await db.HashGetAsync(key, ["name", "state"]);
+                var payload = await db.StringGetAsync($"{prefix}:pay:{id}");
+                jobs.Add((fields[0].ToString(), fields[1].ToString(), payload.ToString()));
+            }
+        return jobs;
     }
 
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (!disposing || _runwickConnection is null)
-            return;
-        try
-        {
-            Npgsql.NpgsqlConnection.ClearAllPools();
-            using var admin = new Npgsql.NpgsqlConnection(PostgresAdmin);
-            admin.Open();
-            using var drop = admin.CreateCommand();
-            drop.CommandText = $"DROP DATABASE IF EXISTS \"{_runwickDatabase}\" WITH (FORCE)";
-            drop.ExecuteNonQuery();
-        }
-        catch (Npgsql.NpgsqlException)
-        {
-            // Best effort: a leftover test database is harmless.
-        }
-    }
+    /// <summary>Payload text of every job of this name.</summary>
+    public async Task<List<string>> RunwickPayloadsAsync(string jobName) =>
+        (await RunwickJobsAsync()).Where(j => j.Name == jobName).Select(j => j.Payload).ToList();
 
-    /// <summary>The newest Runwick job of this name whose payload contains <paramref name="needle"/>: its state, or null when none exists.</summary>
-    public async Task<string?> RunwickJobStateAsync(string jobName, string needle)
-    {
-        await using var connection = new Npgsql.NpgsqlConnection(RunwickConnection);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT j.state FROM runwick.jobs j JOIN runwick.job_payloads p ON p.application = j.application AND p.job_id = j.job_id "
-            + "WHERE j.job_name = @name AND position(@needle in convert_from(p.payload_utf8, 'UTF8')) > 0 ORDER BY j.created_at DESC LIMIT 1";
-        command.Parameters.AddWithValue("name", jobName);
-        command.Parameters.AddWithValue("needle", needle);
-        return await command.ExecuteScalarAsync() as string;
-    }
+    /// <summary>State of the newest job of this name whose payload contains <paramref name="needle"/>; null when none exists.</summary>
+    public async Task<string?> RunwickJobStateAsync(string jobName, string needle) =>
+        (await RunwickJobsAsync())
+            .Where(j => j.Name == jobName && j.Payload.Contains(needle, StringComparison.OrdinalIgnoreCase))
+            .Select(j => j.State)
+            .LastOrDefault();
 
-    /// <summary>Payload text of every Runwick job with this name.</summary>
-    public async Task<List<string>> RunwickPayloadsAsync(string jobName)
-    {
-        await using var connection = new Npgsql.NpgsqlConnection(RunwickConnection);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText =
-            "SELECT convert_from(p.payload_utf8, 'UTF8') FROM runwick.jobs j JOIN runwick.job_payloads p ON p.application = j.application AND p.job_id = j.job_id WHERE j.job_name = @name";
-        command.Parameters.AddWithValue("name", jobName);
-        var payloads = new List<string>();
-        await using var reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-            payloads.Add(reader.GetString(0));
-        return payloads;
-    }
-
-    /// <summary>Waits until the job reaches <c>succeeded</c> (or the timeout passes) and returns its last seen state.</summary>
+    /// <summary>Waits until the job completes (or the timeout passes) and returns its last seen state.</summary>
     public async Task<string?> WaitForJobAsync(string jobName, string needle, int seconds = 15)
     {
         var deadline = DateTime.UtcNow.AddSeconds(seconds);
@@ -312,10 +291,15 @@ public class AppFactory : WebApplicationFactory<Program>
             .ToArray();
     }
 
-    public async Task<T> QueryAsync<T>(Func<AppDb, Task<T>> query)
+    /// Direct database access for tests. A write made here bypasses the app's own invalidation points, so the cached pages
+    /// (account, bookings, lots, admin overview) are dropped afterwards, as if every tag had been removed.
+    public async Task<T> QueryAsync<T>(Func<AppDb, Task<T>> query, bool dropPageCache = true)
     {
         await using var scope = Services.CreateAsyncScope();
-        return await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        var result = await query(scope.ServiceProvider.GetRequiredService<AppDb>());
+        if (dropPageCache)
+            await scope.ServiceProvider.GetRequiredService<IInertiaCache>().ClearPropsAsync();
+        return result;
     }
 
     // ---------- customer booking helpers (the write paths the domain tests lean on) ----------

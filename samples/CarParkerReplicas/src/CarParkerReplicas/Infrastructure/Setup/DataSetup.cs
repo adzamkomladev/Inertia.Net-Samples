@@ -27,11 +27,19 @@ public static class DataSetup
             ?? config.GetConnectionString("Default")
             ?? throw new InvalidOperationException("DATABASE_URL must be configured.");
         var mongoSettings = MongoClientSettings.FromConnectionString(mongoUrl);
-        // The driver default is 100 pooled connections and a blocking wait for a free one.
-        // Keep enough headroom for the request fan-out, and treat the pool as a latency control
-        // rather than a hard ceiling.
-        mongoSettings.MaxConnectionPoolSize = config.GetValue("Mongo:MaxConnectionPoolSize", 300);
+        // Pool sizing follows MongoDB's connection-pool tuning guide: maxPoolSize in DATABASE_URL wins unless
+        // Mongo:MaxConnectionPoolSize is set explicitly, and the default is 200 per process. Smaller pools fail instead of queueing: the wait queue is
+        // 5x the pool, and a 100 pool answered 500 (MongoWaitQueueFullException) at 500+ VUs; 3 x 300 oversubscribed a small mongod.
+        // MaxConnecting (driver default 2) caps concurrent connection establishment, so a burst ramps the pool instead of
+        // storming mongod; MinConnectionPoolSize pre-warms it.
+        mongoSettings.MaxConnectionPoolSize = config.GetValue(
+            "Mongo:MaxConnectionPoolSize",
+            mongoUrl.Contains("maxPoolSize=", StringComparison.OrdinalIgnoreCase)
+                ? mongoSettings.MaxConnectionPoolSize
+                : 200
+        );
         mongoSettings.MinConnectionPoolSize = config.GetValue("Mongo:MinConnectionPoolSize", 10);
+        mongoSettings.MaxConnecting = config.GetValue("Mongo:MaxConnecting", 4);
         builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongoSettings));
         builder.Services.AddSingleton<AppDb>();
 

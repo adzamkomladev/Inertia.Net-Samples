@@ -18,8 +18,19 @@ public static class Lots
         app.MapGet("/policies", () => Render(new AboutPage("policies"))).WithName("pages.policies");
     }
 
-    static async Task<IResult> HomeAsync(LotsService lots, CancellationToken ct) =>
-        Render(new HomePage(await lots.CardsAsync(await lots.ActiveAsync(ct), ct)));
+    /// <summary>Lot cards read the lots and a spot aggregate, the same for everyone: cached ten seconds and dropped by lot, booking
+    /// and check-in activity (<see cref="PageCache.LotsTag"/>).</summary>
+    static IResult HomeAsync(LotsService lots)
+    {
+        async Task<LotCard[]> Load(CancellationToken ct) =>
+            await lots.CardsAsync(await lots.ActiveAsync(ct), ct);
+        return Render(
+            new HomePage(
+                Prop<LotCard[]>(Load)
+                    .Cache("lots:home", PageCache.FreshFor, PageCache.StaleFor, [PageCache.LotsTag])
+            )
+        );
+    }
 
     // q/type/maxPrice/sort carry through the Scroll partial reloads.
     static async Task<IResult> IndexAsync(
@@ -41,46 +52,46 @@ public static class Lots
         long? maxPrice = null,
         string? sort = null,
         PageRequest? page = null
-    ) =>
-        Render(
-            new LotsIndexPage(
-                Scroll(
-                    await lots.QueryPageAsync(
-                        q,
-                        type,
-                        maxPrice,
-                        sort,
-                        (page ?? new PageRequest()) with
-                        {
-                            PerPage = LotsService.PageSize,
-                        },
-                        ct
-                    ),
-                    "data"
-                ),
-                new LotsFilter(q ?? "", type ?? "", maxPrice, sort ?? "name")
-            )
-        );
+    )
+    {
+        var request = (page ?? new PageRequest()) with { PerPage = LotsService.PageSize };
+        async Task<Page<LotCard>> Load(CancellationToken ct) =>
+            await lots.QueryPageAsync(q, type, maxPrice, sort, request, ct);
+        // The key carries every input; a text search is the long tail, so only filter-free and plain-filter views are cached.
+        var key = $"lots:index:{q}:{type}:{maxPrice}:{sort}:{request.Page}";
+        var prop = Scroll(Load, "data");
+        if (string.IsNullOrWhiteSpace(q))
+            prop = prop.Cache(key, PageCache.FreshFor, PageCache.StaleFor, [PageCache.LotsTag]);
+        return Render(new LotsIndexPage(prop, new LotsFilter(q ?? "", type ?? "", maxPrice, sort ?? "name")));
+    }
 
+    /// <summary>The lot is read on every request (it carries the tariff and 404s an unknown id); the spot grid, the card built from it
+    /// and the availability calendar are the heavy part and are cached together (dropped by lot, booking and check-in activity).</summary>
     static async Task<IResult> ShowAsync(Guid id, LotsService lots, CancellationToken ct)
     {
-        var lotTask = lots.FindActiveAsync(id, ct);
-        var spotsTask = lots.SpotsAsync(id, ct);
-        await Task.WhenAll(lotTask, spotsTask);
-        var lot = await lotTask;
+        var lot = await lots.FindActiveAsync(id, ct);
         if (lot is null)
             return HttpExtensions.NotFoundPage();
-        var spots = await spotsTask;
-        var card = LotsService.CardFromSpots(lot, spots);
+        var shared = new Shared<LotsService, LotShowData>(
+            async (service, token) =>
+            {
+                var spots = await service.SpotsAsync(id, token);
+                var card = LotsService.CardFromSpots(lot, spots);
+                return new LotShowData(card, spots, LotsUtils.Availability(card.Spots, card.Free, lot.TimeZoneId));
+            }
+        );
+        var key = $"lots:show:{id}";
         return Render(
             new LotShowPage(
-                card,
-                spots,
+                shared.Part(d => d.Card, $"{key}:card", PageCache.FreshFor, PageCache.StaleFor, PageCache.LotsTag),
+                shared.Part(d => d.Spots, $"{key}:spots", PageCache.FreshFor, PageCache.StaleFor, PageCache.LotsTag),
                 LotsMappers.TariffOf(lot),
-                LotsUtils.Availability(card.Spots, card.Free, lot.TimeZoneId)
+                shared.Part(d => d.Calendar, $"{key}:calendar", PageCache.FreshFor, PageCache.StaleFor, PageCache.LotsTag)
             )
         );
     }
+
+    sealed record LotShowData(LotCard Card, SpotView[] Spots, DayAvailability[] Calendar);
 
     /// <summary>The booking page. The window query (the same lot-local fields the booking POST takes) turns the bay map
     /// into availability for that window; the page sends it on a debounced partial reload of `spots` + `spotsWindow`.</summary>

@@ -154,7 +154,7 @@ public static class EnvironmentAliases
                 ("CACHE_MAX_ENTRY_BYTES", "Cache:MaxEntryBytes"),
                 ("AUTH_SECURE_COOKIES", "Auth:SecureCookies"),
                 ("DATABASE_INITIALIZE_ON_STARTUP", "Database:InitializeOnStartup"),
-                ("RUNWICK_DATABASE_URL", "Runwick:DatabaseUrl"),
+                ("RUNWICK_REDIS_URL", "Runwick:RedisUrl"),
                 ("RUNWICK_ENABLED", "Runwick:Enabled"),
                 ("RUNWICK_ADMIN_USERNAME", "Runwick:Management:Username"),
                 ("RUNWICK_ADMIN_PASSWORD", "Runwick:Management:Password"),

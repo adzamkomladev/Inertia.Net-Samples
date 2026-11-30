@@ -1,15 +1,10 @@
-using Npgsql;
-using Runwick.Postgres.Migrations;
+using Runwick;
 
 namespace CarParker.Infrastructure.Setup;
 
-/// <summary>
-/// Applies Runwick's PostgreSQL schema before the host starts and raises the scheduler capability once.
-/// Runwick runs every background job: emails, realtime pushes, asset cleanup and the wall-clock schedules.
-/// Workers on every replica claim jobs from the shared PostgreSQL store, so no replica needs to be special.
-/// </summary>
 public static class RunwickBootstrap
 {
+    /// <summary>Prepares Runwick's Redis store (run by --initialize before the replicas start) and raises the scheduler capability.</summary>
     public static async Task PrepareAsync(
         IConfiguration config,
         ILogger logger,
@@ -20,47 +15,38 @@ public static class RunwickBootstrap
             return;
 
         var connectionString = RunwickSetup.ConnectionString(config);
-        var migration = await RunwickPostgresMigrations.MigrateAsync(connectionString, ct);
-        logger.LogInformation(
-            "Runwick PostgreSQL store ready: schema revision {SchemaRevision}, phases [{Phases}]",
-            migration.SchemaRevision,
-            string.Join(", ", migration.AppliedPhases)
-        );
+        var options = new RedisOptions { Persistence = RunwickSetup.Persistence(config) };
+        var migration = await RunwickRedisMigrations.MigrateAsync(connectionString, options, ct);
+        logger.LogInformation("Runwick Redis store ready: {Migration}", migration);
 
         if (!config.GetValue("Cron:Enabled", true))
             return;
 
-        await EnsureApplicationRowAsync(connectionString, ct);
-        var changes = await RunwickPostgresMigrations.ActivateCapabilityAsync(
+        // Redis registers an application on its first start, and the scheduler capability can only be raised after that
+        // (the PostgreSQL store let us insert the row directly). A throwaway host does the registration, then stops.
+        var registration = Host.CreateApplicationBuilder();
+        registration.Logging.ClearProviders();
+        registration.Services.AddRunwick(r =>
+            r.Application(RunwickSetup.Application(config)).UseRedis(connectionString, o => o.Persistence = options.Persistence)
+        );
+        using (var host = registration.Build())
+        {
+            await host.StartAsync(ct);
+            await host.StopAsync(ct);
+        }
+
+        var changes = await RunwickRedisMigrations.ActivateCapabilityAsync(
             connectionString,
-            RunwickSetup.ApplicationName,
+            RunwickSetup.Application(config),
             "scheduler",
             "carparker-replicas-startup",
+            options,
             ct
         );
         if (changes.Any(c => c.Changed))
             logger.LogInformation(
                 "Raised Runwick scheduler capability for {Application}",
-                RunwickSetup.ApplicationName
+                RunwickSetup.Application(config)
             );
-    }
-
-    private static async Task EnsureApplicationRowAsync(
-        string connectionString,
-        CancellationToken ct
-    )
-    {
-        await using var connection = new NpgsqlConnection(connectionString);
-        await connection.OpenAsync(ct);
-        await using var command = new NpgsqlCommand(
-            """
-            INSERT INTO runwick.application_controls (application, created_at, updated_at)
-            VALUES (@application, now(), now())
-            ON CONFLICT (application) DO NOTHING
-            """,
-            connection
-        );
-        command.Parameters.AddWithValue("application", RunwickSetup.ApplicationName);
-        await command.ExecuteNonQueryAsync(ct);
     }
 }

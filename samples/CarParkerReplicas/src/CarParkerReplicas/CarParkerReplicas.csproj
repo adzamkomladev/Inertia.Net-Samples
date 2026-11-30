@@ -14,10 +14,10 @@
     <InternalsVisibleTo Include="CarParkerReplicas.Tests" />
     <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="Cronos" Version="0.13.0" />
-    <PackageReference Include="Runwick" Version="0.1.4" />
-    <PackageReference Include="Runwick.AspNetCore" Version="0.1.4" />
-    <PackageReference Include="Runwick.Dashboard" Version="0.1.4" />
-    <PackageReference Include="Runwick.Postgres" Version="0.1.4" />
+    <PackageReference Include="Runwick" Version="0.1.5" />
+    <PackageReference Include="Runwick.AspNetCore" Version="0.1.5" />
+    <PackageReference Include="Runwick.Dashboard" Version="0.1.5" />
+    <PackageReference Include="Runwick.Redis" Version="0.1.5" />
     <Compile Remove="Data/Migrations/**/*.cs" />
     <Content Include="app.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Frontend source/tooling is built by bun, not by MSBuild. -->
@@ -38,7 +38,7 @@
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
-    <PackageReference Include="StackExchange.Redis" Version="2.9.32" />
+    <PackageReference Include="StackExchange.Redis" Version="3.4.20" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
   </ItemGroup>
 

@@ -123,7 +123,7 @@ Development the host refuses to start while the dashboard still uses `Admin` / `
 
 ### Jobs
 
-Runwick runs every background job; the Mongo `jobs` collection and its custom worker are gone (the collection is dropped at startup). Every replica runs a worker and the scheduler against the shared PostgreSQL store; job claims and schedule materialization are atomic there, so each job and each occurrence runs once cluster-wide (`JOBS_ENABLED=false` / `CRON_ENABLED=false` opt a web-only replica out).
+Runwick runs every background job; the Mongo `jobs` collection and its custom worker are gone (the collection is dropped at startup). Every replica runs a worker and the scheduler against the shared Redis store; job claims and schedule materialization are atomic there, so each job and each occurrence runs once cluster-wide (`JOBS_ENABLED=false` / `CRON_ENABLED=false` opt a web-only replica out).
 Payloads carry ids only; handlers load the rows and render the email, so a retry always mails current content.
 
 | Job (name) | Queue | Dispatched by | Uniqueness | Executions |
@@ -142,7 +142,7 @@ Payloads carry ids only; handlers load the rows and render the email, so a retry
 | `ScheduledCronJob` (`cron.scheduled`) | cron (1 at a time) | Runwick schedules | per schedule occurrence | 1 |
 | `DemoSleep*` | demo-* | `/demo/jobs` | none | 2 (only when the demo is enabled) |
 
-**Consistency trade-off.** Runwick uses its own PostgreSQL store and cannot join a MongoDB transaction. A service commits its Mongo write first and dispatches the job
+**Consistency trade-off.** Runwick uses its own Redis store and cannot join a MongoDB transaction. A service commits its Mongo write first and dispatches the job
 right after. A crash (or Runwick outage) between the two loses that one job, never the business write; the business write is never rolled back by a
 failed dispatch. Realtime dispatch is best effort (logged, never fails the request); mail and cleanup dispatch errors surface to the caller.
 Delivery is at least once, so handlers are idempotent: alerts use a unique `sourceKey`, the reminder handler skips an occurrence whose alert exists,

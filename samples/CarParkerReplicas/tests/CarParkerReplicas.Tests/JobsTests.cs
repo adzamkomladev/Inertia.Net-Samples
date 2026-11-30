@@ -34,6 +34,8 @@ public sealed class JobsTests(AppFactory app) : IClassFixture<AppFactory>
         var jobs = scope.ServiceProvider.GetRequiredService<JobEnqueuer>();
         await jobs.DispatchAsync(new RefundPaidEmail(refundId));
         await jobs.DispatchAsync(new RefundPaidEmail(refundId));
+        Assert.Equal("succeeded", await app.WaitForJobAsync("mail.refund-paid", refundId.ToString()));
+        await Task.Delay(1000); // a second job for the same key would have run by now
         Assert.Equal(
             1,
             (await app.RunwickPayloadsAsync("mail.refund-paid")).Count(p =>

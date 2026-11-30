@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using CarParker.Features.Alerts;
 using CarParker.Features.Insurance;
+using CarParker.Features.Lots;
 using CarParker.Infrastructure;
 
 namespace CarParker.Features.Bookings;
@@ -26,24 +27,28 @@ public static class Bookings
         account
             .MapGet(
                 "/bookings",
-                async (
-                    string? view,
-                    PageRequest page,
-                    BookingsService svc,
-                    ClaimsPrincipal user,
-                    CancellationToken ct
-                ) =>
+                (string? view, PageRequest page, ClaimsPrincipal user) =>
                 {
                     var past = string.Equals(view, "past", StringComparison.OrdinalIgnoreCase);
-                    var data = await svc.ListAsync(user.UserId(), past, page, ct);
+                    var id = user.UserId();
+                    var name = past ? "past" : "upcoming";
+                    // One read builds all three props; each is cached on its own key so a partial reload of one does not need the others.
+                    async Task<BookingsPage> Load(BookingsService svc, CancellationToken ct) =>
+                        await svc.ListAsync(id, past, page, ct);
+                    InertiaProp Cached<T>(string prop, Func<BookingsPage, T> pick)
+                    {
+                        async Task<T> Pick(BookingsService svc, CancellationToken ct) => pick(await Load(svc, ct));
+                        return Prop<BookingsService, T>(Pick)
+                            .Cache($"bookings:{id}:{name}:{page.Page}:{prop}", PageCache.FreshFor, PageCache.StaleFor, [PageCache.UserTag(id)]);
+                    }
                     return Render(
                         "account/Bookings",
                         new InertiaProps
                         {
-                            ["bookings"] = data.Bookings,
-                            ["page"] = data.Page,
-                            ["hasMore"] = data.HasMore,
-                            ["view"] = past ? "past" : "upcoming",
+                            ["bookings"] = Cached("bookings", d => d.Bookings),
+                            ["page"] = Cached("page", d => d.Page),
+                            ["hasMore"] = Cached("hasMore", d => d.HasMore),
+                            ["view"] = name,
                         }
                     );
                 }
@@ -170,16 +175,24 @@ public static class Bookings
             .WithName("account.alerts.read");
     }
 
-    static async Task<IResult> AccountAsync(
-        BookingsService svc,
-        ClaimsPrincipal user,
-        CancellationToken ct
-    )
+    /// <summary>The account overview costs ten reads. It is cached per customer (fresh ten seconds) and dropped when that customer
+    /// books, pays or cancels. <c>lots</c> (the lots they booked) is part of the page contract, so it is its own cached prop.</summary>
+    static IResult AccountAsync(ClaimsPrincipal user)
     {
-        var data = await svc.AccountAsync(user.UserId(), ct);
+        var id = user.UserId();
+        async Task<AccountData> Load(BookingsService svc, CancellationToken ct) =>
+            await svc.AccountAsync(id, ct);
+        async Task<List<LotOption>> LoadLots(BookingsService svc, CancellationToken ct) =>
+            await svc.BookedLotsAsync(id, ct);
         return Render(
             "account/Index",
-            new InertiaProps { ["account"] = data, ["lots"] = data.Lots }
+            new InertiaProps
+            {
+                ["account"] = Prop<BookingsService, AccountData>(Load)
+                    .Cache($"account:{id}", PageCache.FreshFor, PageCache.StaleFor, [PageCache.UserTag(id)]),
+                ["lots"] = Prop<BookingsService, List<LotOption>>(LoadLots)
+                    .Cache($"account:{id}:lots", PageCache.FreshFor, PageCache.StaleFor, [PageCache.UserTag(id)]),
+            }
         );
     }
 

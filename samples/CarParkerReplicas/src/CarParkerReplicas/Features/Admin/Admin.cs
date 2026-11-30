@@ -278,37 +278,21 @@ public static class Admin
         admin.MapGet("/analytics", AnalyticsAsync).WithName("admin.analytics");
     }
 
-    static async Task<IResult> OverviewAsync(AdminService svc, CancellationToken ct)
-    {
-        var data = await svc.OverviewAsync(ct);
-        return Render(
-            "admin/Index",
-            new InertiaProps
-            {
-                ["overview"] = Live(
-                    new
-                    {
-                        needsAttention = new
-                        {
-                            refundsPending = data.RefundsPending,
-                            claimsPending = data.ClaimsPending,
-                            overdueSessions = data.OverdueSessions,
-                            openIncidents = data.OpenIncidents,
-                            noShowsToday = data.NoShowsToday,
-                        },
-                        today = new
-                        {
-                            reservations = data.ReservationsToday,
-                            sessions = data.SessionsToday,
-                            revenueCents = data.RevenueTodayCents,
-                        },
-                        lots = data.Lots,
-                    },
-                    StaffEvents.Board()
-                ),
-            }
-        );
-    }
+    /// <summary>The overview is the same for every admin and costs eleven reads, so one cached copy serves them all (fresh ten
+    /// seconds, dropped by booking, payment, check-in and refund activity); the live board event still refreshes it on change.</summary>
+    static async Task<AdminOverviewProp> LoadOverviewAsync(AdminService svc, CancellationToken ct) =>
+        AdminOverviewProp.From(await svc.OverviewAsync(ct));
+
+    static IResult OverviewAsync() =>
+            Render(
+                "admin/Index",
+                new InertiaProps
+                {
+                    ["overview"] = Prop<AdminService, AdminOverviewProp>(LoadOverviewAsync)
+                        .Cache("admin:overview", PageCache.FreshFor, PageCache.StaleFor, [PageCache.AdminTag])
+                        .Live(StaffEvents.Board()),
+                }
+            );
 
     static async Task<IResult> CreateLotAsync(
         LotInput input,
@@ -347,6 +331,7 @@ public static class Admin
             );
     }
 
+    /// <summary>Plain status-filtered pages are cached (the key carries status and page); a text search is the long tail and stays live.</summary>
     static async Task<IResult> BookingsAsync(
         string? status,
         string? q,
@@ -355,35 +340,58 @@ public static class Admin
         CancellationToken ct
     )
     {
-        var result = await svc.BookingsAsync(status, ct, q, page);
+        static object[] Rows(AdminBookingsPage d) =>
+            [
+                .. d.Data.Select(r => new
+                {
+                    r.View.Id,
+                    r.View.LotName,
+                    r.View.SpotLabel,
+                    r.View.Status,
+                    r.View.TotalCents,
+                    r.View.WindowType,
+                    r.View.StartAtUtc,
+                    r.View.EndAtUtc,
+                    r.View.Note,
+                    r.View.PlateNo,
+                    r.View.Occurrences,
+                    r.View.LotTimeZoneId,
+                    userName = r.UserName,
+                    userEmail = r.UserEmail,
+                }),
+            ];
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var result = await svc.BookingsAsync(status, ct, q, page);
+            return Render(
+                "admin/Bookings",
+                new InertiaProps
+                {
+                    ["bookings"] = Live(Rows(result), StaffEvents.Board()),
+                    ["page"] = result.Page,
+                    ["hasMore"] = result.HasMore,
+                    ["statusFilter"] = status,
+                    ["query"] = q ?? "",
+                }
+            );
+        }
+
+        var shared = new Shared<AdminService, AdminBookingsPage>(
+            async (service, token) => await service.BookingsAsync(status, token, null, page)
+        );
+        var key = $"admin:bookings:{status}:{page.Page}";
         return Render(
             "admin/Bookings",
             new InertiaProps
             {
-                ["bookings"] = Live(
-                    result.Data.Select(r => new
-                    {
-                        r.View.Id,
-                        r.View.LotName,
-                        r.View.SpotLabel,
-                        r.View.Status,
-                        r.View.TotalCents,
-                        r.View.WindowType,
-                        r.View.StartAtUtc,
-                        r.View.EndAtUtc,
-                        r.View.Note,
-                        r.View.PlateNo,
-                        r.View.Occurrences,
-                        r.View.LotTimeZoneId,
-                        userName = r.UserName,
-                        userEmail = r.UserEmail,
-                    }),
-                    StaffEvents.Board()
-                ),
-                ["page"] = result.Page,
-                ["hasMore"] = result.HasMore,
+                ["bookings"] = shared
+                    .Part(Rows, $"{key}:rows", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag)
+                    .Live(StaffEvents.Board()),
+                ["page"] = shared.Part(d => d.Page, $"{key}:page", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag),
+                ["hasMore"] = shared.Part(d => d.HasMore, $"{key}:more", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag),
                 ["statusFilter"] = status,
-                ["query"] = q ?? "",
+                ["query"] = "",
             }
         );
     }

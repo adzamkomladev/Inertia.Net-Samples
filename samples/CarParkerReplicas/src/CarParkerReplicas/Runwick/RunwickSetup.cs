@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Npgsql;
 using Runwick;
 using Runwick.Management;
 
@@ -8,6 +7,9 @@ namespace CarParker.Infrastructure.Setup;
 public static class RunwickSetup
 {
     public const string ApplicationName = "carparker-replicas";
+
+    /// <summary>Runwick:Application overrides the name so test fixtures sharing one Redis never claim each other's jobs.</summary>
+    public static string Application(IConfiguration config) => config["Runwick:Application"] ?? ApplicationName;
     public const string DashboardPath = "/runwick";
     public const string ManagementPath = "/runwick-api";
 
@@ -20,6 +22,7 @@ public static class RunwickSetup
             return builder;
 
         var connectionString = ConnectionString(config);
+        var persistence = Persistence(config);
         var cronEnabled = config.GetValue("Cron:Enabled", true);
         var workerEnabled = config.GetValue("Jobs:Enabled", true);
         var concurrency = Math.Clamp(config.GetValue("Jobs:Concurrency", 4), 1, 32);
@@ -32,8 +35,8 @@ public static class RunwickSetup
         builder.Services.AddRunwick(runwick =>
         {
             runwick
-                .Application(ApplicationName)
-                .UsePostgres(connectionString)
+                .Application(Application(config))
+                .UseRedis(connectionString, o => o.Persistence = persistence)
                 .Queue("cron", q => q.MaxConcurrent(1))
                 .Queue("mail")
                 .Queue("events")
@@ -276,50 +279,24 @@ public static class RunwickSetup
         runwick.AddHandler<DemoSleep30s, DemoSleepHandler>();
     }
 
+    /// <summary>Runwick's dedicated Redis (RUNWICK_REDIS_URL, redis:// URL or StackExchange.Redis string). Kept apart from the
+    /// shared cache Redis: job data must never be evicted and the store needs its own persistence profile.</summary>
     public static string ConnectionString(IConfiguration config)
     {
         var value =
-            config["Runwick:DatabaseUrl"]
-            ?? config["RUNWICK_DATABASE_URL"]
+            config["Runwick:RedisUrl"]
+            ?? config["RUNWICK_REDIS_URL"]
             ?? throw new InvalidOperationException(
-                "RUNWICK_DATABASE_URL is required when Runwick is enabled."
+                "RUNWICK_REDIS_URL is required when Runwick is enabled."
             );
-        return Parse(value);
+        return value.Contains("://", StringComparison.Ordinal)
+            ? RedisUrlSettings.Parse(value).ToConfigurationOptions().ToString()
+            : value;
     }
 
-    private static string Parse(string value)
-    {
-        if (
-            !value.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
-            && !value.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
-        )
-            return value;
-
-        var uri = new Uri(value);
-        var connection = new NpgsqlConnectionStringBuilder
-        {
-            Host = uri.IdnHost,
-            Port = uri.Port < 0 ? 5432 : uri.Port,
-            Database = Uri.UnescapeDataString(uri.AbsolutePath[1..]),
-        };
-        if (uri.UserInfo.Length > 0)
-        {
-            var credentials = uri.UserInfo.Split(':', 2);
-            connection.Username = Uri.UnescapeDataString(credentials[0]);
-            if (credentials.Length == 2)
-                connection.Password = Uri.UnescapeDataString(credentials[1]);
-        }
-        if (uri.Query.Length > 1)
-        {
-            foreach (var pair in uri.Query[1..].Split('&', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var parts = pair.Split('=', 2);
-                if (parts.Length == 2)
-                    connection[Uri.UnescapeDataString(parts[0])] = Uri.UnescapeDataString(parts[1]);
-            }
-        }
-        return connection.ConnectionString;
-    }
+    /// <summary>Runwick:Persistence = AofAlways (default, the server must run appendfsync always) or AofEverySecond.</summary>
+    public static RedisPersistence Persistence(IConfiguration config) =>
+        config.GetValue("Runwick:Persistence", RedisPersistence.AofAlways);
 
     private static bool IsDashboardAdmin(ClaimsPrincipal principal, string username) =>
         principal.Identity?.IsAuthenticated == true

@@ -63,6 +63,7 @@ public sealed class PasswordResetTests(AppFactory app) : IClassFixture<AppFactor
 
         using var response = await app.SendAsync(app.Client(), "/forgot-password", new { email });
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        await Task.Delay(1500); // a queued reset mail would have completed by now
         Assert.Null(await app.RunwickJobStateAsync("mail.password-reset", userId.ToString()));
         // A token minted anyway is refused.
         using var page = await app.Client()

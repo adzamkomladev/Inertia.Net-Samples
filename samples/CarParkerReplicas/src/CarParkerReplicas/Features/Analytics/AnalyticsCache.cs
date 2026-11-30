@@ -1,3 +1,4 @@
+using CarParker.Infrastructure;
 using Inertia.Net;
 
 namespace CarParker.Features.Analytics;
@@ -32,6 +33,7 @@ public static class AnalyticsCache
     {
         await cache.RemoveByTagAsync(KpisLotTag(lotId), ct);
         await cache.RemoveByTagAsync(KpisLotTag(Guid.Empty), ct);
+        await PageCache.PublicChangedAsync(cache, ct);
     }
 
     /// <summary>A refund was requested, decided or paid: the refund mix and every KPI view (pending and paid refund totals) change.</summary>
@@ -39,9 +41,13 @@ public static class AnalyticsCache
     {
         await cache.RemoveByTagAsync(RefundsTag, ct);
         await cache.RemoveByTagAsync(KpisTag, ct);
+        await PageCache.PublicChangedAsync(cache, ct);
     }
 
     /// <summary>The rollup was rebuilt or a lot was created or renamed: the series and top-lot charts change.</summary>
-    public static async Task RollupChangedAsync(IInertiaCache cache, CancellationToken ct) =>
+    public static async Task RollupChangedAsync(IInertiaCache cache, CancellationToken ct)
+    {
         await cache.RemoveByTagAsync(RollupTag, ct);
+        await PageCache.PublicChangedAsync(cache, ct);
+    }
 }

@@ -91,7 +91,7 @@ public sealed class NotificationCacheTests(AppFactory app) : IClassFixture<AppFa
                 }
             );
             return true;
-        });
+        }, dropPageCache: false); // this test is about the cache not seeing a write that bypassed invalidation
 
         using (var cached = await app.InertiaGetAsync(client, "/account"))
         {
