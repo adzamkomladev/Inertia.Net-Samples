@@ -11,7 +11,8 @@ public sealed record RedisInertiaCacheOptions(
     string Version,
     long MaxEntryBytes,
     TimeSpan TagTtlPadding,
-    TimeSpan FailureLogInterval
+    TimeSpan FailureLogInterval,
+    long MaxSsrEntries = 10_000
 )
 {
     public static RedisInertiaCacheOptions FromConfiguration(
@@ -36,13 +37,19 @@ public sealed record RedisInertiaCacheOptions(
             throw new InvalidOperationException(
                 "Cache:FailureLogSeconds must be at least one second."
             );
+        // Inertia.Net 1.12.1 caps SSR cache entries because the key includes the query string. This custom
+        // store applies the same 10,000-entry default; set Cache:MaxSsrEntries to a positive cap.
+        var maxSsrEntries = configuration.GetValue<long?>("Cache:MaxSsrEntries") ?? 10_000;
+        if (maxSsrEntries < 1)
+            throw new InvalidOperationException("Cache:MaxSsrEntries must be positive.");
 
         return new RedisInertiaCacheOptions(
             RedisCacheKeys.Prefix(sampleNamespace, version),
             version,
             maxEntryBytes,
             TimeSpan.FromSeconds(paddingSeconds),
-            TimeSpan.FromSeconds(failureLogSeconds)
+            TimeSpan.FromSeconds(failureLogSeconds),
+            maxSsrEntries
         );
     }
 
@@ -66,6 +73,6 @@ public sealed record RedisInertiaCacheOptions(
     public string Describe() =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"prefix={Prefix}, maxEntryBytes={MaxEntryBytes}, tagTtlPadding={TagTtlPadding.TotalSeconds}s"
+            $"prefix={Prefix}, maxEntryBytes={MaxEntryBytes}, maxSsrEntries={MaxSsrEntries}, tagTtlPadding={TagTtlPadding.TotalSeconds}s"
         );
 }

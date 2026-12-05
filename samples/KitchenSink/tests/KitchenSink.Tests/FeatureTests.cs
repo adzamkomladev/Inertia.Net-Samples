@@ -429,6 +429,31 @@ public sealed class ErrorPageTests(AppFactory app) : AppTest(app)
 }
 
 [Collection("App")]
+public sealed class PayloadBudgetTests(AppFactory app) : AppTest(app)
+{
+    [Fact]
+    public async Task A_page_and_its_literal_props_fit_their_payload_budget()
+    {
+        var page = await PageAsync("/features/data-loading/deferred-props");
+
+        // Inertia.Net 1.10.4/1.11 testing helpers: the initial page stays small because the heavy props are
+        // deferred, and a literal prop's original UTF-8 JSON has a hard budget.
+        var inertia = new AssertableInertia(page);
+        inertia.PageJsonAtMost(16 * 1024);
+        inertia.PropJsonAtMost("quickStat", 64);
+    }
+
+    [Fact]
+    public async Task The_head_page_sends_server_head_tags()
+    {
+        var page = await PageAsync("/features/layouts/head");
+
+        new AssertableInertia(page).HasHead("title", "Head Component");
+        Assert.True(page.HasProp("head"));
+    }
+}
+
+[Collection("App")]
 public sealed class PageSmokeTests(AppFactory app) : AppTest(app)
 {
     public static TheoryData<string, string> Pages =>

@@ -25,6 +25,19 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         || r.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.SeeOther;
 
     [Fact]
+    public async Task Public_feed_page_and_its_once_prop_fit_the_payload_budget()
+    {
+        var visitor = f.NewClient();
+        using var response = await visitor.GetAsync("/posts");
+        var page = await response.GetInertiaPageAsync();
+
+        // 1.10.4/1.11 testing helpers: the page JSON and a literal prop's original UTF-8 JSON have hard budgets.
+        var inertia = new AssertableInertia(page);
+        inertia.PageJsonAtMost(64 * 1024);
+        inertia.PropJsonAtMost("appName", 64);
+    }
+
+    [Fact]
     public async Task Hover_prefetch_does_not_count_but_opening_cached_post_records_one_view()
     {
         var author = await VerifiedClientAsync();

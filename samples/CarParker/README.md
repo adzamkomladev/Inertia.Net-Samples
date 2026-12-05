@@ -1,7 +1,7 @@
 # CarParker
 
 Rent a parking bay for one window or every week, get through the gate by plate, claim on Spot Cover if something
-happens. .NET 10 Minimal APIs, Inertia.Net 1.10.1 and Svelte 5 with server-side rendering, on MongoDB.
+happens. .NET 10 Minimal APIs, Inertia.Net 1.12.1 and Svelte 5 with server-side rendering, on MongoDB.
 
 ## The domain
 
@@ -20,7 +20,7 @@ team management, terminal admin creation and notification sound.
 - **Spot Cover claims**, an **alerts inbox** pushed by live props and SignalR toasts, guard **incident** logs, and **daily lot rollups**
   (occupancy, revenue, sessions) behind the admin analytics.
 
-## How it uses Inertia.Net 1.10.1
+## How it uses Inertia.Net 1.12.1
 
 | Feature | Where |
 |---|---|
@@ -37,6 +37,7 @@ team management, terminal admin creation and notification sound.
 | `Once` | Shared `appName` |
 | Precognition | Registration, booking, lot create/edit |
 | SSR + SSR cache with `StaleFor` | All public pages; an expired render is served while one request refreshes it |
+| SSR prewarm (`Ssr.Cache.PrewarmPaths`) | `/` and `/lots` render once the Node sidecar is ready; override or disable with `Inertia__SsrPrewarmPaths__*` / `Inertia__SsrPrewarm=false` |
 | Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
 
 ## Run it locally

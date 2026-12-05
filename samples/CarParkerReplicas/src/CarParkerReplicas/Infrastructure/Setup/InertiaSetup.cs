@@ -116,6 +116,22 @@ public static class InertiaSetup
                 );
             o.Ssr.Cache.StaleFor =
                 ssrCacheSeconds > 0 ? TimeSpan.FromSeconds(ssrStaleSeconds) : TimeSpan.Zero;
+            // Inertia.Net 1.12 prewarms the anonymous entry pages through each replica's own pipeline once its
+            // managed Node sidecar is ready; the shared Redis cache then serves the warmed renders to every
+            // replica. Disable with Inertia__SsrPrewarm=false when a deployment prewarms another way.
+            if (config.GetValue("Inertia:Ssr", true) && config.GetValue("Inertia:SsrPrewarm", true))
+            {
+                var prewarmPaths =
+                    config.GetSection("Inertia:SsrPrewarmPaths").Get<string[]>() ?? ["/", "/lots"];
+                foreach (var path in prewarmPaths)
+                {
+                    if (!path.StartsWith('/'))
+                        throw new InvalidOperationException(
+                            "Inertia:SsrPrewarmPaths entries must start with '/'."
+                        );
+                    o.Ssr.Cache.PrewarmPaths.Add(path);
+                }
+            }
             // Vite may compile a page on its first dev request, so Development gets a longer timeout.
             var timeout = config.GetValue<double>(
                 "Inertia:SsrTimeoutSeconds",

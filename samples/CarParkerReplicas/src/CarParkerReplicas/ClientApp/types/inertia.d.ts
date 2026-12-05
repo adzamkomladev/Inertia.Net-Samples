@@ -96,6 +96,7 @@ export interface PageLotCard {
   currentPage: number
   perPage: number
   total: number | null
+  totalIsLowerBound?: boolean
   lastPage: number | null
   from: number | null
   to: number | null

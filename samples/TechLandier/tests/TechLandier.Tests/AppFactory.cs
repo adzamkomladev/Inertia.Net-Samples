@@ -117,6 +117,7 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("App:DataDir", _dataDir);
         builder.UseSetting("App:BaseUrl", "http://localhost");
         builder.UseSetting("Inertia:Ssr", "false");
+        builder.UseSetting("Inertia:SsrPrewarm", "false");
         builder.UseSetting("Inertia:StartDevServer", "false");
         builder.UseSetting("EMAIL_API_KEY", "");
         builder.UseSetting("APP_NAME", "Plain Name"); // plain env-style name, see Plain_env_names_override_config_keys
@@ -416,7 +417,10 @@ public class AppFactory : WebApplicationFactory<Program>
     {
         await using var scope = Services.CreateAsyncScope();
         var result = await query(scope.ServiceProvider.GetRequiredService<AppDb>());
-        (scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>() as Microsoft.Extensions.Caching.Memory.MemoryCache)?.Clear();
+        (
+            scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()
+            as Microsoft.Extensions.Caching.Memory.MemoryCache
+        )?.Clear();
         return result;
     }
 

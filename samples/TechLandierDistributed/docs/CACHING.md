@@ -48,6 +48,8 @@ TechLandierDistributed:production:cache:v1:inertia:prop:...:tags   # reverse ind
   member whose index still contains the tag is kept (an overwrite may have changed it), and a second batch removes
   it from the other tag sets and `UNLINK`s the value and reverse index (two round trips per page instead of
   several per member); the tag set is deleted last.
+- **SSR cap** — `Cache:MaxSsrEntries` (default 10,000) indexes SSR renders by expiry and evicts the
+  closest-to-expiring renders past the cap, mirroring Inertia.Net 1.12.1's built-in stores.
 - **Max entry** — `Cache:MaxEntryBytes` (default 1 MiB) skips oversized values. A skipped value
   also removes an older entry so stale HTML is not served.
 - **Fail-open** — Redis exceptions are logged at most once every 30 s and swallowed. `CacheRedisHealthCheck`
@@ -105,6 +107,7 @@ product edit does not flush every page.
 | `CACHE_REDIS_URL` | empty | Shared store. Required when `REPLICAS_ENABLED=true`; empty = Inertia memory store only in the single-process fallback. |
 | `Cache:Version` / `CACHE_VERSION` | `v1` | Key namespace; same in web and worker. |
 | `Cache:MaxEntryBytes` | `1048576` | Per-entry guard. |
+| `Cache:MaxSsrEntries` | `10000` | Cap on SSR renders; evicts the renders closest to expiring. |
 | `Inertia:SsrCacheSeconds` / `SSR_CACHE_SECONDS` | `300` | SSR fresh window. |
 | `Inertia:SsrStaleSeconds` / `SSR_STALE_SECONDS` | `60` | SSR stale window. |
 | `CACHE_REDIS_MAXMEMORY` | `256mb` | Compose cache Redis budget. |

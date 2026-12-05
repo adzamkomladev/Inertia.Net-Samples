@@ -115,6 +115,22 @@ public static class InertiaSetup
                 );
             o.Ssr.Cache.StaleFor =
                 ssrCacheSeconds > 0 ? TimeSpan.FromSeconds(ssrStaleSeconds) : TimeSpan.Zero;
+            // Inertia.Net 1.12 prewarms the public storefront entry pages through the app's own pipeline once the
+            // managed Node sidecar is ready, so a deploy's first visitor gets cached server-rendered HTML.
+            if (config.GetValue("Inertia:Ssr", true) && config.GetValue("Inertia:SsrPrewarm", true))
+            {
+                var prewarmPaths =
+                    config.GetSection("Inertia:SsrPrewarmPaths").Get<string[]>()
+                    ?? ["/", "/products", "/deals"];
+                foreach (var path in prewarmPaths)
+                {
+                    if (!path.StartsWith('/'))
+                        throw new InvalidOperationException(
+                            "Inertia:SsrPrewarmPaths entries must start with '/'."
+                        );
+                    o.Ssr.Cache.PrewarmPaths.Add(path);
+                }
+            }
             // Vite compiles a page on its first dev request, so Development gets a longer timeout.
             var timeout = config.GetValue<double>(
                 "Inertia:SsrTimeoutSeconds",

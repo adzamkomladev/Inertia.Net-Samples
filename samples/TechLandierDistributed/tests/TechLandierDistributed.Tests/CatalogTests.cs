@@ -1,3 +1,4 @@
+using Inertia.Net.Testing;
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Data;
 using TechLandier.Features;
@@ -7,6 +8,17 @@ namespace TechLandier.Tests;
 /// Own fixture: sign-ups share one client IP in tests, and the auth window allows ten per minute.
 public sealed class CatalogTests(AppFactory app) : IClassFixture<AppFactory>
 {
+    [Fact]
+    public async Task Public_store_page_and_its_shared_name_fit_the_payload_budget()
+    {
+        using var response = await app.InertiaGetAsync(app.Client(), "/products");
+        var page = await response.GetInertiaPageAsync();
+
+        var inertia = new AssertableInertia(page);
+        inertia.PageJsonAtMost(64 * 1024);
+        inertia.PropJsonAtMost("appName", 64);
+    }
+
     [Fact]
     public async Task Product_gallery_keeps_order_cover_and_upload_ownership()
     {

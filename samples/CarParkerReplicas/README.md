@@ -5,7 +5,7 @@ happens. This is the replica deployment of [CarParker](../CarParker): the whole 
 managed Node SSR process, Runwick jobs and schedules) runs in every replica, behind HAProxy, with a three-node
 MongoDB replica set and shared Redis.
 
-.NET 10 Minimal APIs, Inertia.Net 1.10.1 and Svelte 5 with server-side rendering, on MongoDB.
+.NET 10 Minimal APIs, Inertia.Net 1.12.1 and Svelte 5 with server-side rendering, on MongoDB.
 
 ## Topology
 
@@ -56,7 +56,7 @@ terminal admin creation and notification sound.
 - **Spot Cover claims**, an **alerts inbox** pushed by live props and SignalR toasts, guard **incident** logs, and **daily lot rollups**
   (occupancy, revenue, sessions) behind the admin analytics.
 
-## How it uses Inertia.Net 1.10.1
+## How it uses Inertia.Net 1.12.1
 
 | Feature | Where |
 |---|---|
@@ -75,6 +75,7 @@ terminal admin creation and notification sound.
 | `Once` | Shared `appName` |
 | Precognition | Registration, booking, lot create/edit |
 | SSR + SSR cache with `StaleFor` | All public pages; an expired render is served while one request refreshes it |
+| SSR prewarm + entry cap | Each replica warms `/` and `/lots` once its sidecar is ready; `Cache:MaxSsrEntries` (default 10,000) caps SSR keys in the custom Redis store and evicts the renders closest to expiring |
 | Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
 
 ## Live demo

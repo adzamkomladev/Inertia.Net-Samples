@@ -9,6 +9,17 @@ namespace CarParker.Tests;
 public sealed class LotListingTests(AppFactory app) : IClassFixture<AppFactory>
 {
     [Fact]
+    public async Task Public_lots_page_and_its_shared_name_fit_the_payload_budget()
+    {
+        using var response = await app.InertiaGetAsync(app.Client(), "/lots");
+        var page = await response.GetInertiaPageAsync();
+
+        var inertia = new AssertableInertia(page);
+        inertia.PageJsonAtMost(64 * 1024);
+        inertia.PropJsonAtMost("appName", 64);
+    }
+
+    [Fact]
     public async Task Text_search_matches_name_area_type_and_price_filters()
     {
         var (deck, _) = await app.SeedLotAsync(

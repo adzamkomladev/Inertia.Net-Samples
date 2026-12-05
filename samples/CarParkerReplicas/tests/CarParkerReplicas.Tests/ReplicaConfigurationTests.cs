@@ -137,6 +137,7 @@ public class ReplicaConfigurationTests
         Assert.Equal("CarParkerReplicas:production:cache:2026.10:", options.Prefix);
         Assert.Equal("2026.10", options.Version);
         Assert.Equal(1_048_576, options.MaxEntryBytes);
+        Assert.Equal(10_000, options.MaxSsrEntries);
         Assert.Equal(TimeSpan.FromSeconds(60), options.TagTtlPadding);
 
         var negative = new ConfigurationBuilder()
@@ -146,6 +147,15 @@ public class ReplicaConfigurationTests
             .Build();
         Assert.Throws<InvalidOperationException>(
             () => RedisInertiaCacheOptions.FromConfiguration(negative, "ns")
+        );
+
+        var invalidSsrCap = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?> { ["Cache:MaxSsrEntries"] = "0" }
+            )
+            .Build();
+        Assert.Throws<InvalidOperationException>(
+            () => RedisInertiaCacheOptions.FromConfiguration(invalidSsrCap, "ns")
         );
     }
 

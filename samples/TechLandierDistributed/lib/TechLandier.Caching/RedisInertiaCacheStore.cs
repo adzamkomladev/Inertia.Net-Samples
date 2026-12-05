@@ -11,6 +11,10 @@ public sealed class InertiaCacheStoreOptions
     public required string Prefix { get; init; }
     public long MaxEntryBytes { get; init; } = 1024 * 1024;
 
+    // Inertia.Net 1.12.1 caps SSR cache entries because the render key includes the query string. This custom
+    // store keeps the same 10,000-entry default; set Cache:MaxSsrEntries to a positive cap.
+    public long MaxSsrEntries { get; init; } = 10_000;
+
     public static InertiaCacheStoreOptions FromConfiguration(
         IConfiguration config,
         IHostEnvironment environment
@@ -25,10 +29,14 @@ public sealed class InertiaCacheStoreOptions
         var max = config.GetValue("Cache:MaxEntryBytes", 1024 * 1024);
         if (max <= 0)
             throw new InvalidOperationException("Cache:MaxEntryBytes must be positive.");
+        var maxSsrEntries = config.GetValue<long?>("Cache:MaxSsrEntries") ?? 10_000;
+        if (maxSsrEntries < 1)
+            throw new InvalidOperationException("Cache:MaxSsrEntries must be positive.");
         return new InertiaCacheStoreOptions
         {
             Prefix = $"{namespaceName}:cache:{version}:",
             MaxEntryBytes = max,
+            MaxSsrEntries = maxSsrEntries,
         };
     }
 }
@@ -80,6 +88,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
     string Tags(string entryKey) => entryKey + ":tags";
 
     string TagKey(string tag) => options.Prefix + "tag:" + tag;
+
+    string SsrIndexKey() => options.Prefix + "ssr-index";
 
     public async ValueTask<byte[]?> GetAsync(InertiaCacheKey key, CancellationToken ct)
     {
@@ -148,11 +158,45 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             }
             batch.Execute();
             await Task.WhenAll(pending);
+            if (key.Kind == InertiaCacheEntryKind.Ssr)
+                await TrimSsrIndexAsync(entryKey, entry.Expiration);
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             Report(ex);
         }
+    }
+
+    /// <summary>
+    /// Records an SSR render's expiry in the cap index and evicts the renders closest to expiring past
+    /// <see cref="InertiaCacheStoreOptions.MaxSsrEntries"/>, mirroring Inertia.Net 1.12.1's built-in stores.
+    /// </summary>
+    async Task TrimSsrIndexAsync(string entryKey, TimeSpan expiration)
+    {
+        var index = SsrIndexKey();
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var expiresAt = now + Math.Max(1, (long)expiration.TotalMilliseconds);
+        await db.SortedSetAddAsync(index, entryKey, expiresAt);
+        await db.SortedSetRemoveRangeByScoreAsync(index, double.NegativeInfinity, now);
+        var count = await db.SortedSetLengthAsync(index);
+        if (count <= options.MaxSsrEntries)
+            return;
+
+        var victims = await db.SortedSetRangeByRankAsync(
+            index,
+            0,
+            count - options.MaxSsrEntries - 1
+        );
+        var deletes = db.CreateBatch();
+        var pending = new List<Task>(victims.Length * 2);
+        foreach (var victim in victims)
+        {
+            var victimKey = (string)victim!;
+            pending.Add(deletes.SortedSetRemoveAsync(index, victim));
+            pending.Add(deletes.ExecuteAsync("UNLINK", victimKey, Tags(victimKey)));
+        }
+        deletes.Execute();
+        await Task.WhenAll(pending);
     }
 
     public async ValueTask RemoveAsync(InertiaCacheKey key, CancellationToken ct)
@@ -166,6 +210,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             var pending = new List<Task>();
             foreach (var tag in tags)
                 pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
+            if (key.Kind == InertiaCacheEntryKind.Ssr)
+                pending.Add(batch.SortedSetRemoveAsync(SsrIndexKey(), entryKey));
             pending.Add(batch.ExecuteAsync("UNLINK", entryKey, tagsKey));
             batch.Execute();
             await Task.WhenAll(pending);
@@ -225,6 +271,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
                 continue;
             foreach (var other in tags.Where(t => !string.Equals(t, tag, StringComparison.Ordinal)))
                 pending.Add(deletes.SetRemoveAsync(TagKey(other), entryKey));
+            if (entryKey.Contains(":inertia:ssr:", StringComparison.Ordinal))
+                pending.Add(deletes.SortedSetRemoveAsync(SsrIndexKey(), entryKey));
             pending.Add(deletes.ExecuteAsync("UNLINK", entryKey, Tags(entryKey)));
         }
         deletes.Execute();

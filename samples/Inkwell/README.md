@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.10.1 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.12.1 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -17,7 +17,7 @@ settings and notification sound.
 - Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
   no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.10.1
+## How it uses Inertia.Net 1.12.1
 
 | Feature | Where |
 |---|---|
@@ -34,6 +34,7 @@ settings and notification sound.
 | `Once` | Shared `appName` |
 | `MapInertia` | `/posts/create` |
 | SSR + SSR cache with `StaleFor` | Public post list and post pages; an expired render is served while one request refreshes it. Private pages render on the client |
+| SSR prewarm (`Ssr.Cache.PrewarmPaths`) | `/posts` is rendered and cached once the Node sidecar is ready; override with `Inertia__SsrPrewarmPaths__0` or disable with `Inertia__SsrPrewarm=false` |
 | Precognition | Login and registration |
 | Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
 

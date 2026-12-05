@@ -11,7 +11,7 @@ The full domain is still here: catalog and stock ledger, idempotent checkout, BN
 warranties/insurance/repairs, reviews, deliveries, complaints, analytics and durable email jobs.
 Brand and C# namespaces stay **TechLandier**; project names are `TechLandierDistributed.*`.
 
-The sample runs Inertia.Net 1.10.1. MainApp uses page records plus generated `inertia.d.ts`/`routes.ts`,
+The sample runs Inertia.Net 1.12.1. MainApp uses page records plus generated `inertia.d.ts`/`routes.ts`,
 `Prop<AlertsService, NotificationSummary>` for the shared badge (request scopes during a render, fresh
 scopes for stale refreshes), and `UseInertiaRedirects()` for cookie auth.
 
@@ -177,6 +177,7 @@ lives in [docs/DEPLOY.md](docs/DEPLOY.md). The important distributed settings ar
 | `REPLICA_NAMESPACE` | Cookie/DP/Redis/SignalR namespace. Keep it identical in every role. |
 | `CACHE_VERSION` | Bump when cached prop shapes change; must match in MainApp and Worker. |
 | `INERTIA__SSRURLS__0..2` | Remote SSR base URLs. MainApp uses `Ssr.Mode=Preferred` and a 2 s timeout. |
+| `INERTIA__SSRPREWARM` / `INERTIA__SSRPREWARMPATHS__*` | MainApp warms `/`, `/products` and `/deals` once started; disable when another layer warms the pool. |
 | `INERTIA__SSR` | SSR kill switch. MainApp never uses `UseNodeProcess`. |
 | `APP_BASE_URL` | Public gateway URL used in email links and redirects. |
 | `AUTH_SECURE_COOKIES` | `false` only for local HTTP. |

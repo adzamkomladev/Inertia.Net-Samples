@@ -8,10 +8,10 @@ using Inertia.Net.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Runwick;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MongoDB.Driver;
+using Runwick;
 
 namespace CarParker.Tests;
 
@@ -46,6 +46,7 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("MONGO_MODE", TestMode);
         builder.UseSetting("App:BaseUrl", "http://localhost");
         builder.UseSetting("Inertia:Ssr", "false");
+        builder.UseSetting("Inertia:SsrPrewarm", "false");
         builder.UseSetting("Inertia:StartDevServer", "false");
         builder.UseSetting("APP_NAME", "Plain Name"); // plain env-style name, see Plain_env_names_override_config_keys
         // Default tests must not need Docker/Redis; the Redis cache tests opt in with REDIS_URL.
@@ -62,12 +63,13 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("RUNWICK_ADMIN_PASSWORD", "runwick-test-password");
     }
 
-    static readonly Lazy<Task> RedisStore = new(async () =>
-        await Runwick.RunwickRedisMigrations.MigrateAsync(
-            RunwickRedis,
-            new Runwick.RedisOptions { Persistence = Runwick.RedisPersistence.AofEverySecond },
-            default
-        )
+    static readonly Lazy<Task> RedisStore = new(
+        async () =>
+            await Runwick.RunwickRedisMigrations.MigrateAsync(
+                RunwickRedis,
+                new Runwick.RedisOptions { Persistence = Runwick.RedisPersistence.AofEverySecond },
+                default
+            )
     );
 
     /// Runwick's own disposable Redis (INERTIA_TEST_REDIS): started with appendfsync everysec, noeviction and aof-load-truncated no.
@@ -76,8 +78,8 @@ public class AppFactory : WebApplicationFactory<Program>
 
     string RunwickApplication => "carparker-test-" + _databaseName[^12..];
 
-    static readonly Lazy<StackExchange.Redis.ConnectionMultiplexer> RedisMux = new(() =>
-        StackExchange.Redis.ConnectionMultiplexer.Connect(RunwickRedis)
+    static readonly Lazy<StackExchange.Redis.ConnectionMultiplexer> RedisMux = new(
+        () => StackExchange.Redis.ConnectionMultiplexer.Connect(RunwickRedis)
     );
 
     /// Every job of this fixture's Runwick application as (name, state, payload). Reads Runwick's Redis layout directly
@@ -87,18 +89,19 @@ public class AppFactory : WebApplicationFactory<Program>
     {
         var mux = RedisMux.Value;
         var db = mux.GetDatabase();
-        var prefix = $"rw:{{{Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(RunwickApplication)).ToLowerInvariant()}}}";
+        var prefix =
+            $"rw:{{{Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(RunwickApplication)).ToLowerInvariant()}}}";
         var jobs = new List<(string, string, string)>();
         foreach (var endpoint in mux.GetEndPoints())
-            foreach (var key in mux.GetServer(endpoint).Keys(pattern: prefix + ":job:*"))
-            {
-                var id = key.ToString()[(prefix.Length + 5)..];
-                if (id.Contains(':'))
-                    continue;
-                var fields = await db.HashGetAsync(key, ["name", "state"]);
-                var payload = await db.StringGetAsync($"{prefix}:pay:{id}");
-                jobs.Add((fields[0].ToString(), fields[1].ToString(), payload.ToString()));
-            }
+        foreach (var key in mux.GetServer(endpoint).Keys(pattern: prefix + ":job:*"))
+        {
+            var id = key.ToString()[(prefix.Length + 5)..];
+            if (id.Contains(':'))
+                continue;
+            var fields = await db.HashGetAsync(key, ["name", "state"]);
+            var payload = await db.StringGetAsync($"{prefix}:pay:{id}");
+            jobs.Add((fields[0].ToString(), fields[1].ToString(), payload.ToString()));
+        }
         return jobs;
     }
 
@@ -109,7 +112,9 @@ public class AppFactory : WebApplicationFactory<Program>
     /// <summary>State of the newest job of this name whose payload contains <paramref name="needle"/>; null when none exists.</summary>
     public async Task<string?> RunwickJobStateAsync(string jobName, string needle) =>
         (await RunwickJobsAsync())
-            .Where(j => j.Name == jobName && j.Payload.Contains(needle, StringComparison.OrdinalIgnoreCase))
+            .Where(j =>
+                j.Name == jobName && j.Payload.Contains(needle, StringComparison.OrdinalIgnoreCase)
+            )
             .Select(j => j.State)
             .LastOrDefault();
 
