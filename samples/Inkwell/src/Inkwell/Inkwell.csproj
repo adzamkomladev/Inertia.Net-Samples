@@ -13,16 +13,16 @@
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.1" />
     <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.10.1" />
-    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.10.1" />
-    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.10.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Inertia.Net" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.2" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Cronos" Version="0.13.0" />
     <PackageReference Include="Runwick" Version="0.1.4" />
     <PackageReference Include="Runwick.AspNetCore" Version="0.1.4" />

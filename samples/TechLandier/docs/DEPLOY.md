@@ -4,9 +4,10 @@ After deployment, follow the [user and admin guide](USER_GUIDE.md) to bootstrap 
 seed demo accounts if needed, configure store/delivery hours and manage the team. Feature migrations apply
 at startup; rebuilding the app does not require resetting the database or rerunning the demo seeder.
 
-The image runs the web app, server-side rendering (Node in the image, started by the app), the job worker and the crons. It
-listens on **8080**, answers **`/health`**, and keeps Data Protection keys and captured mail on a volume at
-**`/data`**. EF Core migrations run on every boot.
+The image runs the web app, server-side rendering (the embedded V8 renderer inside the app process), the job worker and
+the crons. It listens on **8080**, answers **`/health`**, and keeps Data Protection keys and captured mail on a volume at
+**`/data`**. EF Core migrations run on every boot. The runtime image is Ubuntu 24.04 because V8 needs Linux x64 with
+glibc 2.39 or newer; Alpine/musl hosts cannot load it.
 
 Run **one app instance** by default: the crons and the raw SignalR hub assume a single replica. Live props already use the PostgreSQL backplane, so that stream can span replicas; the raw toasts need a SignalR backplane.
 
@@ -67,7 +68,7 @@ runtime availability, save, and redeploy. Only Developer view / `.env` format us
 
 If startup fails with `Couldn't set database_url`, check for a duplicated `DATABASE_URL=` prefix in
 the value. This is a connection-string parsing error, before the app connects or runs migrations.
-The Dockerfile already supplies a Node-based `/health` check; a generic curl/wget warning does not
+The Dockerfile already supplies a curl-based `/health` check; a generic curl/wget warning does not
 explain this startup crash.
 
 ## Dokploy
@@ -99,7 +100,6 @@ The environment example contains connection/secret/provider values only. Optiona
 | JOBS_ENABLED | true | Run the Runwick worker in this process. When false the process still stages and dispatches jobs into the shared store. |
 | RUNWICK_DEMO_ENABLED | Development only | Map `/demo/jobs` and register the demo sleep queues and four extra worker pools. Leave off in production. |
 | CRON_ENABLED | true | Disable schedules on replicas serving HTTP or processing jobs only. |
-| SSR_EXECUTABLE | node in the image; bun locally | Override the SSR runtime. |
 | S3_REGION | us-east-1 | Storage signing region. |
 | S3_PUBLIC_URL | endpoint + bucket | Public media/CDN base URL. |
 | S3_PUBLIC_BUCKET | (S3_BUCKET) | Separate public-read bucket for uploads; when set, images are stored there so `S3_PUBLIC_URL` serves them. |

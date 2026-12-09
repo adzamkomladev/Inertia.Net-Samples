@@ -17,7 +17,7 @@ COPY apps/MainApp/ClientApp ./ClientApp
 RUN bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts
 
 # 2. Backend: SDK only in this stage.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS build
 WORKDIR /src
 COPY Directory.Build.props Directory.Build.targets ./
 COPY lib/TechLandier.Core/TechLandier.Core.csproj lib/TechLandier.Core/
@@ -39,7 +39,7 @@ RUN dotnet publish apps/MainApp/TechLandierDistributed.MainApp.csproj -c Release
     && dotnet publish apps/Dashboard/TechLandierDistributed.Dashboard.csproj -c Release -r linux-musl-x64 --self-contained false -o /out/dashboard --no-restore /p:UseAppHost=false
 
 # 3. Runtime base: Alpine ASP.NET with ICU and time-zone data. No Node here; the SSR bundle has its own image.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24 AS runtime
 # QuestPDF (receipt and statement PDFs) ships its musl natives in the linux-musl-x64 publish; they link libstdc++, libgcc and
 # zlib, listed so a slimmer base cannot silently drop them. No font packages: the app renders with the embedded Lato font.
 RUN apk add --no-cache icu-libs tzdata libstdc++ libgcc zlib \

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using TechLandier.Features;
 using TechLandier.Infrastructure;
 using TechLandier.Infrastructure.Setup;
@@ -56,6 +57,20 @@ features.MapAuth();
 features.MapUploads();
 if (RunwickSetup.DemoEnabled(app.Configuration, app.Environment))
     app.MapRunwickDemoJobs();
+
+// Routes opt into prewarming individually; this is the only hand-off to the library's startup warmer.
+if (
+    app.Configuration.GetValue("Inertia:Ssr", true)
+    && app.Services.GetRequiredService<SsrPrewarmRoutes>().Urls is { Count: > 0 } urls
+)
+{
+    var paths = app
+        .Services.GetRequiredService<IOptionsMonitor<InertiaOptions>>()
+        .Get(Options.DefaultName)
+        .Ssr.Cache.PrewarmPaths;
+    foreach (var url in urls)
+        paths.Add(url);
+}
 
 app.Run();
 

@@ -13,7 +13,7 @@ COPY src/CarParker/ClientApp ./ClientApp
 RUN bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts
 
 # 2. Backend: SDK only in this stage.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS api
 WORKDIR /src/src/CarParker
 COPY src/CarParker/CarParker.csproj ./
 RUN dotnet restore -r linux-musl-x64
@@ -24,7 +24,7 @@ RUN dotnet publish -c Release -r linux-musl-x64 --self-contained false -o /app -
 # 3. Runtime: Alpine ASP.NET + Node for the managed SSR process. ICU and tzdata stay because the samples
 # use culture-specific money formatting and named time zones. libstdc++, libgcc and zlib are the native dependencies of
 # QuestPDF (PDF receipts); no fontconfig or font packages are needed because the PDFs use the font embedded in QuestPDF.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24
 RUN apk add --no-cache icu-libs tzdata nodejs libstdc++ libgcc zlib \
     && mkdir -p /data \
     && chown -R $APP_UID:$APP_UID /data

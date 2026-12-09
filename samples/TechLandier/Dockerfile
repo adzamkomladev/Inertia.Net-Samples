@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
-# Production image: web app, SSR (Node, supervised by the app), jobs and crons. Port 8080, health /health,
+# Production image: web app, embedded V8 SSR, jobs and crons. Port 8080, health /health,
 # volume /data. Uses external PostgreSQL (for example a Coolify database) via DATABASE_URL (see docs/DEPLOY.md).
+# The runtime is Ubuntu 24.04 (glibc 2.39) because Inertia.Net.Ssr.V8 does not run on Alpine/musl.
 
-# 1. Frontend: client bundle (wwwroot/build) + SSR bundle (ssr/). Bun is build-only.
+# 1. Frontend: client bundle (wwwroot/build) + embedded SSR bundle (ssr/embedded.js). Bun is build-only.
 FROM oven/bun:1-alpine AS web
 WORKDIR /src
 COPY src/TechLandier/package.json src/TechLandier/bun.lock ./
@@ -10,24 +11,27 @@ RUN bun install --frozen-lockfile
 COPY src/TechLandier/vite.config.ts src/TechLandier/tsconfig.json src/TechLandier/components.json ./
 COPY src/TechLandier/ClientApp ./ClientApp
 # vue-tsc runs in dev and CI (`bun run build`); the image only bundles.
-RUN bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts
+RUN bun --bun vite build && bun --bun vite build --mode embedded-ssr
 
 # 2. Backend: SDK only in this stage.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS api
 WORKDIR /src
 COPY src/TechLandier/TechLandier.csproj ./
-RUN dotnet restore -r linux-musl-x64
+RUN dotnet restore -r linux-x64
 COPY src/TechLandier/ ./
-# RID-specific framework-dependent publish keeps only the native assets Alpine needs.
-RUN dotnet publish -c Release -r linux-musl-x64 --self-contained false -o /app --no-restore /p:UseAppHost=false
+# The embedded bundle is a frontend build artifact; copy it in before the publish that includes it.
+COPY --from=web /src/ssr/embedded.js ./ssr/embedded.js
+# RID-specific framework-dependent publish keeps only the native assets the glibc runtime needs.
+RUN dotnet publish -c Release -r linux-x64 --self-contained false -o /app --no-restore /p:UseAppHost=false
 
-# 3. Runtime: Alpine ASP.NET + Node for the managed SSR process. ICU and tzdata stay because the storefront
-# formats money and business hours in named time zones. QuestPDF (receipt and statement PDFs) ships its musl natives
-# (libquestpdf_skia.so, libquestpdf_qpdf.so) in the linux-musl-x64 publish; they link libstdc++, libgcc and zlib, which
-# the base image already carries (listed so a slimmer base cannot silently drop them). No fontconfig or font packages:
+# 3. Runtime: Ubuntu ASP.NET with the embedded V8 native library. ICU and tzdata stay because the storefront
+# formats money and business hours in named time zones. QuestPDF (receipt and statement PDFs) ships its glibc
+# natives (libquestpdf_skia.so, libquestpdf_qpdf.so) in the linux-x64 publish. No fontconfig or font packages:
 # the app turns system fonts off and renders with the Lato font embedded in QuestPDF.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
-RUN apk add --no-cache icu-libs tzdata nodejs libstdc++ libgcc zlib \
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data \
     && chown -R $APP_UID:$APP_UID /data
 WORKDIR /app
@@ -40,14 +44,13 @@ VOLUME /data
 ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS=8080 \
     DATA_DIR=/data \
-    Inertia__SsrExecutable=node \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false \
     DOTNET_gcServer=0
 EXPOSE 8080
 USER $APP_UID
 
-# Node is already present for SSR. start-period covers migrations on first boot.
+# curl is installed above for this probe. start-period covers migrations on first boot.
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \
-  CMD ["node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  CMD ["curl", "--fail", "--silent", "--show-error", "--max-time", "3", "http://127.0.0.1:8080/health"]
 
 ENTRYPOINT ["dotnet", "TechLandier.dll"]

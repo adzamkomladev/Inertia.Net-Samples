@@ -18,7 +18,7 @@ The hosted demos run the single-application samples. Demo accounts use `@yopmail
 
 ## Inertia.Net features in the samples
 
-All samples run **Inertia.Net 1.10.1** with the `@inertiajs/*` 3.11 clients.
+All samples run **Inertia.Net 1.13.2** with the `@inertiajs/*` 3.11 clients.
 
 - **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, per-response big
   integers, timeouts, server caching, both live transports (SSE by default, SignalR at `/inertia-live/signalr`), and
@@ -46,7 +46,8 @@ All samples run **Inertia.Net 1.10.1** with the `@inertiajs/*` 3.11 clients.
   oxlint/oxfmt in every frontend (no ESLint/Prettier).
 - `IInertiaCache` tag invalidation after the mutations that change cached props.
 - A shared `IInertiaCacheStore` in Redis across replicas (CarParkerReplicas and TechLandierDistributed).
-- SSR with cached renders, stale-while-revalidate and a multi-server SSR pool (TechLandierDistributed).
+- SSR with cached renders, stale-while-revalidate and a multi-server SSR pool (TechLandierDistributed). TechLandier
+  renders in-process with the embedded V8 engine and warms only the storefront routes that opt into caching and prewarm.
 - `Once` shared props, `MapInertia`, Precognition validation, Vite prefetch, lazy XSRF cookie refresh and Inertia
   DevTools.
 - The single antiforgery middleware, development page-file checks, response compression and dynamic imports.
@@ -64,6 +65,7 @@ omit `--volumes` to preserve data.
 ## Docs
 
 - [Container images: Alpine, multi-stage and the smallest safe runtime](docs/CONTAINER_IMAGES.md)
+- [Inertia.Net 1.13.2 upgrade: embedded V8 SSR and security patches](docs/INERTIA_1_13_UPGRADE.md)
 - [Inertia.Net 1.10.1 upgrade: SSE, PostgreSQL backplane and tooling](docs/INERTIA_1_10_UPGRADE.md)
 - [Inertia.Net 1.9.2 upgrade: Mongo pagination, typed pages and routes](docs/INERTIA_1_9_UPGRADE.md)
 - [Inertia.Net 1.6.0 upgrade: live props](docs/INERTIA_1_6_UPGRADE.md)
