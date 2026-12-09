@@ -34,6 +34,7 @@ settings and notification sound.
 | `Once` | Shared `appName` |
 | `MapInertia` | `/posts/create` |
 | SSR + SSR cache with `StaleFor` | Public post list and post pages; an expired render is served while one request refreshes it. Private pages render on the client |
+| SSR prewarm (`Ssr.Cache.PrewarmPaths`) | `/posts` is rendered and cached once the Node sidecar is ready; override with `Inertia__SsrPrewarmPaths__0` or disable with `Inertia__SsrPrewarm=false` |
 | Precognition | Login and registration |
 | Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
 

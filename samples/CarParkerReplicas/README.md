@@ -75,6 +75,7 @@ terminal admin creation and notification sound.
 | `Once` | Shared `appName` |
 | Precognition | Registration, booking, lot create/edit |
 | SSR + SSR cache with `StaleFor` | All public pages; an expired render is served while one request refreshes it |
+| SSR prewarm + entry cap | Each replica warms `/` and `/lots` once its sidecar is ready; `Cache:MaxSsrEntries` (default 10,000) caps SSR keys in the custom Redis store and evicts the renders closest to expiring |
 | Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
 
 ## Live demo

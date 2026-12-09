@@ -38,4 +38,7 @@ public static class RedisCacheKeys
         ArgumentException.ThrowIfNullOrWhiteSpace(tag);
         return prefix + "tag:" + tag;
     }
+
+    /// <summary>Sorted set of SSR entry keys scored by expiry, trimmed to the configured cap.</summary>
+    public static string SsrIndex(string prefix) => prefix + "ssr-index";
 }

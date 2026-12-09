@@ -155,6 +155,43 @@ public sealed class RedisInertiaCacheStoreTests(ITestOutputHelper output)
         Assert.Null(await store.GetAsync(small, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task Ssr_entries_are_capped_and_the_oldest_render_is_evicted()
+    {
+        var connection = await ConnectAsync();
+        if (connection is null)
+            return;
+        using var redis = connection.Value.Redis;
+        var options = connection.Value.Options with { MaxSsrEntries = 2 };
+        var store = Store(redis, options);
+        var first = SsrKey("first");
+        var second = SsrKey("second");
+        var third = SsrKey("third");
+
+        await store.SetAsync(
+            first,
+            [1],
+            new InertiaCacheEntryOptions(TimeSpan.FromMinutes(5), [InertiaCacheTags.Ssr]),
+            CancellationToken.None
+        );
+        await store.SetAsync(
+            second,
+            [2],
+            new InertiaCacheEntryOptions(TimeSpan.FromMinutes(10), [InertiaCacheTags.Ssr]),
+            CancellationToken.None
+        );
+        await store.SetAsync(
+            third,
+            [3],
+            new InertiaCacheEntryOptions(TimeSpan.FromMinutes(15), [InertiaCacheTags.Ssr]),
+            CancellationToken.None
+        );
+
+        Assert.Null(await store.GetAsync(first, CancellationToken.None));
+        Assert.Equal([2], await store.GetAsync(second, CancellationToken.None));
+        Assert.Equal([3], await store.GetAsync(third, CancellationToken.None));
+    }
+
     static RedisInertiaCacheStore Store(
         IConnectionMultiplexer redis,
         RedisInertiaCacheOptions options
@@ -162,6 +199,9 @@ public sealed class RedisInertiaCacheStoreTests(ITestOutputHelper output)
 
     static InertiaCacheKey Key(string value) =>
         new(InertiaCacheEntryKind.Prop, value + ":" + Guid.NewGuid().ToString("N"));
+
+    static InertiaCacheKey SsrKey(string value) =>
+        new(InertiaCacheEntryKind.Ssr, value + ":" + Guid.NewGuid().ToString("N"));
 
     async Task<(ConnectionMultiplexer Redis, RedisInertiaCacheOptions Options)?> ConnectAsync()
     {

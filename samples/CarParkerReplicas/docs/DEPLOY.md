@@ -90,6 +90,7 @@ Optional tuning:
 | Setting | Default | Purpose |
 |---|---|---|
 | `Cache:MaxEntryBytes` / `CACHE_MAX_ENTRY_BYTES` | `0` (unlimited) | Skip a prop/SSR entry larger than this. A 1 MiB guard bounds large SSR responses. |
+| `Cache:MaxSsrEntries` / `CACHE_MAX_SSR_ENTRIES` | `10000` | Cap on SSR renders in the shared store; evicts the renders closest to expiring. |
 | `Cache:TagTtlPaddingSeconds` | `60` | Tag sets outlive their entries by this much. |
 | `Cache:FailureLogSeconds` | `30` | Throttle repeated Redis cache warnings. |
 | `Inertia:SsrCacheSeconds` / `SSR_CACHE_SECONDS` | `300` | Shared SSR response fresh window. |

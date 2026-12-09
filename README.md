@@ -42,6 +42,12 @@ All samples run **Inertia.Net 1.13.2** with the `@inertiajs/*` 3.11 clients.
 - **1.10 feature pass**: `.Timeout(...)`, `BroadcastPropsAsync`, per-response `.PreserveBigIntegers(bool)`,
   `Props.CacheMaxBytes`, `Pagination.MaxPage`, `State.RememberPartialReloads`, `Vite.PageModule`,
   `Vite.StartDevServer`, DevTools `ExcludePaths`, projected Mongo pages and page-file assertions in tests.
+- **1.12 feature pass**: SSR prewarm (`Ssr.Cache.PrewarmPaths`) warms the anonymous entry pages before the first
+  visitor in Inkwell, TechLandier, CarParker, CarParkerReplicas and TechLandierDistributed; KitchenSink renders
+  server head tags with `InertiaHead.Alternate`; tests use `PageJsonAtMost`/`PropJsonAtMost`; and the replica
+  samples cap SSR entries at 10,000 in their custom Redis stores (`Cache:MaxSsrEntries`). SSR stays on the
+  managed **Node sidecar** (or the remote Node pool in TechLandierDistributed); embedded QuickJS SSR is
+  deliberately not used.
 - **Tooling**: CSharpier for C#, React/Svelte type-check with `tsrs`, Vue with TypeScript 6 + `vue-tsc`, and
   oxlint/oxfmt in every frontend (no ESLint/Prettier).
 - `IInertiaCache` tag invalidation after the mutations that change cached props.
@@ -66,6 +72,7 @@ omit `--volumes` to preserve data.
 
 - [Container images: Alpine, multi-stage and the smallest safe runtime](docs/CONTAINER_IMAGES.md)
 - [Inertia.Net 1.13.2 upgrade: embedded V8 SSR and security patches](docs/INERTIA_1_13_UPGRADE.md)
+- [Inertia.Net 1.12.1 upgrade: SSR prewarm, payload budgets and security hardening](docs/INERTIA_1_12_UPGRADE.md)
 - [Inertia.Net 1.10.1 upgrade: SSE, PostgreSQL backplane and tooling](docs/INERTIA_1_10_UPGRADE.md)
 - [Inertia.Net 1.9.2 upgrade: Mongo pagination, typed pages and routes](docs/INERTIA_1_9_UPGRADE.md)
 - [Inertia.Net 1.6.0 upgrade: live props](docs/INERTIA_1_6_UPGRADE.md)

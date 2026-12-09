@@ -136,6 +136,8 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
                 );
             }
             await ExecuteAsync(batch, pending);
+            if (key.Kind == InertiaCacheEntryKind.Ssr)
+                await TrimSsrIndexAsync(entryKey, entry.Expiration);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -145,6 +147,40 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
         {
             ReportFailure("set", exception);
         }
+    }
+
+    /// <summary>
+    /// Records an SSR render's expiry in the cap index and evicts the renders closest to expiring past
+    /// <see cref="RedisInertiaCacheOptions.MaxSsrEntries"/>. The library's 1.12.1 stores behave the same way;
+    /// this custom store needs its own index because its keys carry the sample namespace and cache version.
+    /// </summary>
+    async Task TrimSsrIndexAsync(string entryKey, TimeSpan expiration)
+    {
+        var index = RedisCacheKeys.SsrIndex(options.Prefix);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var expiresAt = now + Math.Max(1, (long)expiration.TotalMilliseconds);
+        await database.SortedSetAddAsync(index, entryKey, expiresAt);
+        // Drop members whose entry has already expired; they are at or below the current timestamp.
+        await database.SortedSetRemoveRangeByScoreAsync(index, double.NegativeInfinity, now);
+        var count = await database.SortedSetLengthAsync(index);
+        if (count <= options.MaxSsrEntries)
+            return;
+
+        var victims = await database.SortedSetRangeByRankAsync(
+            index,
+            0,
+            count - options.MaxSsrEntries - 1
+        );
+        var batch = database.CreateBatch();
+        var pending = new List<Task>(victims.Length * 2);
+        foreach (var victim in victims)
+        {
+            var victimKey = victim.ToString();
+            pending.Add(batch.SortedSetRemoveAsync(index, victim));
+            QueueUnlink(batch, pending, victimKey);
+            QueueUnlink(batch, pending, RedisCacheKeys.Tags(options.Prefix, victimKey));
+        }
+        await ExecuteAsync(batch, pending);
     }
 
     public async ValueTask RemoveAsync(
@@ -161,6 +197,10 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
             var pending = new List<Task>();
             foreach (var tag in await ReadTagsAsync(tagsKey))
                 pending.Add(batch.SetRemoveAsync(TagKey(tag), entryKey));
+            if (key.Kind == InertiaCacheEntryKind.Ssr)
+                pending.Add(
+                    batch.SortedSetRemoveAsync(RedisCacheKeys.SsrIndex(options.Prefix), entryKey)
+                );
             QueueUnlink(batch, pending, entryKey);
             QueueUnlink(batch, pending, tagsKey);
             await ExecuteAsync(batch, pending);
@@ -253,6 +293,13 @@ public sealed class RedisInertiaCacheStore : IInertiaCacheStore
                 if (!string.Equals(otherTag, tag, StringComparison.Ordinal))
                     pending.Add(write.SetRemoveAsync(TagKey(otherTag), entryKeys[i]));
             }
+            if (entryKeys[i].Contains(":inertia:ssr:", StringComparison.Ordinal))
+                pending.Add(
+                    write.SortedSetRemoveAsync(
+                        RedisCacheKeys.SsrIndex(options.Prefix),
+                        entryKeys[i]
+                    )
+                );
             QueueUnlink(write, pending, entryKeys[i]);
             QueueUnlink(write, pending, RedisCacheKeys.Tags(options.Prefix, entryKeys[i]));
         }

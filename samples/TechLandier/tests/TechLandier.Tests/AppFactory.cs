@@ -416,7 +416,10 @@ public class AppFactory : WebApplicationFactory<Program>
     {
         await using var scope = Services.CreateAsyncScope();
         var result = await query(scope.ServiceProvider.GetRequiredService<AppDb>());
-        (scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>() as Microsoft.Extensions.Caching.Memory.MemoryCache)?.Clear();
+        (
+            scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()
+            as Microsoft.Extensions.Caching.Memory.MemoryCache
+        )?.Clear();
         return result;
     }
 

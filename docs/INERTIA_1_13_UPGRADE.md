@@ -1,8 +1,9 @@
 # Inertia.Net 1.13.2 upgrade: embedded V8 SSR and the December 2026 .NET patches
 
-All six samples moved from **Inertia.Net 1.10.1 to 1.13.2** on 2026-12-09. The upgrade also moves TechLandier's
-production SSR from a managed Node process to the embedded V8 engine, makes SSR caching and startup prewarming
-per-route, and applies the December 2026 .NET/ASP.NET Core security updates.
+All six samples moved from **Inertia.Net 1.12.1 to 1.13.2** on 2026-12-09, on top of main's earlier
+1.10.1 → 1.12.1 upgrade. The upgrade also moves TechLandier's production SSR from a managed Node process to the
+embedded V8 engine, makes SSR caching and startup prewarming per-route, and applies the December 2026 .NET/ASP.NET
+Core security updates.
 
 ## Packages
 
@@ -59,8 +60,8 @@ CVE-2026-136567 in the 10.0.405 SDK. The samples now:
 ## Verification
 
 - `dotnet build` succeeds for all six solutions.
-- All test suites pass: Inkwell 120, KitchenSink 119 + 66 browser, TechLandier 98, CarParker 126, CarParkerReplicas 143,
-  TechLandierDistributed 100.
+- All test suites pass: Inkwell 121, KitchenSink 121 + 66 browser, TechLandier 99, CarParker 127, CarParkerReplicas 145,
+  TechLandierDistributed 102.
 - Frontend `bun run build` succeeds for Inkwell, KitchenSink, CarParker, CarParkerReplicas, TechLandier and
   TechLandierDistributed.
 - TechLandier serves `/`, `/products`, `/deals`, `/about` and `/support/policy` with `data-server-rendered="true"` from

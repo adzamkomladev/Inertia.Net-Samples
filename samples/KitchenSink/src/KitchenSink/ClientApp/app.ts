@@ -7,6 +7,8 @@ const appName = import.meta.env.VITE_APP_NAME || 'Inertia Kitchen Sink';
 
 void createInertiaApp({
     live,
+    // Render the server's `head` prop (Inertia.Net's WithHead/InertiaHead.Alternate) on Inertia visits.
+    serverHead: true,
     title: (title) => (title ? `${title} - ${appName}` : appName),
     defaults: {
         visitOptions: (href, options) => ({

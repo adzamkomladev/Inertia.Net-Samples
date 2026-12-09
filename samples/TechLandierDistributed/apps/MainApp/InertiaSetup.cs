@@ -151,6 +151,24 @@ public static class InertiaSetup
             o.Ssr.Cache.StaleFor =
                 ssrCacheSeconds > 0 ? TimeSpan.FromSeconds(ssrStaleSeconds) : TimeSpan.Zero;
 
+            // Inertia.Net 1.12 prewarms the public entry pages through MainApp's own pipeline once the app starts.
+            // The remote SSR pool must already be healthy; failed warm requests are logged and the next visitor
+            // simply gets a cold render. Disable with Inertia__SsrPrewarm=false when another layer warms the cache.
+            if (ssrEnabled && config.GetValue("Inertia:SsrPrewarm", true))
+            {
+                var prewarmPaths =
+                    config.GetSection("Inertia:SsrPrewarmPaths").Get<string[]>()
+                    ?? ["/", "/products", "/deals"];
+                foreach (var path in prewarmPaths)
+                {
+                    if (!path.StartsWith('/'))
+                        throw new InvalidOperationException(
+                            "Inertia:SsrPrewarmPaths entries must start with '/'."
+                        );
+                    o.Ssr.Cache.PrewarmPaths.Add(path);
+                }
+            }
+
             // A remote render is trusted input; keep the deadline short and trip the circuit quickly.
             var timeout = config.GetValue<double>("Inertia:SsrTimeoutSeconds", 2);
             if (!double.IsFinite(timeout) || timeout <= 0)

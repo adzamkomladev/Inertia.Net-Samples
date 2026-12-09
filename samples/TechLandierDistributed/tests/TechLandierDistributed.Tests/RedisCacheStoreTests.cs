@@ -108,6 +108,49 @@ public sealed class RedisCacheStoreTests
     }
 
     [Fact]
+    public async Task Ssr_entries_are_capped_and_the_oldest_render_is_evicted()
+    {
+        using var redis = RedisTestSupport.TryConnect();
+        if (redis is null)
+            return;
+        var options = Options(maxSsrEntries: 2);
+        try
+        {
+            var store = Store(redis, options);
+            var first = new InertiaCacheKey(InertiaCacheEntryKind.Ssr, "first");
+            var second = new InertiaCacheKey(InertiaCacheEntryKind.Ssr, "second");
+            var third = new InertiaCacheKey(InertiaCacheEntryKind.Ssr, "third");
+
+            await store.SetAsync(
+                first,
+                Bytes("first"),
+                new InertiaCacheEntryOptions(TimeSpan.FromMinutes(5), [InertiaCacheTags.Ssr]),
+                default
+            );
+            await store.SetAsync(
+                second,
+                Bytes("second"),
+                new InertiaCacheEntryOptions(TimeSpan.FromMinutes(10), [InertiaCacheTags.Ssr]),
+                default
+            );
+            await store.SetAsync(
+                third,
+                Bytes("third"),
+                new InertiaCacheEntryOptions(TimeSpan.FromMinutes(15), [InertiaCacheTags.Ssr]),
+                default
+            );
+
+            Assert.Null(await store.GetAsync(first, default));
+            Assert.Equal(Bytes("second"), await store.GetAsync(second, default));
+            Assert.Equal(Bytes("third"), await store.GetAsync(third, default));
+        }
+        finally
+        {
+            await RedisTestSupport.DeletePrefixAsync(redis, options.Prefix);
+        }
+    }
+
+    [Fact]
     public async Task Unreachable_cache_redis_is_a_miss_and_health_is_degraded()
     {
         var configuration = new StackExchange.Redis.ConfigurationOptions
@@ -160,11 +203,15 @@ public sealed class RedisCacheStoreTests
         InertiaCacheStoreOptions options
     ) => new(new CacheRedisConnection(redis), options, NullLogger<RedisInertiaCacheStore>.Instance);
 
-    static InertiaCacheStoreOptions Options(long maxEntryBytes = 1024 * 1024) =>
+    static InertiaCacheStoreOptions Options(
+        long maxEntryBytes = 1024 * 1024,
+        long maxSsrEntries = 10_000
+    ) =>
         new()
         {
             Prefix = $"TechLandierDistributed:test:{Guid.NewGuid():N}:cache:v1:",
             MaxEntryBytes = maxEntryBytes,
+            MaxSsrEntries = maxSsrEntries,
         };
 
     static byte[] Bytes(string value) => System.Text.Encoding.UTF8.GetBytes(value);

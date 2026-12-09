@@ -112,6 +112,22 @@ public static class InertiaSetup
                 );
             o.Ssr.Cache.StaleFor =
                 ssrCacheSeconds > 0 ? TimeSpan.FromSeconds(ssrStaleSeconds) : TimeSpan.Zero;
+            // Inertia.Net 1.12 prewarms the anonymous public feed through the app's own pipeline once the managed
+            // Node sidecar is ready, so the first visitor after a deploy gets cached server-rendered HTML instead
+            // of a cold render. Override with Inertia__SsrPrewarmPaths__0=... when the public entry changes.
+            if (config.GetValue("Inertia:SsrPrewarm", true))
+            {
+                var prewarmPaths =
+                    config.GetSection("Inertia:SsrPrewarmPaths").Get<string[]>() ?? ["/posts"];
+                foreach (var path in prewarmPaths)
+                {
+                    if (!path.StartsWith('/'))
+                        throw new InvalidOperationException(
+                            "Inertia:SsrPrewarmPaths entries must start with '/'."
+                        );
+                    o.Ssr.Cache.PrewarmPaths.Add(path);
+                }
+            }
             // Vite may compile a page on its first request, so development allows longer.
             var timeoutSeconds = config.GetValue<double>(
                 "SSR_TIMEOUT_SECONDS",

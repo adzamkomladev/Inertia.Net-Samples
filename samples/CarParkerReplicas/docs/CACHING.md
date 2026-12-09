@@ -125,6 +125,8 @@ loses its tag membership until it expires. TTL keeps this bounded; the cache rem
 - `SetAsync` leaves the previous value/TTL in place.
 - `RemoveAsync`/`RemoveByTagAsync` leave entries to expire.
 - Cancellation requested by the caller is propagated, not swallowed.
+- SSR renders are recorded in `{prefix}ssr-index` and capped by `Cache:MaxSsrEntries`; a new render removes the
+  members closest to expiring. The index is cleaned on key and tag removal.
 - If `Cache:MaxEntryBytes` > 0 and the value is larger, the store removes any previous entry for that key, skips
   the new value and logs a throttled warning, so an older value cannot survive the guard. The default `0` means
   no limit; a 1 MiB guard is a sensible production starting point for SSR HTML.
@@ -153,6 +155,7 @@ The SSR key is a hash of the page JSON (component, props, URL, Vite asset versio
 | `Replicas:Namespace` / `REPLICA_NAMESPACE` | `CarParkerReplicas:{env}` | Redis, Data Protection and SignalR namespace. |
 | `Cache:Version` / `CACHE_VERSION` | `v1` | Cache key version. |
 | `Cache:MaxEntryBytes` | `0` | Per-entry size guard; 0 is unlimited. |
+| `Cache:MaxSsrEntries` | `10000` | Most SSR renders kept at once; past it the renders closest to expiring are evicted. Replaces the library cap that does not apply to this custom store. |
 | `Cache:TagTtlPaddingSeconds` | `60` | Tag set outlives entries by this much. |
 | `Cache:FailureLogSeconds` | `30` | Failure log throttle. |
 | `Inertia:SsrCacheSeconds` | `300` | SSR fresh window (0 disables the SSR cache). |

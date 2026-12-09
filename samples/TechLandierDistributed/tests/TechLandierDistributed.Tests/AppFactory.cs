@@ -122,6 +122,7 @@ public class AppFactory : WebApplicationFactory<MainAppHostMarker>
         builder.UseSetting("App:DataDir", _dataDir);
         builder.UseSetting("App:BaseUrl", "http://localhost");
         builder.UseSetting("Inertia:Ssr", "false");
+        builder.UseSetting("Inertia:SsrPrewarm", "false");
         builder.UseSetting("Inertia:StartDevServer", "false");
         builder.UseSetting("Database:MigrateOnStartup", "true");
         // A developer .env may point migrations at the local Compose primary; tests use the fixture database.
