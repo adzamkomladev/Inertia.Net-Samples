@@ -2,7 +2,7 @@
 
 A .NET 10 port of [inertiajs/demo-v3](https://github.com/inertiajs/demo-v3), the Inertia.js v3 kitchen-sink demo:
 a mini CRM and a feature showcase with the same Vue 3 + TypeScript, Tailwind CSS 4 and shadcn-vue UI.
-Built with Inertia.Net 1.12.1, ASP.NET Core Minimal APIs and SQLite.
+Built with Inertia.Net 1.13.2, ASP.NET Core Minimal APIs and SQLite.
 
 ## What is inside
 
@@ -21,7 +21,7 @@ Built with Inertia.Net 1.12.1, ASP.NET Core Minimal APIs and SQLite.
 - **Authentication**: the shared demo login, cookie auth with Inertia redirects, session-backed flash/errors
   and a login throttle.
 
-## How it uses Inertia.Net 1.12.1
+## How it uses Inertia.Net 1.13.2
 
 | Feature | Where |
 |---|---|

@@ -13,10 +13,10 @@
     <InternalsVisibleTo Include="KitchenSink.Tests" />
     <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.12.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Inertia.Net" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <Content Include="app.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Frontend source/tooling is built by bun, not by MSBuild. -->
     <Content Remove="ClientApp/**;node_modules/**;package.json;bun.lock;tsconfig.json;components.json" />

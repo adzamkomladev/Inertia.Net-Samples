@@ -86,7 +86,6 @@ public static class EnvironmentAliases
                 ("JOBS_CONCURRENCY", "Jobs:Concurrency"),
                 ("JOBS_ENABLED", "Jobs:Enabled"),
                 ("SSR_ENABLED", "Inertia:Ssr"),
-                ("SSR_EXECUTABLE", "Inertia:SsrExecutable"),
                 ("SSR_TIMEOUT_SECONDS", "Inertia:SsrTimeoutSeconds"),
                 ("RUNWICK_DEMO_ENABLED", "Runwick:Demo:Enabled"),
                 ("RUNWICK_ADMIN_USERNAME", "Runwick:Management:Username"),

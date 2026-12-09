@@ -9,14 +9,14 @@ COPY src/KitchenSink/vite.config.ts src/KitchenSink/tsconfig.json src/KitchenSin
 COPY src/KitchenSink/ClientApp ./ClientApp
 RUN bun --bun vite build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS api
 WORKDIR /src
 COPY src/KitchenSink/KitchenSink.csproj ./
 RUN dotnet restore -r linux-musl-x64
 COPY src/KitchenSink/ ./
 RUN dotnet publish -c Release -r linux-musl-x64 --self-contained false -o /app --no-restore /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24
 RUN apk add --no-cache icu-libs tzdata \
     && mkdir -p /data \
     && chown -R $APP_UID:$APP_UID /data

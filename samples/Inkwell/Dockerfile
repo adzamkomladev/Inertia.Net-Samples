@@ -13,7 +13,7 @@ COPY src/Inkwell/ClientApp ./ClientApp
 RUN bun --bun vite build && bun --bun vite build --ssr
 
 # 2. Backend: SDK only in this stage.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS api
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS api
 WORKDIR /src
 COPY src/Inkwell/Inkwell.csproj ./
 RUN dotnet restore -r linux-musl-x64
@@ -23,7 +23,7 @@ RUN dotnet publish -c Release -r linux-musl-x64 --self-contained false -o /app -
 
 # 3. Runtime: Alpine ASP.NET + Node for the managed SSR process. ICU and tzdata stay because the samples
 # use culture-specific formatting and named time zones.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-alpine3.24
 RUN apk add --no-cache icu-libs tzdata nodejs \
     && mkdir -p /data \
     && chown -R $APP_UID:$APP_UID /data

@@ -13,6 +13,8 @@ public static class InertiaSetup
         var config = builder.Configuration;
         builder.Services.AddValidation();
         builder.Services.AddProblemDetails();
+        // Route registrations add only the URLs that opted into prewarming; InertiaSetup never guesses them.
+        builder.Services.AddSingleton<SsrPrewarmRoutes>();
         // The app sits behind a TLS-terminating proxy, so compression has to work over HTTPS too.
         builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
         builder.Services.AddInertiaDevTools(o =>
@@ -99,38 +101,6 @@ public static class InertiaSetup
             o.Ssr.Mode = config.GetValue("Inertia:Ssr", true)
                 ? SsrMode.Preferred
                 : SsrMode.Disabled;
-            // Identical page JSON reuses the server-rendered HTML for a few minutes (the benchmark test zeroes this).
-            var ssrCacheSeconds = config.GetValue("Inertia:SsrCacheSeconds", 300);
-            if (ssrCacheSeconds < 0)
-                throw new InvalidOperationException(
-                    "Inertia:SsrCacheSeconds must be zero or a positive number of seconds."
-                );
-            o.Ssr.Cache.Duration = TimeSpan.FromSeconds(ssrCacheSeconds);
-            // Past the fresh window the last render is still served while one request re-renders (1.5), so the
-            // storefront keeps answering during a burst instead of queueing every visitor behind the renderer.
-            var ssrStaleSeconds = config.GetValue("Inertia:SsrStaleSeconds", 60);
-            if (ssrStaleSeconds < 0)
-                throw new InvalidOperationException(
-                    "Inertia:SsrStaleSeconds must be zero or a positive number of seconds."
-                );
-            o.Ssr.Cache.StaleFor =
-                ssrCacheSeconds > 0 ? TimeSpan.FromSeconds(ssrStaleSeconds) : TimeSpan.Zero;
-            // Inertia.Net 1.12 prewarms the public storefront entry pages through the app's own pipeline once the
-            // managed Node sidecar is ready, so a deploy's first visitor gets cached server-rendered HTML.
-            if (config.GetValue("Inertia:Ssr", true) && config.GetValue("Inertia:SsrPrewarm", true))
-            {
-                var prewarmPaths =
-                    config.GetSection("Inertia:SsrPrewarmPaths").Get<string[]>()
-                    ?? ["/", "/products", "/deals"];
-                foreach (var path in prewarmPaths)
-                {
-                    if (!path.StartsWith('/'))
-                        throw new InvalidOperationException(
-                            "Inertia:SsrPrewarmPaths entries must start with '/'."
-                        );
-                    o.Ssr.Cache.PrewarmPaths.Add(path);
-                }
-            }
             // Vite compiles a page on its first dev request, so Development gets a longer timeout.
             var timeout = config.GetValue<double>(
                 "Inertia:SsrTimeoutSeconds",
@@ -138,11 +108,30 @@ public static class InertiaSetup
             );
             if (!double.IsFinite(timeout) || timeout <= 0)
                 throw new InvalidOperationException(
-                    "SSR_TIMEOUT_SECONDS must be a positive, finite number."
+                    "SSR_TIMEOUT_SECONDS must be a positive, finite number of seconds."
                 );
             o.Ssr.Timeout = TimeSpan.FromSeconds(timeout);
-            if (config.GetValue("Inertia:Ssr", true))
-                o.Ssr.UseNodeProcess(n => n.Executable = config["Inertia:SsrExecutable"] ?? "bun");
+            // Pages opt into the render cache and startup prewarm on their own route; a page without
+            // WithSsrCache is rendered on every first visit and is never warmed.
+            // V8 has native assets for Linux x64 only, and Vite renders during Development while it runs.
+            // Start V8 when Vite is not the dev server; an unsupported host falls back to client rendering.
+            var viteDevServer =
+                builder.Environment.IsDevelopment()
+                && config.GetValue("Inertia:StartDevServer", true);
+            if (
+                config.GetValue("Inertia:Ssr", true)
+                && !viteDevServer
+                && OperatingSystem.IsLinux()
+                && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture
+                    == System.Runtime.InteropServices.Architecture.X64
+            )
+                o.Ssr.UseV8(v8 =>
+                {
+                    v8.BundlePath = "ssr/embedded.js";
+                    v8.Workers = 1;
+                    v8.HeapLimitBytes = 128L * 1024 * 1024;
+                    v8.StartupTimeout = TimeSpan.FromSeconds(10);
+                });
         });
 
         // Live props over Server-Sent Events, with PostgreSQL LISTEN/NOTIFY as the backplane: an event published by

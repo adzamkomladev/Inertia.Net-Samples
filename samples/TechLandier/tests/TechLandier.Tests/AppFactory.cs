@@ -117,7 +117,6 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("App:DataDir", _dataDir);
         builder.UseSetting("App:BaseUrl", "http://localhost");
         builder.UseSetting("Inertia:Ssr", "false");
-        builder.UseSetting("Inertia:SsrPrewarm", "false");
         builder.UseSetting("Inertia:StartDevServer", "false");
         builder.UseSetting("EMAIL_API_KEY", "");
         builder.UseSetting("APP_NAME", "Plain Name"); // plain env-style name, see Plain_env_names_override_config_keys

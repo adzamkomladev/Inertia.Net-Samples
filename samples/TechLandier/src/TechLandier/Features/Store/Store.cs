@@ -4,10 +4,17 @@ namespace TechLandier.Features;
 
 public static class Store
 {
+    // Only routes that opt in with WithSsrCache are warmed. Anonymous storefront pages use these values.
+    static readonly TimeSpan SsrFreshFor = TimeSpan.FromSeconds(300);
+    static readonly TimeSpan SsrStaleFor = TimeSpan.FromSeconds(60);
+
     public static void MapStore(this IEndpointRouteBuilder app)
     {
+        var prewarm = app.ServiceProvider.GetRequiredService<SsrPrewarmRoutes>();
         app.MapGet("/", Home).WithName("home");
+        prewarm.Add("/");
         app.MapGet("/products", Products).WithName("products.index");
+        prewarm.Add("/products");
         app.MapGet("/products/{slug}", Show).WithName("products.show");
         // Show.vue posts here after mount, so cached or prefetched visits still count as a view.
         app.MapPost(
@@ -21,21 +28,29 @@ public static class Store
             .RequireRateLimiting("views")
             .WithName("products.view");
         app.MapGet("/deals", Deals).WithName("deals.index");
+        prewarm.Add("/deals");
         app.MapInertia("/about", "pages/About").WithName("pages.about");
         app.MapGet(
                 "/support/policy",
-                async (StoreService store, CancellationToken ct) =>
-                    Render(
+                async (StoreService store, HttpContext ctx, CancellationToken ct) =>
+                {
+                    var page = Render(
                         "pages/Policy",
                         new InertiaProps { ["zones"] = await store.ActiveZonesAsync(ct) }
-                    )
+                    );
+                    return ctx.User.Identity?.IsAuthenticated == true
+                        ? page
+                        : page.WithSsrCache(SsrFreshFor, SsrStaleFor);
+                }
             )
             .WithName("pages.policy");
+        prewarm.Add("/support/policy");
     }
 
     // The three rails are independent queries, each on its own context, so they load together on the first paint (eager, so the server-rendered page has products).
-    static IResult Home(StoreService store, ManagementService management) =>
-        Render(
+    static InertiaResult Home(StoreService store, ManagementService management, HttpContext ctx)
+    {
+        var page = Render(
             "Home",
             new InertiaProps
             {
@@ -66,13 +81,24 @@ public static class Store
                 ["settings"] = Prop(management.SettingsAsync),
             }
         );
+        return ctx.User.Identity?.IsAuthenticated == true
+            ? page
+            : page.WithSsrCache(SsrFreshFor, SsrStaleFor);
+    }
 
     static async Task<IResult> Products(
         [AsParameters] ProductQuery query,
         PageRequest page,
         StoreService store,
+        HttpContext ctx,
         CancellationToken ct
-    ) => await RenderProductsAsync(query, page, store, ct);
+    )
+    {
+        var result = await RenderProductsAsync(query, page, store, ct);
+        return result is InertiaResult pageResult && ctx.User.Identity?.IsAuthenticated != true
+            ? pageResult.WithSsrCache(SsrFreshFor, SsrStaleFor)
+            : result;
+    }
 
     /// <summary>The products page render shared by GET /products and the login POST, which renders it inline after signing in.</summary>
     internal static async Task<IResult> RenderProductsAsync(
@@ -148,12 +174,18 @@ public static class Store
         [AsParameters] ProductQuery query,
         PageRequest page,
         StoreService store,
+        HttpContext ctx,
         CancellationToken ct
-    ) =>
-        Render(
+    )
+    {
+        var pageResult = Render(
             new DealsPage(
                 Scroll(await store.DealsAsync(query, page, ct), "data"),
                 query.SortKey ?? "chigh"
             )
         );
+        return ctx.User.Identity?.IsAuthenticated == true
+            ? pageResult
+            : pageResult.WithSsrCache(SsrFreshFor, SsrStaleFor);
+    }
 }

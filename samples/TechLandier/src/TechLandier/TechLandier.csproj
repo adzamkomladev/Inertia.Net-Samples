@@ -22,6 +22,8 @@
     <!-- Frontend source/tooling is built by bun, not by MSBuild. -->
     <Content Remove="ClientApp/**;node_modules/**;ssr/**;package.json;bun.lock;tsconfig.json;components.json" />
     <None Remove="ClientApp/**;node_modules/**;ssr/**" />
+    <!-- The embedded V8 renderer loads this bundle from the app's content root. -->
+    <Content Include="ssr/embedded.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Local secrets never ship in the publish output. -->
     <Content Remove=".env;.env.*;**/.env;**/.env.*" />
     <None Remove=".env;.env.*;**/.env;**/.env.*" />
@@ -30,16 +32,17 @@
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.1" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.Postgres" Version="1.12.1" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+    <PackageReference Include="Inertia.Net" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Postgres" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Ssr.V8" Version="1.13.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
   </ItemGroup>
 

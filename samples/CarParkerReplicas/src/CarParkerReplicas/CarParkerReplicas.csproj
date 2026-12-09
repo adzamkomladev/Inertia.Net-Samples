@@ -31,12 +31,12 @@
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.1" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.12.1" />
-    <PackageReference Include="Inertia.Net.MongoDB" Version="1.12.1" />
+    <PackageReference Include="Inertia.Net" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net.MongoDB" Version="1.13.2" />
     <PackageReference Include="MongoDB.Driver" Version="3.13.0" />
-    <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="10.0.15" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
     <PackageReference Include="StackExchange.Redis" Version="3.4.20" />
     <PackageReference Include="QuestPDF" Version="2026.9.2" />
