@@ -38,7 +38,7 @@ team management, terminal admin creation and notification sound.
 | Precognition | Registration, booking, lot create/edit |
 | SSR + SSR cache with `StaleFor` | All public pages; an expired render is served while one request refreshes it |
 | SSR prewarm (`Ssr.Cache.PrewarmPaths`) | `/` and `/lots` render once the Node sidecar is ready; override or disable with `Inertia__SsrPrewarmPaths__*` / `Inertia__SsrPrewarm=false` |
-| Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
+| Link prefetch (data + page chunk), lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs`, `ClientApp/lib/link-prefetch.ts` |
 
 ## Run it locally
 

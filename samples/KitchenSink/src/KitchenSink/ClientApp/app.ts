@@ -1,9 +1,13 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import './app.css';
 import { initializeTheme } from './composables/useAppearance';
+import { installLinkPrefetch } from './lib/link-prefetch';
 import { live } from './lib/live';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Inertia Kitchen Sink';
+
+// In-app links load their data and page chunk in the background before the click (lib/link-prefetch.ts).
+installLinkPrefetch();
 
 void createInertiaApp({
     live,

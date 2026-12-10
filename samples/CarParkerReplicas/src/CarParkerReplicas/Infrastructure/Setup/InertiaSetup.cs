@@ -83,8 +83,10 @@ public static class InertiaSetup
             o.TypeScript.OutputPath = "ClientApp/types/inertia.d.ts";
             o.TypeScript.RoutesOutputPath = "ClientApp/types/routes.ts";
             o.TypeScript.AddGeneratedPages().SharedProps<SharedPageProps>().FlashData<Flash>();
-            // After the page loads, prefetch at low priority the code-split chunks the next navigation will import.
-            o.Vite.Prefetch = VitePrefetch.Waterfall;
+            // The client warms a page's data and chunk on hover, touch or focus (and the nav after idle) instead of
+            // prefetching every page chunk here: on a slow connection that background load delayed the visit the
+            // visitor actually made. The current page's own chunk is preloaded by PageModule below.
+            o.Vite.Prefetch = VitePrefetch.None;
             // Preload the current page's lazy chunk in the first-visit HTML.
             o.Vite.PageModule = component => $"ClientApp/pages/{component}.svelte";
             // dotnet watch alone starts the Vite dev server in Development; tests opt out.

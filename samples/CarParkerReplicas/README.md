@@ -76,7 +76,7 @@ terminal admin creation and notification sound.
 | Precognition | Registration, booking, lot create/edit |
 | SSR + SSR cache with `StaleFor` | All public pages; an expired render is served while one request refreshes it |
 | SSR prewarm + entry cap | Each replica warms `/` and `/lots` once its sidecar is ready; `Cache:MaxSsrEntries` (default 10,000) caps SSR keys in the custom Redis store and evicts the renders closest to expiring |
-| Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
+| Link prefetch (data + page chunk), lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs`, `ClientApp/lib/link-prefetch.ts` |
 
 ## Live demo
 

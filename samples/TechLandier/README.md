@@ -43,7 +43,7 @@ see the [user and admin guide](docs/USER_GUIDE.md).
 | `MapInertia` | `/about` |
 | Precognition | Registration |
 | Embedded V8 SSR; cache/prewarm opt in per storefront route, never globally | `InertiaSetup.cs`, `Features/Store/Store.cs`, `ClientApp/embedded.ts` |
-| Vite prefetch, lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs` |
+| Link prefetch (data + page chunk), lazy XSRF cookie refresh, DevTools | `InertiaSetup.cs`, `ClientApp/lib/link-prefetch.ts` |
 
 ## Local development
 

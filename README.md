@@ -54,8 +54,8 @@ All samples run **Inertia.Net 1.13.2** with the `@inertiajs/*` 3.11 clients.
 - A shared `IInertiaCacheStore` in Redis across replicas (CarParkerReplicas and TechLandierDistributed).
 - SSR with cached renders, stale-while-revalidate and a multi-server SSR pool (TechLandierDistributed). TechLandier
   renders in-process with the embedded V8 engine and warms only the storefront routes that opt into caching and prewarm.
-- `Once` shared props, `MapInertia`, Precognition validation, Vite prefetch, lazy XSRF cookie refresh and Inertia
-  DevTools.
+- `Once` shared props, `MapInertia`, Precognition validation, hover/touch link prefetch that warms the page chunk
+  along with its data, lazy XSRF cookie refresh and Inertia DevTools.
 - The single antiforgery middleware, development page-file checks, response compression and dynamic imports.
 
 ## Run a sample
