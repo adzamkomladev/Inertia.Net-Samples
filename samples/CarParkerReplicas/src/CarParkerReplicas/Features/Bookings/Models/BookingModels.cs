@@ -197,7 +197,8 @@ public sealed record BookingView(
     string? PolicyStatus,
     OccurrenceView[] Occurrences,
     string? Note,
-    string LotTimeZoneId = "UTC"
+    string LotTimeZoneId = "UTC",
+    string LotAddress = ""
 );
 
 public sealed record OccurrenceView(

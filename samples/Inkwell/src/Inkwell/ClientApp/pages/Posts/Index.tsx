@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import { ArrowRight, Hash, Newspaper, PenLine, SearchX, Sparkles, X } from 'lucide-react'
 import { cn } from 'cn'
 import { EmptyState } from '@/components/EmptyState'
-import { PageHeader } from '@/components/PageHeader'
+import { LinkTabs, PageHeader } from '@/components/PageHeader'
 import VirtualList from '@/components/posts/VirtualList'
 import PostCardItem from '@/components/posts/PostCardItem'
 import { Button } from '@/components/ui/button'
@@ -153,6 +153,19 @@ export default function Index({ posts, q, topic, topics = [] }: Props) {
               ) : undefined
             }
           />
+
+          {user && (
+            <LinkTabs
+              label="Feed mode"
+              current="latest"
+              className="mt-4 lg:hidden"
+              tabs={[
+                { href: '/posts', label: 'Latest', value: 'latest' },
+                { href: '/feed?mode=for-you', label: 'For you', value: 'for-you' },
+                { href: '/feed?mode=following', label: 'Following', value: 'following' },
+              ]}
+            />
+          )}
 
           {topics.length > 0 && !q && (
             <nav

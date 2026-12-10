@@ -130,6 +130,8 @@ export interface BookingView {
   note: string | null
   /** IANA zone of the lot; every time on the booking is shown on this clock. */
   lotTimeZoneId: string
+  /** Street address of the lot, for the confirmation and directions link. */
+  lotAddress: string
 }
 
 /** What cancelling now would pay back (booking detail), by the server's RefundRules. */

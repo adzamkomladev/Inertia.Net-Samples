@@ -64,7 +64,7 @@ function ActionButton({
     </>
   )
   const className = cn(
-    'flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50',
+    'flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:min-w-11',
     active && activeTone[tone],
   )
   if (href)

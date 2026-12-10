@@ -348,6 +348,8 @@
                 </li>
               {/each}
             </ul>
+          {:else if boardQuery.trim()}
+            <p class="text-muted-foreground px-5 pb-8 text-center">No plate or bay matches “{boardQuery.trim()}”.</p>
           {:else}
             <p class="text-muted-foreground px-5 pb-8 text-center">No more bookings today.</p>
           {/if}
@@ -390,6 +392,8 @@
                 </li>
               {/each}
             </ul>
+          {:else if boardQuery.trim()}
+            <p class="text-muted-foreground px-5 pb-8 text-center">No car matches “{boardQuery.trim()}”.</p>
           {:else}
             <p class="text-muted-foreground px-5 pb-8 text-center">No cars on site.</p>
           {/if}

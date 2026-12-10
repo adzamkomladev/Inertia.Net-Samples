@@ -269,8 +269,10 @@ const submit = () => {
                   autocomplete="tel"
                   maxlength="24"
                   required
+                  aria-describedby="phone-hint"
                   :aria-invalid="!!err('phone')"
                 />
+                <p id="phone-hint" class="text-muted-foreground text-xs">Only for delivery updates.</p>
                 <p v-if="err('phone')" role="alert" class="text-destructive text-sm">{{ err('phone') }}</p>
               </div>
               <div class="space-y-1.5 sm:col-span-2">
@@ -279,6 +281,7 @@ const submit = () => {
                   id="streetLabel"
                   v-model="form.streetLabel"
                   class="scroll-mt-28"
+                  autocomplete="street-address"
                   placeholder="GA-183-5287 Nyaneba Avenue"
                   required
                   :aria-invalid="!!err('streetLabel')"

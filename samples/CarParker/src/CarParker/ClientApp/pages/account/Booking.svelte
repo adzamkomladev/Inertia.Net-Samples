@@ -3,6 +3,7 @@
   import { Link, useForm } from '@inertiajs/svelte'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import CalendarClock from '@lucide/svelte/icons/calendar-clock'
+  import CalendarPlus from '@lucide/svelte/icons/calendar-plus'
   import CalendarRange from '@lucide/svelte/icons/calendar-range'
   import CarFront from '@lucide/svelte/icons/car-front'
   import CreditCard from '@lucide/svelte/icons/credit-card'
@@ -20,6 +21,7 @@
   import Select from '@/components/ui/select/Select.svelte'
   import { buttonVariants } from '@/components/ui/button/variants'
   import { money } from '@/lib/money'
+  import { bookingReference, downloadBookingCalendar } from '@/lib/calendar'
   import { cn } from '@/lib/utils'
   import { fmtDateTime, fmtRange, fmtTime, fmtWindow, weekdayOf, zoneLabel, zonedParts } from '@/lib/time'
   import type { BookingView, CancelPreview, PolicyRow } from '@/types'
@@ -58,6 +60,7 @@
   } = $props()
 
   const tz = $derived(booking.lotTimeZoneId ?? 'UTC')
+  const reference = $derived(bookingReference(booking.id))
   const weekDays = [
     [1, 'Mon'],
     [2, 'Tue'],
@@ -125,7 +128,7 @@
   >
     <ArrowLeft class="size-4" aria-hidden="true" /> All bookings
   </Link>
-  <PageHeader title={`Booking — ${booking.lotName}`} description={`Bay ${booking.spotLabel} · ${when}`}>
+  <PageHeader title={`Booking — ${booking.lotName}`} description={`Bay ${booking.spotLabel} · ${when} · Ref ${reference}`}>
     {#snippet actions()}
       <StatusBadge status={booking.status} />
       {#if cancellable}
@@ -329,6 +332,9 @@
       <section class="bg-card shadow-card rounded-xl p-5">
         <h2 class="font-display text-base font-semibold">Receipts</h2>
         <div class="mt-3 grid gap-2">
+          <Button variant="outline" size="sm" class="w-full" onclick={() => downloadBookingCalendar(booking)}>
+            <CalendarPlus class="size-4" aria-hidden="true" /> Add to calendar
+          </Button>
           <!-- Plain links: the server streams a PDF attachment, which an Inertia visit must not intercept. -->
           <a
             href={`/account/bookings/${booking.id}/receipt.pdf`}
@@ -354,7 +360,20 @@
           <MapPin class="text-muted-foreground size-4" aria-hidden="true" /> Lot
         </h2>
         <p class="mt-2 text-sm font-medium">{booking.lotName}</p>
+        {#if booking.lotAddress}
+          <p class="text-muted-foreground text-sm">{booking.lotAddress}</p>
+        {/if}
         <p class="text-muted-foreground text-sm">Bay {booking.spotLabel}</p>
+        {#if booking.lotAddress}
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.lotAddress)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-primary mt-2 inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline"
+          >
+            Directions
+          </a>
+        {/if}
       </section>
     </aside>
   </div>

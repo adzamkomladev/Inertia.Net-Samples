@@ -27,6 +27,12 @@ function fillDays(series: SeriesPoint[]): SeriesPoint[] {
 export default function TrafficChart({ series: raw }: { series: SeriesPoint[] }) {
   const series = useMemo(() => fillDays(raw), [raw])
   const total = series.reduce((sum, p) => sum + p.views, 0)
+  const first = series[0]
+  const last = series[series.length - 1]
+  const peak = series.reduce<SeriesPoint | null>((best, point) => (!best || point.views > best.views ? point : best), null)
+  const summary = series.length
+    ? `Views per day from ${fmt(first!.date)} to ${fmt(last!.date)}: ${total.toLocaleString()} total; busiest day ${fmt(peak!.date)} with ${peak!.views.toLocaleString()}.`
+    : 'Views per day: no data in this range.'
   return (
     <section aria-labelledby="views-heading" className="rounded-2xl border bg-card p-4 sm:p-6">
       <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -43,7 +49,7 @@ export default function TrafficChart({ series: raw }: { series: SeriesPoint[] })
             </span>
           </p>
         )}
-        <ChartContainer config={config} className="h-64 w-full">
+        <ChartContainer config={config} className="h-64 w-full" role="img" aria-label={summary}>
           <BarChart data={series} margin={{ left: 0, right: 4, top: 4 }} accessibilityLayer>
             <CartesianGrid vertical={false} strokeOpacity={0.6} />
             <XAxis dataKey="date" tickFormatter={fmt} tickLine={false} axisLine={false} minTickGap={32} tickMargin={8} />
@@ -56,6 +62,34 @@ export default function TrafficChart({ series: raw }: { series: SeriesPoint[] })
           </BarChart>
         </ChartContainer>
       </div>
+      {series.length > 0 && (
+        <details className="mt-4 border-t pt-3">
+          <summary className="min-h-11 cursor-pointer text-sm text-muted-foreground hover:text-foreground">View as table</summary>
+          <div className="mt-2 max-h-64 overflow-auto">
+            <table className="w-full text-sm">
+              <caption className="sr-only">Views per day</caption>
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr className="border-b">
+                  <th scope="col" className="py-2 pr-3 font-medium">
+                    Date
+                  </th>
+                  <th scope="col" className="py-2 text-right font-medium">
+                    Views
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {series.map((point) => (
+                  <tr key={point.date} className="border-b last:border-0">
+                    <td className="py-2 pr-3 tabular-nums">{fmt(point.date)}</td>
+                    <td className="py-2 text-right tabular-nums">{point.views.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      )}
     </section>
   )
 }

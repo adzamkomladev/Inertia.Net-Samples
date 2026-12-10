@@ -130,6 +130,8 @@
   })
   /** The first window's start and end as instants (null until the window is valid). */
   const firstWindow = $derived(windows[0] ?? null)
+  /** A one-off booking today must still start in the future; the server rejects a past instant. */
+  const pastStart = $derived(!!firstWindow && firstWindow.start.getTime() <= Date.now())
 
   /** Opening hours are checked as the server does (LotHours.Contains), so the When step can say why a window is refused. */
   const hoursError = $derived(
@@ -242,6 +244,12 @@
             : 'Pick at least one day and a leave time after your arrival.',
       })
     else if (hoursError) list.push({ key: 'when', target: tab === 'single' ? 'single-start' : 'time-from', message: hoursError })
+    else if (pastStart)
+      list.push({
+        key: 'when',
+        target: tab === 'single' ? 'single-start' : 'time-from',
+        message: 'Choose an arrival time in the future.',
+      })
     if (!chosen) list.push({ key: 'spot', target: 'spot', message: 'Choose a bay on the map.' })
     else if (spotTaken) list.push({ key: 'spot', target: 'spot', message: 'That bay was just taken. Choose another.' })
     if (!plateOk) list.push({ key: 'plate', target: 'plate', message: 'Enter your number plate (at least 2 characters).' })
@@ -249,7 +257,9 @@
   })
   const problem = (key: 'when' | 'spot' | 'plate') => (attempted ? problems.find((p) => p.key === key)?.message : undefined)
   const disabledReason = $derived(attempted ? (problems[0]?.message ?? null) : null)
-  const whenDone = $derived(!!visits && !hoursError && (whenTouched || attempted) && !problem('when'))
+  /** Before the first tap, name the next missing step instead of showing an enabled CTA with no explanation. */
+  const nextStep = $derived(!attempted && problems[0] ? problems[0].message : null)
+  const whenDone = $derived(!!visits && !hoursError && !pastStart && (whenTouched || attempted) && !problem('when'))
   const coverDone = $derived(coverTouched || attempted)
 
   const focusTarget = (id: string) => {
@@ -359,7 +369,7 @@
         <div class="mt-5 grid gap-4 sm:grid-cols-3">
           <div class="grid gap-2 sm:col-span-3 sm:max-w-xs">
             <Label for="single-date">Date</Label>
-            <DatePicker label="Date" id="single-date" bind:value={singleDate} min={tomorrow} required />
+            <DatePicker label="Date" id="single-date" bind:value={singleDate} min={today} required />
           </div>
           <div class="grid gap-2">
             <Label for="single-start">Arrive</Label>
@@ -388,6 +398,9 @@
           </div>
         </div>
         {#if !rangeValid}<p class="text-destructive mt-3 text-sm" role="alert">Leave time must be after arrival on the same day.</p>{/if}
+        {#if pastStart && !attempted}
+          <p class="text-destructive mt-3 text-sm" role="status">Arrival must still be in the future.</p>
+        {/if}
       {:else}
         <div class="mt-5 grid gap-4">
           <div class="grid gap-2">
@@ -617,7 +630,9 @@
           : 'Total'}
       </p>
       <p class="font-display text-2xl leading-none font-bold tabular-nums">{money(quote.totalCents)}</p>
-      <p class="text-muted-foreground mt-1 truncate text-xs">{refund.short}</p>
+      <p class={cn('mt-1 truncate text-xs', nextStep ? 'text-destructive' : 'text-muted-foreground')}>
+        {nextStep ?? refund.short}
+      </p>
     </div>
     <Button type="button" size="lg" class="min-h-12 min-w-32" disabled={form.processing} onclick={submit}>
       {#if form.processing}<Loader2 class="animate-spin" aria-hidden="true" />{/if}

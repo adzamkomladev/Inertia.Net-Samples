@@ -68,7 +68,7 @@ function CommentRow({
             onLike(comment)
           }}
           className={cn(
-            'group/like -ml-1.5 mt-1 flex items-center gap-1 rounded-full pr-2 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50',
+            'group/like -ml-1.5 mt-1 flex min-h-11 items-center gap-1 rounded-full pr-2 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-50 pointer-coarse:min-h-11',
             comment.liked && 'text-brand',
           )}
         >

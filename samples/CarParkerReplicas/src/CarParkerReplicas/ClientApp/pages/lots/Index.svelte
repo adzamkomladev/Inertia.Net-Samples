@@ -11,6 +11,8 @@
   import Select from '@/components/ui/select/Select.svelte'
   import Skeleton from '@/components/ui/skeleton/Skeleton.svelte'
   import { useDebouncedSearch } from '@/lib/debounced-search.svelte'
+  import { money } from '@/lib/money'
+  import { cn } from '@/lib/utils'
   import type { LotCard as LotCardType, ScrollPage } from '@/types'
 
   /** GET /lots: lots with price and live availability up front. q/type/maxPrice/sort carry through partial reloads. */
@@ -50,6 +52,12 @@
     { value: 'price', label: 'Cheapest first' },
     { value: 'price_desc', label: 'Priciest first' },
     { value: 'occupancy', label: 'Busiest first' },
+  ]
+  const maxPrices = [
+    { value: null, label: 'Any' },
+    { value: 200, label: '≤ $2' },
+    { value: 500, label: '≤ $5' },
+    { value: 1000, label: '≤ $10' },
   ]
 
   const apply = (patch: Record<string, string | number>) =>
@@ -108,11 +116,41 @@
           class="w-full"
         />
       </div>
+      <div class="grid gap-1.5">
+        <Label id="max-price-label">Max price per hour</Label>
+        <div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="max-price-label">
+          {#each maxPrices as option (String(option.value))}
+            <button
+              type="button"
+              aria-pressed={filters.maxPrice === option.value}
+              onclick={() => apply({ maxPrice: option.value ?? '' })}
+              class={cn(
+                'ring-input min-h-11 rounded-lg px-3 text-sm font-semibold ring-1 ring-inset transition-colors md:min-h-10',
+                filters.maxPrice === option.value ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card hover:bg-accent',
+              )}>{option.label}</button
+            >
+          {/each}
+        </div>
+      </div>
       <div class="border-t pt-4"><Button variant="outline" class="w-full" onclick={clearFilters}>Reset filters</Button></div>
       <p class="text-muted-foreground text-xs leading-5">Compare hourly prices and live availability. Open a lot to choose your bay.</p>
     </form>
 
     <div>
+      {#if filters.maxPrice}
+        <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <span class="bg-accent text-accent-foreground inline-flex items-center rounded-full px-3 py-1">
+            Up to {money(filters.maxPrice)}/hour
+          </span>
+          <button
+            type="button"
+            class="text-muted-foreground hover:text-foreground min-h-11 rounded-lg px-2 text-sm underline-offset-4 hover:underline"
+            onclick={() => apply({ maxPrice: '' })}
+          >
+            Clear price
+          </button>
+        </div>
+      {/if}
       <p class="text-muted-foreground mb-4 text-sm" role="status">
         {lots.data.length} parking locations loaded{filters.q ? ` for “${filters.q}”` : ''}
       </p>

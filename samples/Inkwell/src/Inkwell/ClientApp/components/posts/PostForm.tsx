@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { uploadImage } from '@/lib/upload'
+import { useLocalDraft } from '@/hooks/use-local-draft'
 import type { PostFormData } from '@/types/posts'
 import Markdown from './Markdown'
 import TopicInput, { withDraft } from './TopicInput'
@@ -45,6 +46,18 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
   const visibilityLocked = method === 'put' && initial.isPublished !== false
   const draft = form.data.isPublished === false
   const count = words(form.data.body)
+  const localDraftKey = `inkwell:draft:${method}:${action}`
+  const { recovered, savedAt, clear, restore } = useLocalDraft(localDraftKey, form.data, form.isDirty)
+
+  const applyRecovered = () => {
+    const saved = restore()
+    if (saved) form.setData(saved)
+  }
+  const discardRecovered = () => {
+    form.reset()
+    clear()
+  }
+  const savedLabel = savedAt ? new Date(savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : null
 
   // Warn before closing the tab with unsaved writing. Inertia visits from Cancel are explicit and allowed.
   useEffect(() => {
@@ -106,7 +119,10 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
       form.setData('topics', topics)
     }
     form.transform((data) => ({ ...data, topics }))
-    form.submit(method, action, { onError: () => toast.error('Check the highlighted fields') })
+    form.submit(method, action, {
+      onError: () => toast.error('Check the highlighted fields'),
+      onSuccess: () => clear(),
+    })
   }
 
   // Ctrl/Cmd+S or Ctrl/Cmd+Enter saves from anywhere in the editor.
@@ -119,6 +135,25 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
 
   return (
     <form onSubmit={submit} onKeyDown={onKeyDown} className="flex flex-col gap-7" noValidate>
+      {recovered && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm">
+          <p role="status" className="min-w-0 flex-1">
+            A local draft from{' '}
+            <span className="font-medium">
+              {new Date(recovered.savedAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+            </span>{' '}
+            is saved on this device.
+          </p>
+          <div className="flex items-center gap-2">
+            <Button type="button" size="sm" className="rounded-full" onClick={applyRecovered}>
+              Restore draft
+            </Button>
+            <Button type="button" size="sm" variant="ghost" className="rounded-full" onClick={discardRecovered}>
+              Discard
+            </Button>
+          </div>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         {form.data.coverUrl ? (
           <div className="group/cover relative animate-rise overflow-hidden rounded-2xl">
@@ -349,6 +384,7 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
             · <kbd className="font-sans">Ctrl</kbd>/<kbd className="font-sans">⌘</kbd>+<kbd className="font-sans">S</kbd> saves
           </span>
         </p>
+        {savedLabel && <p className="text-xs text-muted-foreground">Saved on this device · {savedLabel}</p>}
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <Button asChild variant="ghost" className="h-10 rounded-full px-3">
             <Link href={cancelHref}>Cancel</Link>

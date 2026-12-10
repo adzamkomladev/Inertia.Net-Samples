@@ -37,7 +37,11 @@ const pill = (active: boolean) =>
 <!-- Catalogue filters: category pills, then price range, stock switch and sort. -->
 <template>
   <div class="space-y-4">
-    <div role="group" aria-label="Category" class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+    <div
+      role="group"
+      aria-label="Category"
+      class="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:mx-0 sm:flex-wrap sm:px-0 sm:[mask-image:none]"
+    >
       <button type="button" :class="pill(!filters.category)" :aria-pressed="!filters.category" @click="go({ category: undefined })">
         All
       </button>

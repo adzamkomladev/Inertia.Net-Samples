@@ -722,6 +722,7 @@ public sealed class BookingsService(
                 {
                     l.Id,
                     l.Name,
+                    l.Address,
                     l.TimeZoneId,
                 })
                 .ToListAsync(ct)
@@ -772,7 +773,8 @@ public sealed class BookingsService(
                     ))
                     .ToArray(),
                 r.Note,
-                lots.GetValueOrDefault(r.LotId)?.TimeZoneId ?? "UTC"
+                lots.GetValueOrDefault(r.LotId)?.TimeZoneId ?? "UTC",
+                lots.GetValueOrDefault(r.LotId)?.Address ?? ""
             ))
             .ToArray();
     }

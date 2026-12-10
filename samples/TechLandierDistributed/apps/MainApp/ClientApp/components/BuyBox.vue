@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useIntersectionObserver } from '@vueuse/core'
 import { Link } from '@inertiajs/vue3'
-import { Check, ShieldCheck, Truck } from '@lucide/vue'
+import { Check, RotateCcw, ShieldCheck, Truck } from '@lucide/vue'
 import InstallmentLine from '@/components/InstallmentLine.vue'
 import PriceTag from '@/components/PriceTag.vue'
 import RatingStars from '@/components/RatingStars.vue'
@@ -148,7 +148,14 @@ const options = computed(() => [
         <ShieldCheck class="size-4 shrink-0" aria-hidden="true" /> {{ product.warrantyMonths }}-month warranty, registered when delivered
       </li>
       <li class="flex items-center gap-2.5">
-        <Truck class="size-4 shrink-0" aria-hidden="true" /> Delivery fee depends on your zone and shows at checkout
+        <Truck class="size-4 shrink-0" aria-hidden="true" /> Delivery fee and estimate shown at checkout
+      </li>
+      <li class="flex items-center gap-2.5">
+        <RotateCcw class="size-4 shrink-0" aria-hidden="true" />
+        <span>
+          <Link href="/support/policy#returns" class="hover:text-foreground underline underline-offset-2">Returns and complaints</Link>
+          within the policy
+        </span>
       </li>
     </ul>
 

@@ -303,6 +303,16 @@
   white-space: nowrap;
 }
 
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

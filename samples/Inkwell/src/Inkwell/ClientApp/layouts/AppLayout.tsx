@@ -2,7 +2,22 @@ import NotificationBell from '@/components/NotificationBell'
 import NotificationSound from '@/components/NotificationSound'
 import { NavigationSkeleton, usePendingVisit } from '@/components/NavigationSkeleton'
 import { Head, Link, router, usePage } from '@inertiajs/react'
-import { Archive, BarChart3, Bookmark, FileText, Home, LogIn, LogOut, PenLine, Search, Settings, UserRound, Users, X } from 'lucide-react'
+import {
+  Archive,
+  BarChart3,
+  Bookmark,
+  FileText,
+  Home,
+  LogIn,
+  LogOut,
+  PenLine,
+  Search,
+  Settings,
+  Sparkles,
+  UserRound,
+  Users,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { cn } from 'cn'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -80,6 +95,11 @@ function AccountMenu({ user, children }: { user: AuthUser; children: ReactNode }
         <DropdownMenuItem asChild>
           <Link href={routes.feed.mine.url()}>
             <FileText /> My posts
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={routes.feed.index.url({ query: { mode: 'for-you' } })}>
+            <Sparkles /> For you
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

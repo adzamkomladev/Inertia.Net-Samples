@@ -28,6 +28,7 @@ export default function Feed({ posts, title, mode }: { posts: { data: PostCard[]
             current={mode}
             className="mt-5"
             tabs={[
+              { href: '/posts', label: 'Latest', value: 'latest' },
               { href: '/feed?mode=for-you', label: 'For you', value: 'for-you' },
               { href: '/feed?mode=following', label: 'Following', value: 'following' },
             ]}
