@@ -83,7 +83,7 @@ public class AppFactory : WebApplicationFactory<Program>
     );
 
     /// Every job of this fixture's Runwick application as (name, state, payload). Reads Runwick's Redis layout directly
-    /// (`rw:{hex(application)}:job:<id>` hash with name/state, `...:pay:<id>` JSON payload): a test-only coupling to 0.1.5, since
+    /// (`rw:{hex(application)}:job:<id>` hash with name/state, `...:pay:<id>` JSON payload): a test-only coupling to 0.3.0, since
     /// the store has no public query API that returns payloads.
     async Task<List<(string Name, string State, string Payload)>> RunwickJobsAsync()
     {

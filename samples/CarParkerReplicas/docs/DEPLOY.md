@@ -7,6 +7,22 @@ and HAProxy is the only public entry point.
 See [REPLICAS.md](REPLICAS.md) for the topology and failover behavior and [CACHING.md](CACHING.md) for the
 Inertia cache contract. The application-level guide is [USER_GUIDE.md](USER_GUIDE.md).
 
+## Upgrading the Runwick queue
+
+[Runwick 0.3.0](https://www.nuget.org/packages/Runwick/0.3.0) requires a fresh job store when
+upgrading from 0.1.x. The initializer rejects the old layout with `rw:store holds a different
+layout revision or manifest`. A different application name in the same store won't fix it.
+
+1. Pause writes and schedules. Let the old workers drain. Account for delayed jobs, retries and
+   failed jobs before switching. Stop all old replicas and back up the job store.
+2. Provision a fresh dedicated Redis with the persistence settings in the Compose file.
+   For local Compose, change both occurrences of `runwick-redis-data` in the selected Compose
+   file to a new volume name. Keep the old volume for recovery. Leave MongoDB and the shared
+   cache and Data Protection Redis unchanged.
+3. Point the initializer and every replica at the new job store via `RUNWICK_REDIS_URL`.
+   Run the initializer, start the new replicas and verify a job completes before reopening writes.
+   The old queue history stays in the backup. Reconcile any outstanding work before replaying it.
+
 ## What runs
 
 | Service | Replicas | Responsibility |

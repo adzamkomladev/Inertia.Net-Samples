@@ -1,5 +1,20 @@
 # Deploying TechLandier
 
+## Upgrading the Runwick queue
+
+Runwick 0.3.0 requires PostgreSQL layout 2. Its migrator rejects the old layout 1
+(revision 32 or earlier). Fresh installs can use the normal deployment steps below.
+
+1. Pause new writes and schedules, let the old workers drain and account for delayed jobs,
+   retries and failures. Stop all old processes and back up the database.
+2. Verify the backup and confirm that `runwick_layout1` is unused. On the primary database,
+   preserve the old queue with `ALTER SCHEMA runwick RENAME TO runwick_layout1`.
+   Keep the application tables and the new queue in the same database for transactional writes.
+3. Start one upgraded app instance to initialize the new schema.
+   Verify that a new job completes before resuming traffic. The previous queue stays in
+   `runwick_layout1`. The migration does not replay its jobs. Reconcile outstanding work
+   before replaying anything or rolling back.
+
 After deployment, follow the [user and admin guide](USER_GUIDE.md) to bootstrap an administrator,
 seed demo accounts if needed, configure store/delivery hours and manage the team. Feature migrations apply
 at startup; rebuilding the app does not require resetting the database or rerunning the demo seeder.

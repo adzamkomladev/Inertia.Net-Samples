@@ -34,13 +34,21 @@ public sealed partial class SecurityHeadersMiddleware
         development = env.IsDevelopment();
     }
 
-    /// The request's nonce, or null before the middleware ran.
-    public static string? Nonce(HttpContext ctx) => ctx.Items[NonceItem] as string;
+    // Inertia and the HTML policy share one nonce. JSON, assets and hub traffic need none.
+    public static string Nonce(HttpContext ctx)
+    {
+        if (ctx.Items[NonceItem] is string existing)
+            return existing;
+
+        Span<byte> bytes = stackalloc byte[18];
+        RandomNumberGenerator.Fill(bytes);
+        var nonce = Convert.ToBase64String(bytes);
+        ctx.Items[NonceItem] = nonce;
+        return nonce;
+    }
 
     public async Task InvokeAsync(HttpContext ctx)
     {
-        var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
-        ctx.Items[NonceItem] = nonce;
         ctx.Response.OnStarting(async () =>
         {
             var h = ctx.Response.Headers;
@@ -59,7 +67,7 @@ public sealed partial class SecurityHeadersMiddleware
                     StringComparison.OrdinalIgnoreCase
                 ) == true
             )
-                h.ContentSecurityPolicy = Policy(ctx, nonce);
+                h.ContentSecurityPolicy = Policy(ctx, Nonce(ctx));
             await Task.CompletedTask; // OnStarting callbacks must return a Task; nothing here is asynchronous
         });
         await next(ctx);

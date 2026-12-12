@@ -15,7 +15,7 @@ public static class DataSetup
             ?? "Data Source=/data/app.db";
         EnsureDirectoryFor(connectionString);
         // The factory gives parallel work (Inertia .Parallel() props) a context of its own; request code gets a scoped one.
-        builder.Services.AddDbContextFactory<AppDb>(o => o.UseSqlite(connectionString));
+        builder.Services.AddPooledDbContextFactory<AppDb>(o => o.UseSqlite(connectionString));
         builder.Services.AddScoped(sp =>
             sp.GetRequiredService<IDbContextFactory<AppDb>>().CreateDbContext()
         );

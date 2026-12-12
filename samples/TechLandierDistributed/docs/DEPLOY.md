@@ -1,5 +1,20 @@
 # Deploying TechLandierDistributed
 
+## Upgrading the Runwick queue
+
+Runwick 0.3.0 requires PostgreSQL layout 2. Its migrator rejects the old layout 1
+(revision 32 or earlier). Fresh installs can use the normal deployment steps below.
+
+1. Pause new writes and schedules, let the old workers drain and account for delayed jobs,
+   retries and failures. Stop all old processes and back up the database.
+2. Verify the backup and confirm that `runwick_layout1` is unused. On the primary database,
+   preserve the old queue with `ALTER SCHEMA runwick RENAME TO runwick_layout1`.
+   Keep the application tables and the new queue in the same database for transactional writes.
+3. Run the upgraded MainApp with `--migrate` before starting the new roles.
+   Verify that a new job completes before resuming traffic. The previous queue stays in
+   `runwick_layout1`. The migration does not replay its jobs. Reconcile outstanding work
+   before replaying anything or rolling back.
+
 This sample separates the web, job, realtime and SSR workloads so each can scale for its own
 bottleneck. They share PostgreSQL, a critical Redis and a separate cache Redis. All processes are
 built from one Dockerfile with targets `mainapp`, `worker`, `realtime` and `ssr`.

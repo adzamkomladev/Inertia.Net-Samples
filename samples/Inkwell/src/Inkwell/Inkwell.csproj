@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
+    <!-- Vite owns these trees. Skip them during SDK file discovery. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;ClientApp/**;ssr/**</DefaultItemExcludes>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <WarningsAsErrors>$(WarningsAsErrors);CS4014;CS1998</WarningsAsErrors>
@@ -9,13 +11,18 @@
     <UserSecretsId>inkwell</UserSecretsId>
   </PropertyGroup>
 
+  <!-- The SDK skips hidden directories. A standalone publish still needs Vite's manifest. -->
+  <ItemGroup>
+    <None Include="wwwroot/build/.vite/manifest.json" Condition="Exists('wwwroot/build/.vite/manifest.json')" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="AWSSDK.S3" Version="4.0.104.1" />
     <PackageReference Include="Bogus" Version="35.6.5" />
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.13.2" />
-    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.13.2" />
-    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net" Version="1.13.6" />
+    <PackageReference Include="Inertia.Net.EntityFrameworkCore" Version="1.13.6" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.6" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -24,10 +31,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Cronos" Version="0.13.0" />
-    <PackageReference Include="Runwick" Version="0.1.4" />
-    <PackageReference Include="Runwick.AspNetCore" Version="0.1.4" />
-    <PackageReference Include="Runwick.Dashboard" Version="0.1.4" />
-    <PackageReference Include="Runwick.Sqlite" Version="0.1.4" />
+    <PackageReference Include="Runwick" Version="0.3.0" />
+    <PackageReference Include="Runwick.AspNetCore" Version="0.3.0" />
+    <PackageReference Include="Runwick.Dashboard" Version="0.3.0" />
+    <PackageReference Include="Runwick.Sqlite" Version="0.3.0" />
   </ItemGroup>
 
   <ItemGroup>

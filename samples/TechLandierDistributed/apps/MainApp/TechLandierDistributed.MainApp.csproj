@@ -1,8 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
+    <!-- Vite owns these trees. Skip them during SDK file discovery. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;ClientApp/**;ssr/**</DefaultItemExcludes>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
+
+  <!-- The SDK skips hidden directories. A standalone publish still needs Vite's manifest. -->
+  <ItemGroup>
+    <None Include="wwwroot/build/.vite/manifest.json" Condition="Exists('wwwroot/build/.vite/manifest.json')" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="TechLandierDistributed.Tests" />
@@ -15,15 +22,15 @@
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
-    <PackageReference Include="Inertia.Net" Version="1.13.2" />
+    <PackageReference Include="Inertia.Net" Version="1.13.6" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.10.0" />
-    <PackageReference Include="Runwick" Version="0.1.4" />
-    <PackageReference Include="Runwick.Postgres" Version="0.1.4" />
+    <PackageReference Include="Runwick" Version="0.3.0" />
+    <PackageReference Include="Runwick.Postgres" Version="0.3.0" />
   </ItemGroup>
 
   <ItemGroup>

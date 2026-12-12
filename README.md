@@ -18,7 +18,10 @@ The hosted demos run the single-application samples. Demo accounts use `@yopmail
 
 ## Inertia.Net features in the samples
 
-All samples run **Inertia.Net 1.13.2** with the `@inertiajs/*` 3.11 clients.
+All samples run **Inertia.Net 1.13.6** with the `@inertiajs/*` 3.11 clients. The five samples with background jobs use **Runwick 0.3.0**.
+
+See the [per-page performance comparison](benchmarks/upgrade-1.13.6/README.md) for measurements and reproduction steps.
+Existing CarParkerReplicas deployments need a [Runwick Redis cutover](samples/CarParkerReplicas/docs/DEPLOY.md#upgrading-the-runwick-queue).
 
 - **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, per-response big
   integers, timeouts, server caching, both live transports (SSE by default, SignalR at `/inertia-live/signalr`), and

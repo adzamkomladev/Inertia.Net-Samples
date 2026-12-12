@@ -16,7 +16,7 @@ public sealed class CrmService(AppDb db)
     {
         var offset = int.TryParse(cursor, out var parsed) && parsed > 0 ? parsed : 0;
 
-        var query = db.Contacts.AsNoTracking().Include(c => c.Organization).AsQueryable();
+        var query = db.Contacts.AsNoTracking();
 
         if (organizationId is { } id)
         {
@@ -44,6 +44,24 @@ public sealed class CrmService(AppDb db)
             .ThenBy(c => c.Id)
             .Skip(offset)
             .Take(perPage + 1)
+            .Select(c => new ContactDto
+            {
+                Id = c.Id,
+                FirstName = c.FirstName,
+                LastName = c.LastName,
+                Email = c.Email,
+                Phone = c.Phone,
+                IsFavorite = c.IsFavorite,
+                CreatedAt = c.CreatedAt,
+                Organization = c.Organization == null
+                    ? null
+                    : new OrganizationDto
+                    {
+                        Id = c.Organization.Id,
+                        Name = c.Organization.Name,
+                        CreatedAt = c.Organization.CreatedAt,
+                    },
+            })
             .ToListAsync(cancellationToken);
 
         var hasMore = rows.Count > perPage;
@@ -56,7 +74,7 @@ public sealed class CrmService(AppDb db)
         var previous = offset > 0 ? Math.Max(0, offset - perPage).ToString() : null;
 
         return new CursorPage<ContactDto>(
-            new CursorData<ContactDto> { Data = rows.Select(c => c.ToDto()).ToList() },
+            new CursorData<ContactDto> { Data = rows },
             ScrollMetadata.FromCursor(offset == 0 ? null : offset.ToString(), previous, next)
         );
     }
