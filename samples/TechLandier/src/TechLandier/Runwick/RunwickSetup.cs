@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
 using Runwick.Management;
 using TechLandier.Data;
@@ -38,6 +39,23 @@ public static class RunwickSetup
                     j.WithMaxExecutions(2)
                         .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(30))
                 );
+
+            runwick.AddWorkflow<OnboardCustomer, OnboardingHandler>();
+            runwick.AddWorkflow<RecoverCart, CartRecoveryHandler>();
+            runwick.AddWorkflow<FollowPlan, PlanHandler>();
+            runwick.AddWorkflow<FollowOrder, OrderJourneyHandler>();
+            runwick
+                .AddJob<PlanProgress>()
+                .Named("credit.progress")
+                .ToQueue("events")
+                .WithMaxExecutions(5)
+                .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2));
+            runwick
+                .AddJob<OrderProgress>()
+                .Named("order.progress")
+                .ToQueue("events")
+                .WithMaxExecutions(5)
+                .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2));
 
             // E-mail: the provider can be briefly down, so every mail job retries for about half an hour before giving
             // up. Each uniqueness key makes a repeated dispatch (a cron re-run, a double click) reuse the existing job.
@@ -160,6 +178,8 @@ public static class RunwickSetup
                 .WithMaxExecutions(1)
                 .WithExecutionTimeout(TimeSpan.FromMinutes(30));
 
+            runwick.AddHandler<PlanProgress, PlanProgressHandler>();
+            runwick.AddHandler<OrderProgress, OrderProgressHandler>();
             runwick.AddHandler<SendVerificationEmail, SendVerificationEmailHandler>();
             runwick.AddHandler<OrderPaidEmail, OrderPaidEmailHandler>();
             runwick.AddHandler<OrderShippedEmail, OrderShippedEmailHandler>();
@@ -184,7 +204,10 @@ public static class RunwickSetup
                 {
                     // Must cover the sum of pool maxima: events + mail + cron (+ the 4 + 8 + 4 + 4 demo pools).
                     worker.MaxOutstandingAttempts(2 * concurrency + 1 + (demoEnabled ? 20 : 0));
-                    worker.Pool("events", p => p.Queues("events").AutoConcurrency(1, concurrency));
+                    worker.Pool(
+                        "events",
+                        p => p.Queues("events", "default").AutoConcurrency(1, concurrency)
+                    );
                     worker.Pool("mail", p => p.Queues("mail").AutoConcurrency(1, concurrency));
                     worker.Pool("cron", p => p.Queues("cron").FixedConcurrency(1));
                     if (demoEnabled)
@@ -205,6 +228,10 @@ public static class RunwickSetup
                 runwick.AddCronSchedules(config);
             }
         });
+        // Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+        builder.Services.TryAddScoped<IJobContext>(_ =>
+            throw new InvalidOperationException("No active Runwick worker.")
+        );
 
         var grants = new List<ManagementGrant>(ManagementRoles.Administrator)
         {

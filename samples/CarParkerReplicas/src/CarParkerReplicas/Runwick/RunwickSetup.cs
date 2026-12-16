@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
 using Runwick.Management;
 
@@ -9,7 +10,9 @@ public static class RunwickSetup
     public const string ApplicationName = "carparker-replicas";
 
     /// <summary>Runwick:Application overrides the name so test fixtures sharing one Redis never claim each other's jobs.</summary>
-    public static string Application(IConfiguration config) => config["Runwick:Application"] ?? ApplicationName;
+    public static string Application(IConfiguration config) =>
+        config["Runwick:Application"] ?? ApplicationName;
+
     public const string DashboardPath = "/runwick";
     public const string ManagementPath = "/runwick-api";
 
@@ -150,6 +153,8 @@ public static class RunwickSetup
                 .WithMaxExecutions(1)
                 .WithExecutionTimeout(TimeSpan.FromMinutes(30));
 
+            runwick.AddWorkflow<DriverWelcome, DriverWelcomeHandler>();
+            runwick.AddWorkflow<BookingJourney, BookingJourneyHandler>();
             runwick.AddHandler<SendVerificationEmail, SendVerificationEmailHandler>();
             runwick.AddHandler<SessionEndedEmail, SessionEndedEmailHandler>();
             runwick.AddHandler<SendPasswordResetEmail, SendPasswordResetEmailHandler>();
@@ -172,7 +177,10 @@ public static class RunwickSetup
                 {
                     // Must cover the sum of pool maxima: events + mail + cron (+ the 4 + 8 + 4 + 4 demo pools).
                     worker.MaxOutstandingAttempts(2 * concurrency + 1 + (demoEnabled ? 20 : 0));
-                    worker.Pool("events", p => p.Queues("events").AutoConcurrency(1, concurrency));
+                    worker.Pool(
+                        "events",
+                        p => p.Queues("events", "default").AutoConcurrency(1, concurrency)
+                    );
                     worker.Pool("mail", p => p.Queues("mail").AutoConcurrency(1, concurrency));
                     worker.Pool("cron", p => p.Queues("cron").FixedConcurrency(1));
                     if (demoEnabled)
@@ -193,6 +201,10 @@ public static class RunwickSetup
                 runwick.AddCronSchedules(config);
             }
         });
+        // Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+        builder.Services.TryAddScoped<IJobContext>(_ =>
+            throw new InvalidOperationException("No active Runwick worker.")
+        );
 
         var grants = new List<ManagementGrant>(ManagementRoles.Administrator)
         {

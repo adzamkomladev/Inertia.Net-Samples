@@ -303,9 +303,42 @@ public sealed class FlowTests(AppFactory app) : IClassFixture<AppFactory>
         );
 
     [Fact]
+    public async Task Saved_checkout_reuses_cart_and_consumes_only_its_owners_offer()
+    {
+        var p = await app.SeedProductAsync("Saved phone", price: 100m, discountPercent: 10);
+        var (client, uid) = await app.SignUpAsync("saved@example.test");
+        foreach (var qty in new[] { 1, 2 })
+        {
+            using var save = await app.SendAsync(client, "/cart", new { p.ProductId, qty });
+            Assert.True(save.IsSuccessStatusCode || save.StatusCode == HttpStatusCode.Redirect);
+        }
+        var cart = await app.QueryAsync(async db =>
+            await db.ShoppingCarts.SingleAsync(c => c.UserId == uid)
+        );
+        Assert.Equal(2, cart.Qty);
+        await app.QueryAsync(async db =>
+            await db
+                .ShoppingCarts.Where(c => c.Id == cart.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.OfferPercent, 10))
+        );
+        var (other, _) = await app.SignUpAsync("other-cart@example.test");
+        using var page = await app.InertiaGetAsync(other, $"/buy/{p.ProductId}");
+        new AssertableInertia(await page.GetInertiaPageAsync()).Where("offerPercent", 0);
+        using var placed = await app.SendAsync(
+            client,
+            "/checkout",
+            Checkout(p, Guid.NewGuid().ToString(), qty: 2)
+        );
+        Assert.Equal(166m, (await OrderAsync(uid)).Total);
+        Assert.False(
+            await app.QueryAsync(async db => await db.ShoppingCarts.AnyAsync(c => c.Id == cart.Id))
+        );
+    }
+
+    [Fact]
     public async Task Checkout_reserves_stock_creates_care_and_plan_and_is_idempotent()
     {
-        var paidMailsBefore = await app.RunwickJobsAsync("mail.order-paid");
+        using var worker = await app.StartWorkerAsync();
         var p = await app.SeedProductAsync(
             "Flow Phone",
             price: 100m,
@@ -368,8 +401,35 @@ public sealed class FlowTests(AppFactory app) : IClassFixture<AppFactory>
                 await db.Installments.CountAsync(i => i.Plan.UserId == uid)
             )
         );
-        // The retried checkout stages nothing: one receipt job for the one order, committed with it.
-        Assert.Equal(paidMailsBefore + 1, await app.RunwickJobsAsync("mail.order-paid"));
+        // The workflow reconciles checkout and payment wakes, including an idempotent retry.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        while (await app.RunwickJobsAsync("mail.order-paid", orderId: order.Id) == 0)
+            await Task.Delay(100, timeout.Token);
+        Assert.Equal(1, await app.RunwickJobsAsync("mail.order-paid", orderId: order.Id));
+        var payments = await app.QueryAsync(async db =>
+            await db
+                .Installments.Where(i => i.Plan.UserId == uid)
+                .OrderByDescending(i => i.Number)
+                .ToListAsync()
+        );
+        Assert.Equal(207.38m, payments.Sum(i => i.Amount));
+        foreach (var payment in payments)
+        {
+            using var response = await app.SendAsync(
+                client,
+                $"/account/credit/installments/{payment.Id}/pay",
+                new { }
+            );
+            Assert.True(
+                response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.Redirect
+            );
+        }
+        while (
+            !await app.QueryAsync(async db =>
+                await db.Alerts.AnyAsync(a => a.UserId == uid && a.Title == "Plan paid off")
+            )
+        )
+            await Task.Delay(100, timeout.Token);
     }
 
     [Fact]

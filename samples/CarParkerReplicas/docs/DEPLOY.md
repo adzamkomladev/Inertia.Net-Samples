@@ -9,7 +9,9 @@ Inertia cache contract. The application-level guide is [USER_GUIDE.md](USER_GUID
 
 ## Upgrading the Runwick queue
 
-[Runwick 0.3.0](https://www.nuget.org/packages/Runwick/0.3.0) requires a fresh job store when
+From 0.3.0, drain jobs, stop replicas and back up the dedicated Redis before running the initializer to migrate to layout 4 in place. Restart all replicas on the same version.
+
+[Runwick 0.4.0](https://www.nuget.org/packages/Runwick/0.4.0) requires a fresh job store when
 upgrading from 0.1.x. The initializer rejects the old layout with `rw:store holds a different
 layout revision or manifest`. A different application name in the same store won't fix it.
 

@@ -53,6 +53,23 @@ public static class RunwickDefaults
                     .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(30))
             );
 
+        runwick.AddWorkflow<OnboardCustomer, OnboardingHandler>();
+        runwick.AddWorkflow<RecoverCart, CartRecoveryHandler>();
+        runwick.AddWorkflow<FollowPlan, PlanHandler>();
+        runwick.AddWorkflow<FollowOrder, OrderJourneyHandler>();
+        runwick
+            .AddJob<PlanProgress>()
+            .Named("credit.progress")
+            .ToQueue("events")
+            .WithMaxExecutions(5)
+            .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2));
+        runwick
+            .AddJob<OrderProgress>()
+            .Named("order.progress")
+            .ToQueue("events")
+            .WithMaxExecutions(5)
+            .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2));
+
         // E-mail: the provider can be briefly down, so every mail job retries for about half an hour before giving
         // up. Each uniqueness key makes a repeated dispatch (a cron re-run, a double click) reuse the existing job.
         runwick

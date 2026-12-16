@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
 using TechLandier.Infrastructure;
 
@@ -21,6 +22,10 @@ public static class RunwickSetup
                 .UsePostgres(RunwickDefaults.ConnectionString(config))
                 .AddRunwickJobs(demoEnabled);
         });
+        // Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+        builder.Services.TryAddScoped<IJobContext>(_ =>
+            throw new InvalidOperationException("No active Runwick worker.")
+        );
         return builder;
     }
 }

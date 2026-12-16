@@ -1,9 +1,9 @@
-using TechLandier.Infrastructure;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TechLandier.Data;
+using TechLandier.Infrastructure;
 
 namespace TechLandier.Features;
 
@@ -47,11 +47,21 @@ public sealed class ManagementService(AppDb db, PrincipalCache? principals = nul
         var zone = TimeZoneInfo.TryConvertWindowsIdToIanaId(settings.TimeZoneId, out var iana)
             ? iana
             : settings.TimeZoneId;
-        return new(settings.Name, settings.Email, settings.Phone, settings.Address, zone, hours);
+        return new(
+            settings.Name,
+            settings.Email,
+            settings.Phone,
+            settings.Address,
+            zone,
+            hours,
+            settings.CartDiscountPercent
+        );
     }
 
     public async Task<SaveResult> SaveSettingsAsync(StoreSettingsView input, CancellationToken ct)
     {
+        if (input.CartDiscountPercent is < 0 or > 25)
+            return SaveResult.Invalid("cartDiscountPercent", "Choose a discount from 0 to 25%.");
         var error = ManagementValidators.SettingsError(input);
         if (error is not null)
             return SaveResult.Invalid("hours", error);
@@ -63,6 +73,7 @@ public sealed class ManagementService(AppDb db, PrincipalCache? principals = nul
         settings.Phone = input.Phone.Trim();
         settings.Address = input.Address.Trim();
         settings.TimeZoneId = input.TimeZoneId;
+        settings.CartDiscountPercent = input.CartDiscountPercent;
         settings.HoursJson = JsonSerializer.Serialize(input.Hours.OrderBy(h => h.Day));
         await db.SaveChangesAsync(ct);
         return SaveResult.Success("Store settings saved.");

@@ -23,6 +23,7 @@ public sealed record CheckoutInput
 
     /// Device insurance add-on for insurable products.
     public bool Insurance { get; init; }
+    public int OfferPercent { get; init; }
 
     [Required, StringLength(80)]
     public string? RecipientName { get; init; }

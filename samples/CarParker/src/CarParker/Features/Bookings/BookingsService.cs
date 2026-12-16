@@ -231,7 +231,11 @@ public sealed class BookingsService(
     /// <summary>The lots this customer has booked, for the account page's `lots` prop (its own cached prop, so a hit skips AccountAsync).</summary>
     public async Task<List<LotOption>> BookedLotsAsync(Guid userId, CancellationToken ct)
     {
-        var ids = await db.Reservations.DistinctListAsync(r => r.LotId, r => r.UserId == userId, ct);
+        var ids = await db.Reservations.DistinctListAsync(
+            r => r.LotId,
+            r => r.UserId == userId,
+            ct
+        );
         if (ids.Count == 0)
             return [];
         return (await db.Lots.Find(l => ids.Contains(l.Id)).SortBy(l => l.Name).ToListAsync(ct))
@@ -1009,11 +1013,17 @@ public sealed class BookingsService(
                 $"Bay {spot.Label} was just taken for that time. Pick another bay."
             );
 
+        await jobs.DispatchAsync(
+            Runwick.WorkflowStartIntent.For(
+                new BookingJourney(reservation.Id),
+                $"booking-{reservation.Id:N}"
+            ),
+            ct
+        );
         await realtime.SpotChangedAsync(lotId, spotId, "booked");
         await AnalyticsCache.LotActivityAsync(cache, lotId, ct);
         await PageCache.UserChangedAsync(cache, reservation.UserId, ct);
-        // After the commit: the confirmation mail carries ids only and is unique per reservation.
-        await jobs.DispatchAsync(new BookingConfirmedEmail(reservation.Id), ct);
+
         return Outcome.RedirectTo($"/account/bookings/{reservation.Id}");
     }
 

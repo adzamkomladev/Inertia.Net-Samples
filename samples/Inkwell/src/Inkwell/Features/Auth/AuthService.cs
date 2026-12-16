@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Identity;
 namespace Inkwell.Features.Auth;
 
 public sealed class AuthService(
+    AppDb db,
     UserManager<AppUser> users,
     SignInManager<AppUser> signIn,
     IJobOutbox jobs,
@@ -104,6 +105,8 @@ public sealed class AuthService(
     {
         var user = await users.FindByIdAsync(userId.ToString());
         var confirmed = false;
+        var alreadyVerified = user?.EmailConfirmed == true;
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
         if (user is not null)
         {
             try
@@ -126,6 +129,13 @@ public sealed class AuthService(
                 viewerId is null ? "/login" : "/email/verify"
             );
 
+        if (!alreadyVerified)
+            await jobs.StageAsync(
+                db,
+                Runwick.WorkflowStartIntent.For(new ReaderWelcome(userId), $"reader-{userId:N}"),
+                ct
+            );
+        await tx.CommitAsync(ct);
         // The cookie still carries email_verified=false: re-issue it for the signed-in owner.
         if (viewerId == user!.Id)
             await signIn.RefreshSignInAsync(user);

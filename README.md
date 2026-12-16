@@ -16,12 +16,24 @@ Svelte frontends. Each sample is an independent solution with its own frontend, 
 The hosted demos run the single-application samples. Demo accounts use `@yopmail.com` addresses with the password
 `Password@12345`; each sample README lists its exact logins.
 
+All six samples use **Inertia.Net 1.13.8** and **Runwick 0.4.0** with the `@inertiajs/*` 3.11 clients.
+
+## Durable workflows
+
+| Sample | Try it |
+| --- | --- |
+| TechLandier and TechLandierDistributed | Verify a customer, save checkout, set a recovery offer in Admin → Settings, then buy on installments. Follow `customer.onboarding`, `checkout.recovery`, `order.lifecycle` and `credit.schedule` in Runwick. |
+| CarParker and CarParkerReplicas | Verify a driver and book recurring parking. `driver.welcome` adapts to bookings; `booking.journey` schedules each window separately. |
+| Inkwell | Verify a reader or comment on another writer's essay. Reading the notification within 15 minutes suppresses follow-up mail. |
+| KitchenSink | Trigger a live-props tick burst. The worker checkpoints all 20 increments, including across restarts. |
+
+See each sample’s `docs/CONTRACT.md` for triggers and timing. Runwick 0.4 workflows are alpha; SQLite support is experimental. For an existing 0.3 store, [drain, stop, back up and migrate](https://runwick.temtem.dev/docs/upgrading-to-workflows) before starting 0.4 processes. The store revisions are PostgreSQL 34, SQLite 5 and Redis layout 4. Do not mix worker versions across this migration. External mail can repeat after a crash before acknowledgment. Review active runs before changing versioned step sequences.
+
+For older CarParkerReplicas deployments, see the [Redis cutover instructions](samples/CarParkerReplicas/docs/DEPLOY.md#upgrading-the-runwick-queue).
+
 ## Inertia.Net features in the samples
 
-All samples run **Inertia.Net 1.13.6** with the `@inertiajs/*` 3.11 clients. The five samples with background jobs use **Runwick 0.3.0**.
-
-See the [per-page performance comparison](benchmarks/upgrade-1.13.6/README.md) for measurements and reproduction steps.
-Existing CarParkerReplicas deployments need a [Runwick Redis cutover](samples/CarParkerReplicas/docs/DEPLOY.md#upgrading-the-runwick-queue).
+See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for historical measurements and reproduction steps.
 
 - **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, per-response big
   integers, timeouts, server caching, both live transports (SSE by default, SignalR at `/inertia-live/signalr`), and

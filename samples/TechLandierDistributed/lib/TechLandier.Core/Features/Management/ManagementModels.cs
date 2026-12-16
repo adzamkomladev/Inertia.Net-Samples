@@ -8,6 +8,7 @@ public sealed class StoreSettings
     public string Phone { get; set; } = "";
     public string Address { get; set; } = "";
     public string TimeZoneId { get; set; } = "Africa/Accra";
+    public int CartDiscountPercent { get; set; }
     public string HoursJson { get; set; } = "[]";
 }
 
@@ -27,7 +28,8 @@ public sealed record StoreSettingsView(
     string Phone,
     string Address,
     string TimeZoneId,
-    List<BusinessHours> Hours
+    List<BusinessHours> Hours,
+    int CartDiscountPercent = 0
 );
 
 public sealed record TeamMember(Guid Id, string Name, string Email, string Role);

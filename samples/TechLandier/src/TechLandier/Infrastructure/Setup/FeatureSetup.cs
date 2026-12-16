@@ -31,6 +31,7 @@ public static class FeatureSetup
             .AddScoped<EmailContexts>();
         services
             .AddScoped<StoreService>()
+            .AddScoped<CartService>()
             .AddScoped<CheckoutService>()
             .AddScoped<OrderService>()
             .AddScoped<CareService>()

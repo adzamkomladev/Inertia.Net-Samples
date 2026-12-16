@@ -11,6 +11,7 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
     public DbSet<OrderEvent> OrderEvents => Set<OrderEvent>();
@@ -39,6 +40,12 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<StoreSettings>();
+        b.Entity<ShoppingCart>(e =>
+        {
+            e.HasIndex(c => new { c.UserId, c.ProductId }).IsUnique();
+            e.HasOne<User>().WithMany().HasForeignKey(c => c.UserId);
+            e.HasOne<Product>().WithMany().HasForeignKey(c => c.ProductId);
+        });
         b.HasPostgresExtension("pg_trgm");
 
         b.Entity<User>(e =>

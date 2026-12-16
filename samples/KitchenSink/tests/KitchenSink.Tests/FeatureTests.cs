@@ -235,6 +235,18 @@ public sealed class WayfinderPageTests(AppFactory app) : AppTest(app)
 public sealed class LivePropsTests(AppFactory app) : AppTest(app)
 {
     [Fact]
+    public async Task Tick_burst_persists_and_publishes_all_twenty_increments()
+    {
+        App.Live.Clear();
+        using var response = await PostAsync("/features/data-loading/live-props/ticks");
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        while (App.Live.Messages.Count(m => m.Event == "CounterTicked") < 20)
+            await Task.Delay(100, timeout.Token);
+        Assert.Equal(20, await App.DbAsync(async db => await db.LiveTicks.CountAsync()));
+    }
+
+    [Fact]
     public async Task The_live_props_page_declares_its_listeners()
     {
         var page = await PageAsync("/features/data-loading/live-props");

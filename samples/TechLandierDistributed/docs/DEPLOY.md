@@ -2,7 +2,9 @@
 
 ## Upgrading the Runwick queue
 
-Runwick 0.3.0 requires PostgreSQL layout 2. Its migrator rejects the old layout 1
+For 0.3.0 → 0.4.0, drain and stop every role, back up the primary, then run the normal migrator in place. Runwick adds workflow tables (revision 34); EF adds `CartRecovery`. Restart workers and producers together on 0.4.0. Keep the `default` queue in the events pool even with cron disabled.
+
+For older stores only: Runwick 0.4.0 requires PostgreSQL layout 2. Its migrator rejects the old layout 1
 (revision 32 or earlier). Fresh installs can use the normal deployment steps below.
 
 1. Pause new writes and schedules, let the old workers drain and account for delayed jobs,

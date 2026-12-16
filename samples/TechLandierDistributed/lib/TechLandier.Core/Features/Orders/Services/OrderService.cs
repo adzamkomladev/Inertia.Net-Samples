@@ -415,6 +415,7 @@ public sealed class OrderService(
         if (!CanMove(order.Status, to))
             return null;
         var at = DateTime.UtcNow;
+        await jobs.StageAsync(db, new OrderProgress(order.Id, to), ct);
         order.Status = to;
         order.UpdatedAt = at;
 
@@ -424,18 +425,38 @@ public sealed class OrderService(
                 order.PaidAt = at;
                 order.PaymentStatus = PaymentStatuses.Paid;
                 order.ReceiptNumber ??= NewReceiptNumber(at);
-                await jobs.StageAsync(db, new OrderPaidEmail(order.Id), ct);
                 break;
             case OrderStatuses.Shipped:
                 order.ShippedAt = at;
                 if (!await db.Deliveries.AnyAsync(d => d.OrderId == order.Id, ct))
                     db.Deliveries.Add(new Delivery { OrderId = order.Id, ZoneId = order.ZoneId });
-                await jobs.StageAsync(db, new OrderShippedEmail(order.Id), ct);
                 break;
             case OrderStatuses.Delivered:
                 order.DeliveredAt = at;
                 break;
             case OrderStatuses.Cancelled:
+                await db.Database.ExecuteSqlAsync(
+                    $"SELECT pg_advisory_xact_lock(hashtext({order.UserId.ToString()}))",
+                    ct
+                );
+                var plan = await db.PayPlans.SingleOrDefaultAsync(p => p.OrderId == order.Id, ct);
+                if (plan is { Status: PayPlanStatuses.Active or PayPlanStatuses.Defaulted })
+                {
+                    plan.Status = PayPlanStatuses.Cancelled;
+                    await db
+                        .Installments.Where(i =>
+                            i.PlanId == plan.Id
+                            && (
+                                i.Status == InstallmentStatuses.Due
+                                || i.Status == InstallmentStatuses.Overdue
+                            )
+                        )
+                        .ExecuteUpdateAsync(
+                            s => s.SetProperty(i => i.Status, InstallmentStatuses.Waived),
+                            ct
+                        );
+                    await jobs.StageAsync(db, new PlanProgress(plan.Id, Guid.Empty), ct);
+                }
                 order.CancelledAt = at;
                 order.CancelReason = note ?? order.CancelReason;
                 if (order.PaymentStatus == PaymentStatuses.Paid)

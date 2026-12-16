@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
 using Runwick.Management;
 using TechLandier.Dashboard;
@@ -38,6 +39,11 @@ builder.Services.AddRunwick(runwick =>
         .UsePostgres(RunwickDefaults.ConnectionString(config))
         .AddRunwickJobs(RunwickDefaults.DemoEnabled(config, builder.Environment));
 });
+
+// Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+builder.Services.TryAddScoped<IJobContext>(_ =>
+    throw new InvalidOperationException("No active Runwick worker.")
+);
 
 var grants = new List<ManagementGrant>(ManagementRoles.Administrator)
 {

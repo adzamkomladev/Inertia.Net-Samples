@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization.Metadata;
 using Inertia.Net;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Http.Resilience;
 using Runwick;
 using TechLandier.Caching;
@@ -73,6 +74,8 @@ public static class WorkerSetup
                 .UsePostgres(RunwickDefaults.ConnectionString(config))
                 .AddRunwickJobs(demoEnabled);
 
+            runwick.AddHandler<PlanProgress, PlanProgressHandler>();
+            runwick.AddHandler<OrderProgress, OrderProgressHandler>();
             runwick.AddHandler<SendVerificationEmail, SendVerificationEmailHandler>();
             runwick.AddHandler<OrderPaidEmail, OrderPaidEmailHandler>();
             runwick.AddHandler<OrderShippedEmail, OrderShippedEmailHandler>();
@@ -101,7 +104,10 @@ public static class WorkerSetup
                 {
                     // Must cover the sum of pool maxima: events + mail + cron (+ the 4 + 8 + 4 + 4 demo pools).
                     worker.MaxOutstandingAttempts(2 * concurrency + 1 + (demoEnabled ? 20 : 0));
-                    worker.Pool("events", p => p.Queues("events").AutoConcurrency(1, concurrency));
+                    worker.Pool(
+                        "events",
+                        p => p.Queues("events", "default").AutoConcurrency(1, concurrency)
+                    );
                     worker.Pool("mail", p => p.Queues("mail").AutoConcurrency(1, concurrency));
                     worker.Pool("cron", p => p.Queues("cron").FixedConcurrency(1));
                     if (demoEnabled)
@@ -122,5 +128,9 @@ public static class WorkerSetup
                 runwick.AddCronSchedules(config);
             }
         });
+        // Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+        services.TryAddScoped<IJobContext>(_ =>
+            throw new InvalidOperationException("No active Runwick worker.")
+        );
     }
 }

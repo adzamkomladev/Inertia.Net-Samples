@@ -1,7 +1,8 @@
-using System.Threading.Channels;
 using KitchenSink.Data;
 using KitchenSink.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Runwick;
+using Runwick.Sqlite;
 
 namespace KitchenSink.Features.Showcase;
 
@@ -154,9 +155,9 @@ public static class LivePropsFeature
         return Results.NoContent();
     }
 
-    static IResult BurstTicks(LiveTickBurstService bursts)
+    static async Task<IResult> BurstTicks(IWorkflowClient workflows, CancellationToken ct)
     {
-        bursts.Enqueue(20);
+        await workflows.StartAsync(new LiveTickBurst(20), ct: ct);
         return Results.NoContent();
     }
 
@@ -222,48 +223,38 @@ public static class LivePropsFeature
     }
 }
 
-/// <summary>Sends the 20-event burst after the response has been returned, one tick every 200ms.</summary>
-public sealed class LiveTickBurstService(
-    IServiceScopeFactory scopes,
-    IInertiaLive live,
-    ILogger<LiveTickBurstService> logger
-) : BackgroundService
+[WorkflowName("live.tick-burst", Version = 1)]
+public sealed record LiveTickBurst(int Count) : IWorkflow<int>;
+
+public sealed class LiveTickBurstService(IInertiaLive live) : IWorkflowHandler<LiveTickBurst, int>
 {
-    readonly Channel<int> _bursts = Channel.CreateUnbounded<int>();
-
-    public void Enqueue(int count) => _bursts.Writer.TryWrite(count);
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task<int> RunAsync(LiveTickBurst input, IWorkflowContext wf, CancellationToken ct)
     {
-        try
+        for (var i = 0; i < input.Count; i++)
         {
-            await foreach (var count in _bursts.Reader.ReadAllAsync(stoppingToken))
-            {
-                for (var i = 0; i < count; i++)
+            if (i > 0)
+                await wf.SleepAsync("pace", TimeSpan.FromMilliseconds(200));
+            // Commit the increment and its checkpoint together. Replaying a publish only refreshes the count.
+            await wf.StepInTransactionAsync(
+                "increment",
+                async (tx, step) =>
                 {
-                    try
-                    {
-                        await using var scope = scopes.CreateAsyncScope();
-                        var db = scope.ServiceProvider.GetRequiredService<AppDb>();
-                        db.LiveTicks.Add(new LiveTick { CreatedAt = DateTime.UtcNow });
-                        await db.SaveChangesAsync(stoppingToken);
-                        await live.PublishAsync(
-                            DemoEvents.CounterTicked,
-                            cancellationToken: stoppingToken
-                        );
-                        await Task.Delay(TimeSpan.FromMilliseconds(200), stoppingToken);
-                    }
-                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-                    {
-                        return;
-                    }
-                    catch (Exception exception)
-                    {
-                        logger.LogError(exception, "A live tick could not be broadcast.");
-                    }
+                    await using var cmd = tx.Connection!.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = "INSERT INTO live_ticks (CreatedAt) VALUES ($now)";
+                    cmd.Parameters.AddWithValue("$now", DateTime.UtcNow);
+                    return await cmd.ExecuteNonQueryAsync(step.CancellationToken);
                 }
-            }
+            );
+            await wf.StepAsync(
+                "broadcast",
+                async step =>
+                    await live.PublishAsync(
+                        DemoEvents.CounterTicked,
+                        cancellationToken: step.CancellationToken
+                    )
+            );
         }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+        return input.Count;
     }
 }

@@ -372,10 +372,19 @@ public sealed class PostsService(
         db.Comments.Add(comment);
         if (notify)
         {
-            await jobs.StageAsync(db, new CommentNotification(comment.Id), ct);
+            var noticeId = Guid.CreateVersion7();
+            await jobs.StageAsync(
+                db,
+                Runwick.WorkflowStartIntent.For(
+                    new CommentFollowUp(comment.Id, noticeId),
+                    $"comment-{comment.Id:N}"
+                ),
+                ct
+            );
             db.Notifications.Add(
                 new Inkwell.Features.Notifications.Notification
                 {
+                    Id = noticeId,
                     UserId = authorId.Value,
                     Kind = Inkwell.Features.Notifications.NotificationKinds.Comment,
                     ActorId = userId,

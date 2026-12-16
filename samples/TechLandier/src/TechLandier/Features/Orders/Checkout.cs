@@ -12,6 +12,18 @@ public static class Checkout
             .RequireAuthorization("verified")
             .WithName("checkout.buy");
         app.MapPost(
+                "/cart",
+                async (
+                    SaveCart input,
+                    ClaimsPrincipal user,
+                    CartService carts,
+                    CancellationToken ct
+                ) => await carts.SaveAsync(input, user.UserId(), ct)
+            )
+            .RequireAuthorization("verified")
+            .RequireRateLimiting("writes")
+            .WithName("checkout.save");
+        app.MapPost(
                 "/checkout",
                 async (
                     CheckoutInput input,
@@ -60,6 +72,7 @@ public static class Checkout
         bool? insure,
         ClaimsPrincipal user,
         StoreService store,
+        CartService carts,
         CreditService credit,
         ManagementService management,
         CancellationToken ct
@@ -68,10 +81,13 @@ public static class Checkout
         var product = await store.DetailAsync(p => p.Id == productId, ct);
         if (product is null)
             return HttpExtensions.NotFoundPage();
+        var offer = await carts.OfferAsync(user.UserId(), productId, ct);
+        product = product with { DisplayPrice = Pricing.Display(product.DisplayPrice, offer) };
         return Render(
             "products/Buy",
             new InertiaProps
             {
+                ["offerPercent"] = offer,
                 ["product"] = product,
                 ["qty"] = Math.Clamp(qty ?? 1, 1, 10),
                 ["zones"] = await store.ActiveZonesAsync(ct),

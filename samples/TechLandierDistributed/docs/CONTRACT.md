@@ -22,6 +22,7 @@ Route handler methods (in the feature route files) compose the Inertia response;
 | Method | Path | Result |
 |---|---|---|
 | GET | /buy/{productId}?qty=&bnpl=&insure= | `products/Buy` { product, qty, zones, insure, bnpl, creditState (Defer group `credit`) } ; 404 → Error |
+| POST | /cart | Verified customer, `{ productId, qty }` (1–10). Save or update one checkout per customer/product, without reserving inventory. |
 | POST | /checkout | body { productId, qty, zoneId?, paymentMethod, address{recipientName, phone, streetLabel}, notes?, insurance, bnplInstallments?, attemptId } → success renders the owner's `account/Order` inline at url `/account/orders/{number}` for an Inertia visit (the guest tracking GET then the owner redirect are gone); other outcomes redirect `/orders/{number}?t=` as before; idempotent per attemptId; stock race → error flash |
 | GET | /orders/{number}?t= | `orders/Track` { token, order (with `plan`), events, delivery, plan (PlanView, lazy, live on the order timeline) } (public with token; a verified signed-in owner is redirected to `/account/orders/{number}`) |
 
@@ -235,3 +236,12 @@ replica role. Auth, checkout, orders, notifications, reviews-after-write and mut
 read URL. Cached props are UI data and never authorize a request. Runwick jobs are at-least-once:
 handlers must remain idempotent, and realtime events are transient while the alerts inbox is the
 durable copy.
+
+## Runwick 0.4 workflows
+
+The `default` activation queue shares the events pool. Start intents and `order.progress`/`credit.progress` are staged in the same PostgreSQL transaction as the change. Signals only wake the run; handlers re-read committed state. The live reload, inbox row and workflow checkpoint commit atomically.
+
+- `customer.onboarding`: first verification starts one customer run. In-app order guidance, credit education and a deals link are spaced 48 hours apart, at most three total. Tips and cart promotions share a rolling cap of three inbox messages per customer in four days. Transactional messages are separate.
+- `checkout.recovery`: **Save checkout for later** starts a 72-hour window. At four hours the inbox links back to `/buy/{productId}?qty=…`. At 24 hours it can offer the **extra** percentage in Admin → Settings (`cartDiscountPercent`, integer 0–25, default 0 disables new offers). The offer applies after catalogue discounts. The buy page returns `offerPercent` and the adjusted `product.displayPrice`. Checkout verifies the owner, product and expiry, consumes the cart on commit, and rejects a stale higher quote. Resaving does not extend an offer. No reminder for an unavailable quantity or consumed cart.
+- `order.lifecycle`: checkout and status changes wake one run per order. Pending online payments get a ten-minute nudge before the existing 30-minute expiry sweep; cash on delivery is excluded. Payment assigns the receipt number; the workflow stages PDF receipt mail and shipping mail once per milestone, then closes on cancellation or delivery. Refund and cancellation notices stay in the cancellation transaction.
+- `credit.schedule`: every 3/6/12-part order has its own schedule. The last installment absorbs rounding cents. Five days before a due date, a still-open installment gets an inbox reminder. Payment wakes the run to recalculate the next deadline, including early payments. Payoff creates a closing notice. Cancelling an active/defaulted order plan waives outstanding installments. Existing receipt, due/overdue mail and weekly statements retain their delivery preferences.

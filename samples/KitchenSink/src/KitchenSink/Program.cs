@@ -8,8 +8,6 @@ DotNetEnv.Env.NoClobber().TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddKitchenSinkData().AddKitchenSinkAuth().AddKitchenSinkInertia();
-builder.Services.AddSingleton<LiveTickBurstService>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<LiveTickBurstService>());
 builder.Services.AddHostedService<DemoResetScheduler>();
 
 var app = builder.Build();

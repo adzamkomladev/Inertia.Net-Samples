@@ -13,7 +13,12 @@ using static TechLandier.Features.AuthUtils;
 namespace TechLandier.Features;
 
 /// Accounts: sign-in checks, registration and email verification. The cookie itself is written by the handlers (AuthHttp).
-public sealed class AuthService(AppDb db, IJobOutbox jobs, IDataProtectionProvider dp, PrincipalCache principals)
+public sealed class AuthService(
+    AppDb db,
+    IJobOutbox jobs,
+    IDataProtectionProvider dp,
+    PrincipalCache principals
+)
 {
     static readonly PasswordHasher<User> Hasher = new();
 
@@ -174,8 +179,21 @@ public sealed class AuthService(AppDb db, IJobOutbox jobs, IDataProtectionProvid
         )
             return SaveResult.Error("That verification link is no longer valid.", "/login");
 
-        user.EmailVerifiedAt ??= DateTime.UtcNow;
-        await db.SaveChangesAsync(ct);
+        if (user.EmailVerifiedAt is null)
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            user.EmailVerifiedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync(ct);
+            await jobs.StageAsync(
+                db,
+                Runwick.WorkflowStartIntent.For(
+                    new OnboardCustomer(user.Id),
+                    $"welcome-{user.Id:N}"
+                ),
+                ct
+            );
+            await tx.CommitAsync(ct);
+        }
         principals.Invalidate(user.Id);
         return SaveResult.Success(
             "Email verified. Welcome aboard!",

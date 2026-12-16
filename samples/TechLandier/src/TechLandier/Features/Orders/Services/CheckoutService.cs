@@ -6,10 +6,11 @@ using TechLandier.Infrastructure;
 
 namespace TechLandier.Features;
 
-/// Idempotent checkout. One product per order (there is no cart); stock is reserved with a conditional
+/// Idempotent checkout. One product per order; stock is reserved with a conditional
 /// UPDATE ... WHERE Stock >= qty inside the transaction, so overselling races lose cleanly.
 public sealed class CheckoutService(
     AppDb db,
+    IJobOutbox jobs,
     OrderService orders,
     CreditService credit,
     RealtimeEvents realtime,
@@ -103,6 +104,18 @@ public sealed class CheckoutService(
         var now = DateTime.UtcNow;
         var today = DateOnly.FromDateTime(now);
         var unit = Pricing.Display(product.Price, product.DiscountPercent);
+        var cart = await db.ShoppingCarts.SingleOrDefaultAsync(
+            c => c.UserId == uid && c.ProductId == productId,
+            ct
+        );
+        var offer = cart != null && cart.CreatedAt > now.AddDays(-3) ? cart.OfferPercent : 0;
+        if (input.OfferPercent > offer)
+            return SaveResult.Error(
+                "That offer has expired. Reload checkout to review your total."
+            );
+        unit = Pricing.Display(unit, offer);
+        if (cart != null)
+            db.ShoppingCarts.Remove(cart);
         var goodsTotal = unit * qty;
         var insured = input.Insurance && product.IsInsurable;
         var premium = insured ? Pricing.Premium(unit) : 0m;
@@ -213,7 +226,15 @@ public sealed class CheckoutService(
                 }
             );
         if (input.BnplCount is { } count)
-            AddPlan(order, count, total, now);
+        {
+            var plan = AddPlan(order, count, total, now);
+            await jobs.StageAsync(
+                db,
+                Runwick.WorkflowStartIntent.For(new FollowPlan(plan.Id), $"plan-{plan.Id:N}"),
+                ct
+            );
+        }
+        await jobs.StageAsync(db, new OrderProgress(order.Id, OrderStatuses.Pending), ct);
 
         await db.SaveChangesAsync(ct);
 
@@ -264,7 +285,7 @@ public sealed class CheckoutService(
     }
 
     /// The plan covers the whole order plus the BNPL fee, split in equal installments 14 days apart.
-    void AddPlan(Order order, int count, decimal total, DateTime now)
+    PayPlan AddPlan(Order order, int count, decimal total, DateTime now)
     {
         var planTotal = Money(total * (100m + Pricing.BnplFeePercent) / 100m);
         var plan = new PayPlan
@@ -283,10 +304,14 @@ public sealed class CheckoutService(
                 {
                     PlanId = plan.Id,
                     Number = i,
-                    Amount = plan.AmountPerInstallment,
+                    Amount =
+                        i == count
+                            ? planTotal - plan.AmountPerInstallment * (count - 1)
+                            : plan.AmountPerInstallment,
                     DueDate = DateOnly.FromDateTime(now).AddDays(14 * i),
                 }
             );
+        return plan;
     }
 
     static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);

@@ -214,3 +214,9 @@ preserve in-progress navigation and forms.
 the destination is a guard route); refund payouts and claim decisions have unique per-user source keys so job retries
 do not duplicate inbox entries. Internal sweep markers are mapped to human-readable descriptions in page props.
 Admins can open `/account` using Customer dashboard and return using Admin console, without changing identity or role.
+
+## Runwick 0.4 workflows
+
+The events pool also consumes `default`. After Mongo commits, `driver.welcome` starts on first email verification for a customer. At day one it suggests finding a lot or checking arrival details; at day three it suggests recurring parking only without a confirmed reservation. Alert source keys make retries safe.
+
+`booking.journey` starts once per confirmed reservation. It queues confirmation, saves the scheduled windows, sleeps until 24 hours before each start and rechecks the occurrence. The reminder job checks ownership, cancellation, time, preferences and alert markers again. The daily sweep covers older bookings and dispatch failures with the same uniqueness key. MongoDB and the job store do not share a transaction.

@@ -220,8 +220,8 @@ public class PostsTests(BlogFactory f) : IClassFixture<BlogFactory>
         Assert.Equal(1, GetPost(id)!.CommentCount);
         var commentId = f.WithDb(db => db.Comments.Single(c => c.PostId == id).Id);
         Assert.Contains(
-            f.Jobs.Recorded<Inkwell.Jobs.CommentNotification>(),
-            j => j.CommentId == commentId
+            f.Jobs.Recorded<Runwick.WorkflowStartIntent>(),
+            j => j.BusinessId == $"comment-{commentId:N}"
         );
 
         using var bad = await other.PostAsync(

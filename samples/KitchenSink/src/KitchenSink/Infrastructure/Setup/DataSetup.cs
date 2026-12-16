@@ -1,7 +1,9 @@
 using KitchenSink.Data;
 using KitchenSink.Features.Crm;
+using KitchenSink.Features.Showcase;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Runwick;
 
 namespace KitchenSink.Infrastructure.Setup;
 
@@ -31,6 +33,12 @@ public static class DataSetup
             sp.GetRequiredService<IDbContextFactory<AppDb>>().CreateDbContext()
         );
         builder.Services.AddScoped<CrmService>();
+        builder.Services.AddRunwick(r =>
+        {
+            r.Application("kitchen-sink").UseSqlite($"Data Source={databasePath}");
+            r.AddWorkflow<LiveTickBurst, LiveTickBurstService>();
+            r.AddWorker(w => w.Pool("ticks", p => p.Queues("default").FixedConcurrency(1)));
+        });
 
         builder
             .Services.AddDataProtection()
@@ -48,5 +56,9 @@ public static class DataSetup
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDb>();
         await DemoSeeder.EnsureSeededAsync(db, cancellationToken);
+        await RunwickSqliteMigrations.MigrateAsync(
+            db.Database.GetConnectionString()!,
+            cancellationToken
+        );
     }
 }

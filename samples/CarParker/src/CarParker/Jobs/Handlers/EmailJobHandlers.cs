@@ -396,6 +396,8 @@ public sealed class ReservationReminderEmailHandler(
         if (
             reservation is not { Status: ReservationStatus.Confirmed }
             || occurrence is not { Status: OccurrenceStatus.Scheduled }
+            || occurrence.ReservationId != reservation.Id
+            || occurrence.StartAtUtc <= DateTime.UtcNow
         )
             return;
         var user = await db.Users.Find(x => x.Id == reservation.UserId).FirstOrDefaultAsync(ct);

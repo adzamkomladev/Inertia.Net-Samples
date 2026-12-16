@@ -67,6 +67,12 @@ function save() {
           <FieldError :message="form.errors.email" />
         </div>
         <div class="space-y-2">
+          <Label for="cart-discount">Saved-cart discount (%)</Label>
+          <Input id="cart-discount" v-model.number="form.cartDiscountPercent" type="number" min="0" max="25" step="1" />
+          <p class="text-muted-foreground text-sm">0 disables new offers. After 24 hours, offer up to 25% extra for the next 48 hours.</p>
+          <FieldError :message="form.errors.cartDiscountPercent" />
+        </div>
+        <div class="space-y-2">
           <Label for="store-phone">Phone</Label>
           <Input id="store-phone" v-model="form.phone" type="tel" inputmode="tel" maxlength="30" />
         </div>

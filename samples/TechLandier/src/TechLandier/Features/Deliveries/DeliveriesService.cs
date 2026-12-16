@@ -9,6 +9,7 @@ public sealed class DeliveriesService(
     AppDb db,
     IDbContextFactory<AppDb> dbs,
     OrderService orders,
+    IJobOutbox jobs,
     RealtimeEvents realtime
 )
 {
@@ -255,7 +256,12 @@ public sealed class DeliveriesService(
                     }
                 );
             }
-            await db.SaveChangesAsync(ct);
+            await using (var tx = await db.Database.BeginTransactionAsync(ct))
+            {
+                await db.SaveChangesAsync(ct);
+                await jobs.StageAsync(db, new OrderProgress(order.Id, OrderStatuses.Delivered), ct);
+                await tx.CommitAsync(ct);
+            }
             await realtime.OrderChangedAsync(order, ct);
             await realtime.OrderTimelineUpdatedAsync(order.UserId, order.Number, ct);
         }

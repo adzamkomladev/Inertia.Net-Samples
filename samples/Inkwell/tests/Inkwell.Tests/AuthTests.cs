@@ -194,6 +194,11 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         using var r = await c.GetAsync($"/email/verify/{id}/{token}");
         Assert.True(IsRedirect(r));
         Assert.True(Confirmed(email));
+        using var repeat = await c.GetAsync($"/email/verify/{id}/{token}");
+        Assert.Single(
+            f.Jobs.Recorded<Runwick.WorkflowStartIntent>(),
+            job => job.BusinessId == $"reader-{id:N}"
+        );
     }
 
     [Fact]
@@ -209,5 +214,9 @@ public class AuthTests(BlogFactory f) : IClassFixture<BlogFactory>
         Assert.False(Confirmed(email));
         using var garbage = await c.GetAsync($"/email/verify/{id}/!!!not-base64!!!");
         Assert.False(Confirmed(email));
+        Assert.DoesNotContain(
+            f.Jobs.Recorded<Runwick.WorkflowStartIntent>(),
+            job => job.BusinessId == $"reader-{id:N}"
+        );
     }
 }

@@ -71,3 +71,7 @@ notes and live data in one transaction, keeps the shared user, then publishes `D
 
 The client chooses the live transport at build time: SSE by default (`VITE_LIVE_TRANSPORT` unset), or
 `VITE_LIVE_TRANSPORT=signalr` for the hub mounted at `/inertia-live/signalr`. The server maps both endpoints.
+
+## Runwick 0.4 workflows
+
+Authenticated `POST /features/data-loading/live-props/ticks` durably starts `live.tick-burst` before returning 204. One Runwick SQLite worker consumes `default`. Each of 20 increments commits with its step checkpoint; `CounterTicked` publishes afterward and can repeat on retry. A 200 ms durable wait separates steps; actual spacing depends on worker load. Demo reset clears ticks but does not cancel in-flight bursts.

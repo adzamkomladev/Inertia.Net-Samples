@@ -96,16 +96,26 @@ public class AppFactory : WebApplicationFactory<Program>
     public string ConnectionString => Connection;
 
     /// <summary>Runwick jobs with this name, optionally only the finished ones.</summary>
-    public async Task<long> RunwickJobsAsync(string jobName, bool succeededOnly = false)
+    public async Task<long> RunwickJobsAsync(
+        string jobName,
+        bool succeededOnly = false,
+        Guid? orderId = null
+    )
     {
         await using var connection = new NpgsqlConnection(Connection);
         await connection.OpenAsync();
         await using var command = new NpgsqlCommand(
-            "SELECT count(*) FROM runwick.jobs WHERE job_name = @name AND (NOT @done OR state = 'succeeded')",
+            """
+            SELECT count(*) FROM runwick.jobs j
+            LEFT JOIN runwick.job_payloads p USING (application, job_id)
+            WHERE job_name = @name AND (NOT @done OR state = 'succeeded')
+            AND (@order = '' OR convert_from(p.payload_utf8, 'UTF8')::jsonb ->> 'orderId' = @order)
+            """,
             connection
         );
         command.Parameters.AddWithValue("name", jobName);
         command.Parameters.AddWithValue("done", succeededOnly);
+        command.Parameters.AddWithValue("order", orderId?.ToString() ?? "");
         return (long)(await command.ExecuteScalarAsync())!;
     }
 

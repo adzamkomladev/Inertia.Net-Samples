@@ -85,6 +85,13 @@ public sealed class CreditService(
 
     public async Task<SaveResult> PayInstallmentAsync(Guid uid, Guid id, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        // Serialize payments on this customer's plans with checkout and cancellation. Two concurrent
+        // final payments must not both see an outstanding balance and miss payoff.
+        await db.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtext({uid.ToString()}))",
+            ct
+        );
         var installment = await db
             .Installments.Include(i => i.Plan)
             .ThenInclude(p => p.Order)
@@ -100,7 +107,6 @@ public sealed class CreditService(
             return SaveResult.Error("That plan is not active.");
 
         var now = DateTime.UtcNow;
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
         installment.PaidAt = now;
         installment.Status = InstallmentStatuses.Paid;
         installment.PaymentRef = $"{(env.IsDevelopment() ? "simulated" : "pay")}-{now.Ticks}";
@@ -132,6 +138,7 @@ public sealed class CreditService(
         }
         await db.SaveChangesAsync(ct);
         await jobs.StageAsync(db, new InstallmentPaidEmail(id), ct);
+        await jobs.StageAsync(db, new PlanProgress(plan.Id, id), ct);
         await tx.CommitAsync(ct);
         await NotificationsCache.InvalidateAsync(cache, uid, ct);
         // The admin KPI exposure drops as installments settle.

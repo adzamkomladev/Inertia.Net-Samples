@@ -142,3 +142,9 @@ Tokens are Data Protection payloads `userId|expiresUnix|kind` (60 days); old dai
 Like emails are batched: a like stages `LikeNotification(PostId, Window)` (15-minute windows, delayed 15 minutes,
 unique per post and window), and the handler mails the window's likes that are still unread in the app, as one
 "Ann and 3 others liked …" message. Comment emails link to `/posts/{id}#comments` and quote a markdown-stripped excerpt.
+
+## Runwick 0.4 workflows
+
+The events/mail pool also consumes `default`. First email verification stages `reader.welcome`: up to three in-app tips, 48 hours apart. Readers who already bookmark or write skip those tips. Each notice commits with its SQLite checkpoint; cache invalidation and live refresh follow.
+
+A comment on another writer’s post stages `comments.follow-up` alongside the inbox row. After 15 minutes it runs `mail.comment` only if that specific notice is unread and the comment and published post still exist. The email handler checks confirmation and preferences at delivery.

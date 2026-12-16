@@ -20,6 +20,7 @@ import type { CreditState, ProductDetail as ProductDetailData, ZoneRow } from '@
 import StoreHours from '@/components/StoreHours.vue'
 import type { StoreSettings } from '@/types/management'
 const props = defineProps<{
+  offerPercent: number
   settings: StoreSettings
   product: ProductDetailData
   qty: number
@@ -32,7 +33,9 @@ const props = defineProps<{
 const steps = ['Delivery', 'Payment', 'Review']
 const step = ref(0)
 
+const cart = useForm({})
 const form = useForm({
+  offerPercent: props.offerPercent,
   productId: props.product.id,
   qty: props.qty,
   zoneId: null as string | null,
@@ -115,7 +118,11 @@ const grandTotal = computed(() => (form.bnplCount ? planTotal.value : total.valu
 // Due dates count 14 days per installment from the order day, like the server.
 const schedule = computed(() =>
   form.bnplCount
-    ? Array.from({ length: form.bnplCount }, (_, i) => ({ number: i + 1, due: dueDateOf(i + 1), amount: perInstallment.value }))
+    ? Array.from({ length: form.bnplCount }, (_, i) => ({
+        number: i + 1,
+        due: dueDateOf(i + 1),
+        amount: i + 1 === form.bnplCount ? round2(planTotal.value - i * perInstallment.value) : perInstallment.value,
+      }))
     : [],
 )
 
@@ -189,6 +196,11 @@ const submit = () => {
       <h1 class="text-2xl font-semibold tracking-tight">Checkout</h1>
       <StepIndicator :steps="steps" :current="step" @go="goTo" />
     </div>
+
+    <p v-if="offerPercent" class="mt-4 font-medium">Your extra {{ offerPercent }}% saved-cart discount is included below.</p>
+    <Button v-else variant="outline" class="mt-4" :disabled="cart.processing" @click="cart.transform(() => ({ productId: product.id, qty: form.qty })).post('/cart', { preserveScroll: true })">
+      {{ cart.processing ? 'Saving…' : 'Save checkout for later' }}
+    </Button>
 
     <form ref="formEl" class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem]" novalidate @submit.prevent="submit">
       <div class="min-w-0 space-y-8">
@@ -347,7 +359,7 @@ const submit = () => {
                     class="sr-only"
                   />
                   <span class="block font-medium">{{ n }} payments</span>
-                  <span class="price text-muted-foreground block text-xs">{{ money(planTotal / n) }} each</span>
+                  <span class="price text-muted-foreground block text-xs">about {{ money(planTotal / n) }} each</span>
                   <span class="price text-muted-foreground block text-xs">{{ money(planTotal) }} total</span>
                 </OptionCard>
               </Deferred>
@@ -395,7 +407,7 @@ const submit = () => {
               <dd>
                 {{ methods.find((m) => m.value === form.paymentMethod)?.label }}
                 <span class="text-muted-foreground"
-                  >· {{ form.bnplCount ? `${form.bnplCount} installments of ${money(perInstallment)}` : 'paid in full' }}</span
+                  >· {{ form.bnplCount ? `${form.bnplCount} installments from ${money(perInstallment)}` : 'paid in full' }}</span
                 >
               </dd>
             </div>
@@ -406,7 +418,7 @@ const submit = () => {
                 <span class="text-muted-foreground"> including a {{ money(planFee) }} plan fee</span>
                 <span class="mt-1 block"
                   >First payment {{ money(perInstallment) }} on {{ fmtDate(schedule[0]!.due, true) }}, then every
-                  {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}.</span
+                  {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}. Final payment: {{ money(schedule[schedule.length - 1]!.amount) }}.</span
                 >
               </dd>
             </div>
@@ -433,7 +445,7 @@ const submit = () => {
         >
           <div class="min-w-0 lg:hidden" aria-live="polite">
             <p class="text-muted-foreground truncate text-xs">
-              {{ form.bnplCount ? `Plan total · ${form.bnplCount} × ${money(perInstallment)}` : zone ? 'Total' : 'Total before delivery' }}
+              {{ form.bnplCount ? `Plan total · ${form.bnplCount} installments` : zone ? 'Total' : 'Total before delivery' }}
             </p>
             <p class="price text-base font-semibold">{{ money(grandTotal) }}</p>
           </div>

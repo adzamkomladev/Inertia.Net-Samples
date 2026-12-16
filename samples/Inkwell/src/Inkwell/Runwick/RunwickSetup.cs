@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Inkwell.Cron;
 using Inkwell.Jobs;
 using Inkwell.Jobs.Handlers;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
 using Runwick.Management;
 
@@ -121,6 +122,8 @@ public static class RunwickSetup
                 .WithMaxExecutions(1)
                 .WithExecutionTimeout(TimeSpan.FromMinutes(30));
 
+            runwick.AddWorkflow<ReaderWelcome, ReaderWelcomeHandler>();
+            runwick.AddWorkflow<CommentFollowUp, CommentFollowUpHandler>();
             runwick.AddHandler<SendVerificationEmail, SendVerificationEmailHandler>();
             runwick.AddHandler<CommentNotification, CommentNotificationHandler>();
             runwick.AddHandler<LikeNotification, LikeNotificationHandler>();
@@ -142,7 +145,7 @@ public static class RunwickSetup
                     worker.MaxOutstandingAttempts(concurrency + 1 + (demoEnabled ? 20 : 0));
                     worker.Pool(
                         "app",
-                        p => p.Queues("events", "mail").AutoConcurrency(1, concurrency)
+                        p => p.Queues("events", "mail", "default").AutoConcurrency(1, concurrency)
                     );
                     worker.Pool("cron-fixed", p => p.Queues("cron").FixedConcurrency(1));
                     if (demoEnabled)
@@ -163,6 +166,10 @@ public static class RunwickSetup
                 runwick.AddCronSchedules(config);
             }
         });
+        // Runwick 0.4 registers activation handlers even on producer-only hosts. Only a worker has a job context.
+        builder.Services.TryAddScoped<IJobContext>(_ =>
+            throw new InvalidOperationException("No active Runwick worker.")
+        );
 
         var grants = new List<ManagementGrant>(ManagementRoles.Administrator)
         {

@@ -194,12 +194,20 @@ public sealed class AuthService(
 
         if (user.EmailVerifiedAt is null)
         {
-            await db.Users.UpdateOneAsync(
+            var verified = await db.Users.UpdateOneAsync(
                 u => u.Id == user.Id && u.Email == user.Email && u.EmailVerifiedAt == null,
                 Builders<User>.Update.Set(u => u.EmailVerifiedAt, DateTime.UtcNow),
                 cancellationToken: ct
             );
             principals.Invalidate(user.Id);
+            if (verified.ModifiedCount == 1 && user.Role == UserRole.Customer)
+                await jobs.DispatchAsync(
+                    Runwick.WorkflowStartIntent.For(
+                        new DriverWelcome(user.Id),
+                        $"driver-{user.Id:N}"
+                    ),
+                    ct
+                );
         }
         return Outcome.FlashThenRedirect(
             new Toast("success", "Email verified. Welcome aboard!"),
