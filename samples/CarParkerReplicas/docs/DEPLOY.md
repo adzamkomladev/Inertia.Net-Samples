@@ -112,6 +112,7 @@ Optional tuning:
 | `Cache:TagTtlPaddingSeconds` | `60` | Tag sets outlive their entries by this much. |
 | `Cache:FailureLogSeconds` | `30` | Throttle repeated Redis cache warnings. |
 | `Inertia:SsrCacheSeconds` / `SSR_CACHE_SECONDS` | `300` | Shared SSR response fresh window. |
+| `Inertia__SsrRenderRevision` | unset | Use the same SSR bundle ID on all replicas of a release. Change it on renderer updates to isolate shared HTML. |
 | `Inertia:SsrStaleSeconds` / `SSR_STALE_SECONDS` | `60` | Stale-while-revalidate window. |
 | `SSR_EXECUTABLE` | `node` in the image; `bun` locally | SSR runtime. |
 | `S3_REGION` | `us-east-1` | Storage signing region. |

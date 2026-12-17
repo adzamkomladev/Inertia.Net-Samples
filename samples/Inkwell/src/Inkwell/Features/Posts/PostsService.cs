@@ -23,6 +23,14 @@ public sealed class PostsService(
 {
     const int PageSize = 10;
     const int CommentPageSize = 50;
+    static readonly CompiledCursorPager<AppDb, Guid, Comment> CommentsPager =
+        InertiaCompiledPager.CreateCursor<AppDb, Guid, Comment, DateTime, Guid>(
+            (context, postId) =>
+                context.Comments.IgnoreQueryFilters().AsNoTracking().Where(c => c.PostId == postId),
+            c => c.CreatedAt,
+            c => c.Id,
+            descending: true
+        );
     const string TopicsError =
         "Use up to five topics of 1–32 lowercase letters, numbers or hyphens.";
 
@@ -187,14 +195,7 @@ public sealed class PostsService(
     {
         // The keyset runs on the entity query (Order by + subquery projections do not push down after a Select);
         // the page's rows are then enriched with like state in one follow-up query, like the post cards.
-        var query = db.Comments.IgnoreQueryFilters().AsNoTracking().Where(c => c.PostId == id);
-        var page = await query.ToCursorPageAsync(
-            c => c.CreatedAt,
-            c => c.Id,
-            request,
-            descending: true,
-            ct: ct
-        );
+        var page = await CommentsPager.ToCursorPageAsync(db, id, request, ct: ct);
         var ids = page.Data.Select(c => c.Id).ToArray();
         var rows = await db
             .Comments.IgnoreQueryFilters()

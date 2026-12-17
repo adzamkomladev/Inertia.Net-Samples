@@ -32,7 +32,10 @@ public static class FormsFeature
             "/precognition",
             () => Inertia.Net.Inertia.Render("Features/Forms/Precognition")
         );
-        group.MapPost("/precognition", StoreAccount);
+        // This form reads both JSON and form data and handles the validation response itself.
+        group
+            .MapPost("/precognition", StoreAccount)
+            .WithMetadata(new InertiaPrecognitionMetadata());
         group.MapGet("/optimistic-updates", OptimisticUpdates);
         group.MapPost("/optimistic-toggle/{contact:int}", ToggleFavorite);
         group.MapGet(
@@ -183,26 +186,41 @@ public static class FormsFeature
         var confirmation = input.String("password_confirmation");
 
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        if (string.IsNullOrWhiteSpace(username))
-            errors["username"] = ["The username field is required."];
-        else if (username.Length < 3)
-            errors["username"] = ["The username field must be at least 3 characters."];
-        else if (username.Length > 20)
-            errors["username"] = ["The username field must not be greater than 20 characters."];
-        else if (!username.All(c => char.IsLetterOrDigit(c) || c is '_' or '-'))
-            errors["username"] =
-            [
-                "The username field may only contain letters, numbers, dashes and underscores.",
-            ];
-        if (string.IsNullOrWhiteSpace(email))
-            errors["email"] = ["The email field is required."];
-        else if (!InertiaForms.LooksLikeEmail(email))
-            errors["email"] = ["The email field must be a valid email address."];
-        if (string.IsNullOrWhiteSpace(password))
-            errors["password"] = ["The password field is required."];
-        else if (password.Length < 8)
-            errors["password"] = ["The password field must be at least 8 characters."];
-        if (confirmation != password)
+        if (InertiaPrecognition.ShouldValidate(context.Request, "username"))
+        {
+            if (string.IsNullOrWhiteSpace(username))
+                errors["username"] = ["The username field is required."];
+            else if (username.Length < 3)
+                errors["username"] = ["The username field must be at least 3 characters."];
+            else if (username.Length > 20)
+                errors["username"] = ["The username field must not be greater than 20 characters."];
+            else if (!username.All(c => char.IsLetterOrDigit(c) || c is '_' or '-'))
+                errors["username"] =
+                [
+                    "The username field may only contain letters, numbers, dashes and underscores.",
+                ];
+        }
+
+        if (InertiaPrecognition.ShouldValidate(context.Request, "email"))
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                errors["email"] = ["The email field is required."];
+            else if (!InertiaForms.LooksLikeEmail(email))
+                errors["email"] = ["The email field must be a valid email address."];
+        }
+
+        if (InertiaPrecognition.ShouldValidate(context.Request, "password"))
+        {
+            if (string.IsNullOrWhiteSpace(password))
+                errors["password"] = ["The password field is required."];
+            else if (password.Length < 8)
+                errors["password"] = ["The password field must be at least 8 characters."];
+        }
+
+        if (
+            InertiaPrecognition.ShouldValidate(context.Request, "password", "password_confirmation")
+            && confirmation != password
+        )
             errors["password_confirmation"] =
             [
                 "The password confirmation field must match password.",

@@ -2,7 +2,7 @@
 
 A .NET 10 port of [inertiajs/demo-v3](https://github.com/inertiajs/demo-v3), the Inertia.js v3 kitchen-sink demo:
 a mini CRM and a feature showcase with the same Vue 3 + TypeScript, Tailwind CSS 4 and shadcn-vue UI.
-Built with Inertia.Net 1.13.8, ASP.NET Core Minimal APIs and SQLite.
+Built with Inertia.Net 1.14.0, ASP.NET Core Minimal APIs and SQLite.
 
 ## What is inside
 
@@ -21,7 +21,7 @@ Built with Inertia.Net 1.13.8, ASP.NET Core Minimal APIs and SQLite.
 - **Authentication**: the shared demo login, cookie auth with Inertia redirects, session-backed flash/errors
   and a login throttle.
 
-## How it uses Inertia.Net 1.13.8
+## How it uses Inertia.Net 1.14.0
 
 | Feature | Where |
 |---|---|
@@ -45,7 +45,9 @@ Built with Inertia.Net 1.13.8, ASP.NET Core Minimal APIs and SQLite.
 | `State.UseSession()` | Flash, errors and the visitor name survive redirects |
 | HTTP QUERY | Query visits and the links demo |
 | `Back()`, `Location()`, fragment redirects | Navigation demos |
-| `UseInertiaDevTools()` | Development page inspector |
+| `AddInertiaDevTools()` | Inspect `propWork` and compare full (64 KiB) and partial (32 KiB) page budgets in Development |
+| `InertiaPrecognition.ShouldValidate` | `/features/forms/precognition` runs only the selected account rules while typing |
+| `MeasureVisitAsync` | `PayloadBudgetTests` counts the initial page and both deferred responses together |
 
 The Vue pages come from the upstream demo. Wayfinder's generated files are replaced with a small, typed
 `ClientApp/wayfinder` module so the pages keep their `.url()` / `.form()` call shape without PHP code generation.

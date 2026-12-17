@@ -16,7 +16,7 @@ public sealed class RoleHostTests(AppFactory app) : IClassFixture<AppFactory>
     public async Task Realtime_host_serves_health_and_negotiates_only_realtime()
     {
         _ = app.Services; // MainApp applies the fixture migrations before Realtime/Worker start.
-        using var realtime = new RealtimeFactory(app.ConnectionString, app.DataDirectory);
+        await using var realtime = new RealtimeFactory(app.ConnectionString, app.DataDirectory);
         using var client = realtime.CreateClient();
 
         using var health = await client.GetAsync("/health");
@@ -48,7 +48,7 @@ public sealed class RoleHostTests(AppFactory app) : IClassFixture<AppFactory>
         // The realtime tier hosts /inertia-live for MainApp's live props; publishes come from the worker
         // through the same backplane, so the tier resolves both sides of the transport.
         _ = app.Services;
-        using var realtime = new RealtimeFactory(app.ConnectionString, app.DataDirectory);
+        await using var realtime = new RealtimeFactory(app.ConnectionString, app.DataDirectory);
         Assert.NotNull(realtime.Services.GetRequiredService<IInertiaLive>());
         Assert.NotNull(realtime.Services.GetRequiredService<IInertiaLiveBroadcaster>());
 

@@ -1,3 +1,4 @@
+import type { ReloadPath } from '@/types/inertia'
 import { onMount } from 'svelte'
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { router, usePage } from '@inertiajs/svelte'
@@ -28,8 +29,10 @@ export function useRealtime(identity: () => string | undefined) {
 
   const reloadPulse = () => {
     const props = page.props as Record<string, any>
-    if (props.lot) router.reload({ only: ['lot', 'spots', 'calendar'] })
-    else if (props.spots) router.reload({ only: ['spots', 'queue', 'openSessions'] })
+    if (props.lot) {
+      const only = ['lot', 'spots', 'calendar'] satisfies ReloadPath<'lots/Show'>[]
+      router.reload({ only })
+    } else if (props.spots) router.reload({ only: ['spots', 'queue', 'openSessions'] })
     else if (props.lots) router.reload({ only: ['lots'] })
   }
 

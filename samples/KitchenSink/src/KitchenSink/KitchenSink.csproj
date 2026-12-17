@@ -22,9 +22,9 @@
     <PackageReference Include="DotNetEnv" Version="3.1.1" />
     <PackageReference Include="Runwick" Version="0.4.0" />
     <PackageReference Include="Runwick.Sqlite" Version="0.4.0" />
-    <PackageReference Include="Inertia.Net" Version="1.13.8" />
-    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.13.8" />
-    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.13.8" />
+    <PackageReference Include="Inertia.Net" Version="1.14.0" />
+    <PackageReference Include="Inertia.Net.Live.SignalR" Version="1.14.0" />
+    <PackageReference Include="Inertia.Net.Live.Sse" Version="1.14.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <Content Include="app.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- Frontend source/tooling is built by bun, not by MSBuild. -->

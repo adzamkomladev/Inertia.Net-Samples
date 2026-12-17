@@ -89,6 +89,7 @@ schema is ready.
 | `INERTIA__SSRURLS__0..2` | `http://ssr-1:13714` | Explicit SSR replica URLs. |
 | `INERTIA__SSRTIMEOUTSECONDS` | `2` | Remote SSR deadline. |
 | `INERTIA__SSRCACHESECONDS` | `300` | Shared SSR cache fresh window. |
+| `INERTIA__SSRRENDERREVISION` | unset | Set on all MainApp replicas to the deployed SSR bundle ID. Change it when replacing the renderer to isolate shared HTML across releases. |
 | `INERTIA__SSRSTALESECONDS` | `60` | Stale-while-revalidate window. |
 | `S3_ENDPOINT`, `S3_PUBLIC_URL`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET` | | Optional storage. Without it, products show generated art and uploads are off. |
 | `EMAIL_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | | Maileroo. Demo-account mail is captured by Worker under `/data`. |

@@ -88,6 +88,7 @@ The environment example contains connection/secret/provider values only. Optiona
 | RUNWICK_DEMO_ENABLED | Development only | Map `/demo/jobs` and register the four demo sleep pools. Leave off in production. |
 | CRON_ENABLED | true | Disable schedules on replicas serving HTTP or processing jobs only. |
 | SSR_EXECUTABLE | node in the image; bun locally | Override the SSR runtime. |
+| Inertia__SsrRenderRevision | unset | SSR bundle build ID for separating cached renders across releases. |
 | S3_REGION | us-east-1 | Storage signing region. |
 | S3_PUBLIC_URL | endpoint + bucket | Public media/CDN base URL. |
 | STORAGE_FORCED_PATH_STYLE | provider-dependent | Override S3 addressing. |

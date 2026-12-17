@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.13.8 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.14.0 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -17,12 +17,13 @@ settings and notification sound.
 - Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
   no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.13.8
+## How it uses Inertia.Net 1.14.0
 
 | Feature | Where |
 |---|---|
 | `Scroll` + keyset cursors | Feeds, people, profiles, bookmarks (`<InfiniteScroll>` with a virtualized list). Timelines, the latest feed and comments keyset via `ToCursorPageAsync` (Inertia.Net.EntityFrameworkCore, newest-first over `(createdAt, id)`); people keyset ascending over `Id`; FTS5 search offsets via `Pagination.PaginateAsync` (rank has no keyset). Routes bind `CursorRequest`/`PageRequest` |
 | Page records + generated types | `FeedIndexPage` and `UsersIndexPage` name their components once; `ClientApp/types/inertia.d.ts` follows the C# props and `ClientApp/types/routes.ts` follows the named endpoints |
+| Compiled EF Core cursor | `PostsService.CommentsPager` reuses a query filtered by post ID, ordered by creation time and comment ID |
 | Scoped service loaders | Shared `auth` and `notifications` use `Prop<TService, T>`, so request loads share the request's `DbContext` and stale refreshes get their own scope |
 | `UseInertiaRedirects()` | Cookie auth redirects Inertia visits to login/verify instead of a bare 401/403 |
 | Live props over **SSE** | Notification badge/inbox, analytics dashboards, post counters and feed events on one `/inertia-live` stream (no SignalR client) |

@@ -27,6 +27,7 @@ public sealed class SsrConfigurationTests
         Assert.Equal(8, options.Ssr.Concurrency.MaxQueued);
         Assert.Equal(2, options.Ssr.CircuitBreaker.FailureThreshold);
         Assert.Equal(TimeSpan.FromSeconds(300), options.Ssr.Cache.Duration);
+        Assert.Equal("bundle-42", options.Ssr.Cache.RenderRevision);
         Assert.Equal(TimeSpan.FromSeconds(60), options.Ssr.Cache.StaleFor);
     }
 
@@ -44,6 +45,7 @@ public sealed class SsrConfigurationTests
             builder.UseSetting("Inertia:SsrMaxQueued", "8");
             builder.UseSetting("Inertia:SsrFailureThreshold", "2");
             builder.UseSetting("Inertia:SsrCacheSeconds", "300");
+            builder.UseSetting("Inertia:SsrRenderRevision", "bundle-42");
             builder.UseSetting("Inertia:SsrStaleSeconds", "60");
         }
     }

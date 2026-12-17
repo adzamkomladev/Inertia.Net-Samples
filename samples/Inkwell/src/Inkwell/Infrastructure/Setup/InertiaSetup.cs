@@ -19,6 +19,8 @@ public static class InertiaSetup
         services.AddResponseCompression(o => o.EnableForHttps = true);
         services.AddInertiaDevTools(o =>
         {
+            o.FullPageBudgetBytes = 64 * 1024;
+            o.PartialPageBudgetBytes = 32 * 1024;
             // Operational endpoints are noisy and never need a recorded page entry.
             o.ExcludePaths.Add("/health");
             o.ExcludePaths.Add("/ping");
@@ -81,6 +83,7 @@ public static class InertiaSetup
             o.Pages.Directory = "ClientApp/pages";
             // Generate typed page props, shared props and flash data from the C# contracts. routes.ts is built from
             // the named endpoints in Features/*; both files are rewritten only when their content changes.
+            o.TypeScript.ReloadPaths = true;
             o.TypeScript.OutputPath = "ClientApp/types/inertia.d.ts";
             o.TypeScript.RoutesOutputPath = "ClientApp/types/routes.ts";
             o.TypeScript.AddGeneratedPages().SharedProps<SharedPageProps>().FlashData<Flash>();
@@ -88,8 +91,9 @@ public static class InertiaSetup
             // prefetching every page chunk here: on a slow connection that background load delayed the visit the
             // visitor actually made. The current page's own chunk is preloaded by PageModule below.
             o.Vite.Prefetch = VitePrefetch.None;
-            // Preload the current page's lazy chunk in the first-visit HTML.
+            // Preload the current page's lazy chunk and its static JS imports on first visit.
             o.Vite.PageModule = component => $"ClientApp/pages/{component}.tsx";
+            o.Vite.PreloadPageImports = true;
             // dotnet watch alone starts the Vite dev server in Development; tests opt out.
             o.Vite.StartDevServer =
                 builder.Environment.IsDevelopment()
@@ -98,6 +102,7 @@ public static class InertiaSetup
             o.Props.CacheMaxBytes = 64 * 1024 * 1024;
             // Skipped while the Vite dev server runs (it does SSR itself) or the bundle is missing.
             o.Ssr.BundlePath = "ssr/ssr.js";
+            o.Ssr.Cache.RenderRevision = config["Inertia:SsrRenderRevision"];
             o.Ssr.Mode = SsrMode.Preferred;
             // Anonymous visitors share one server-rendered entry per URL; the performance test zeroes this.
             var ssrCacheSeconds = config.GetValue("Inertia:SsrCacheSeconds", 300);
@@ -128,6 +133,7 @@ public static class InertiaSetup
                         throw new InvalidOperationException(
                             "Inertia:SsrPrewarmPaths entries must start with '/'."
                         );
+                    o.Ssr.WorkerWarmupPath ??= path;
                     o.Ssr.Cache.PrewarmPaths.Add(path);
                 }
             }

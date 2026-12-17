@@ -28,6 +28,8 @@ public static class InertiaSetup
         builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
         builder.Services.AddInertiaDevTools(o =>
         {
+            o.FullPageBudgetBytes = 64 * 1024;
+            o.PartialPageBudgetBytes = 32 * 1024;
             // Operational endpoints are noisy and never need a recorded page entry.
             o.ExcludePaths.Add("/health");
             o.ExcludePaths.Add("/alive");
@@ -97,6 +99,7 @@ public static class InertiaSetup
             o.Pages.Directory = "ClientApp/pages";
             // Generate typed page props, shared props and flash data from the C# contracts. routes.ts is built from
             // the named endpoints in Features/*; both files are rewritten only when their content changes.
+            o.TypeScript.ReloadPaths = true;
             o.TypeScript.OutputPath = "ClientApp/types/inertia.d.ts";
             o.TypeScript.RoutesOutputPath = "ClientApp/types/routes.ts";
             o.TypeScript.AddGeneratedPages().SharedProps<SharedPageProps>().FlashData<Flash>();
@@ -104,8 +107,9 @@ public static class InertiaSetup
             // prefetching every page chunk here: on a slow connection that background load delayed the visit the
             // visitor actually made. The current page's own chunk is preloaded by PageModule below.
             o.Vite.Prefetch = VitePrefetch.None;
-            // Preload the current page's lazy chunk in the first-visit HTML.
+            // Preload the current page's lazy chunk and its static JS imports on first visit.
             o.Vite.PageModule = component => $"ClientApp/pages/{component}.vue";
+            o.Vite.PreloadPageImports = true;
             // dotnet watch alone starts the Vite dev server in Development; tests and containers opt out.
             o.Vite.StartDevServer =
                 builder.Environment.IsDevelopment()
@@ -118,6 +122,7 @@ public static class InertiaSetup
             o.State.RememberPartialReloads = true;
 
             var ssrEnabled = config.GetValue("Inertia:Ssr", true);
+            o.Ssr.Cache.RenderRevision = config["Inertia:SsrRenderRevision"];
             o.Ssr.Mode = ssrEnabled ? SsrMode.Preferred : SsrMode.Disabled;
             if (ssrEnabled)
             {

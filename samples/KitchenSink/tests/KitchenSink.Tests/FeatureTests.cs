@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using Inertia.Net.Testing;
 using KitchenSink.Data;
 using KitchenSink.Features;
@@ -99,6 +101,25 @@ public sealed class LocationEventTests(AppFactory app) : AppTest(app)
 [Collection("App")]
 public sealed class PrecognitionTests(AppFactory app) : AppTest(app)
 {
+    [Fact]
+    public async Task Confirmation_only_checks_the_match_without_returning_other_errors()
+    {
+        using var response = await App.PostAsync(
+            Client,
+            "/features/forms/precognition",
+            new { password = "short", password_confirmation = "different" },
+            configure: request =>
+            {
+                request.Headers.Add("Precognition", "true");
+                request.Headers.Add("Precognition-Validate-Only", "password_confirmation");
+            }
+        );
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonObject>();
+        Assert.Equal("password_confirmation", Assert.Single(body!["errors"]!.AsObject()).Key);
+    }
+
     [Fact]
     public async Task Invalid_precognition_data_returns_422_and_the_header()
     {
@@ -444,7 +465,7 @@ public sealed class ErrorPageTests(AppFactory app) : AppTest(app)
 public sealed class PayloadBudgetTests(AppFactory app) : AppTest(app)
 {
     [Fact]
-    public async Task A_page_and_its_literal_props_fit_their_payload_budget()
+    public async Task Deferred_page_fits_initial_and_whole_visit_payload_budgets()
     {
         var page = await PageAsync("/features/data-loading/deferred-props");
 
@@ -453,6 +474,16 @@ public sealed class PayloadBudgetTests(AppFactory app) : AppTest(app)
         var inertia = new AssertableInertia(page);
         inertia.PageJsonAtMost(16 * 1024);
         inertia.PropJsonAtMost("quickStat", 64);
+
+        // Count the initial page and one partial response per deferred group, including repeated props.
+        var visit = await page.MeasureVisitAsync(Client);
+        visit.PageJsonAtMost(32 * 1024).PropJsonAtMost("heavyData", 2 * 1024);
+        var heavy = Assert.Single(visit.Responses, response => response.Group == "heavy");
+        Assert.True(heavy.PropJsonBytes.ContainsKey("heavyData"));
+        Assert.DoesNotContain(
+            visit.Responses.Skip(1),
+            response => response.RepeatedProps.Contains("quickStat")
+        );
     }
 
     [Fact]

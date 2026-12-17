@@ -20,6 +20,8 @@ public static class InertiaSetup
         builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
         builder.Services.AddInertiaDevTools(o =>
         {
+            o.FullPageBudgetBytes = 64 * 1024;
+            o.PartialPageBudgetBytes = 32 * 1024;
             // Operational and transport endpoints are noisy and never need a recorded page entry.
             o.ExcludePaths.Add("/health");
             o.ExcludePaths.Add("/error");
@@ -88,8 +90,9 @@ public static class InertiaSetup
             );
 
             o.Pages.Directory = "ClientApp/pages";
-            // Preload the current page's lazy chunk in the first-visit HTML.
+            // Preload the current page's lazy chunk and its static JS imports on first visit.
             o.Vite.PageModule = component => $"ClientApp/pages/{component}.vue";
+            o.Vite.PreloadPageImports = true;
             // dotnet watch alone starts the Vite dev server in Development; tests opt out.
             o.Vite.StartDevServer =
                 builder.Environment.IsDevelopment()

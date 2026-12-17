@@ -14,6 +14,18 @@ export interface SharedProps extends SharedPageProps {
 
 export interface FlashData extends Flash {}
 
+type ReloadNames<T> = keyof { [K in keyof T as string extends K ? never : K]: T[K] }
+type ReloadKeys<T, Depth extends number = 3> =
+  Depth extends 0 ? never :
+  T extends readonly unknown[] ? never :
+  T extends object ? {
+    [K in ReloadNames<T> & keyof T & string]-?: K | `${K}.${ReloadKeys<T[K], [never, 0, 1, 2][Depth]>}`
+  }[ReloadNames<T> & keyof T & string] : never
+
+export type DynamicReloadPath = string & { readonly __dynamicReloadPath: unique symbol }
+export type ReloadPath<Page extends keyof InertiaPages> =
+  ReloadKeys<InertiaPages[Page]> | ReloadKeys<SharedProps> | DynamicReloadPath
+
 export interface AboutPage {
   doc: string
 }

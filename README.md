@@ -16,7 +16,7 @@ Svelte frontends. Each sample is an independent solution with its own frontend, 
 The hosted demos run the single-application samples. Demo accounts use `@yopmail.com` addresses with the password
 `Password@12345`; each sample README lists its exact logins.
 
-All six samples use **Inertia.Net 1.13.8** and **Runwick 0.4.0** with the `@inertiajs/*` 3.11 clients.
+All six samples use **Inertia.Net 1.14.0** and **Runwick 0.4.0** with the `@inertiajs/*` 3.11 clients.
 
 ## Durable workflows
 
@@ -35,15 +35,34 @@ For older CarParkerReplicas deployments, see the [Redis cutover instructions](sa
 
 See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for historical measurements and reproduction steps.
 
+- **1.14**: All six samples enable `Vite.PreloadPageImports` so the first HTML response preloads the current
+  page's static JavaScript dependencies. KitchenSink uses `MeasureVisitAsync` to budget the initial page and
+  its deferred groups together, including repeated props.
+- **Prop diagnostics**: Open a Development DevTools entry and inspect `propWork` for loader counts, cache
+  outcomes and duration. Compare a full visit with a partial reload. The diagnostic budgets are 64 KiB for
+  full pages and 32 KiB for partial responses.
+- **Precognition**: KitchenSink's account demo uses `ShouldValidate` to skip unrelated rules on field checks.
+  The confirmation rule depends on both password fields. A normal submit runs every rule.
+- **Compiled cursors**: Inkwell compiles the comments query once, passing the post ID and cursor on each
+  request. It still checks post visibility before loading comments and enriches only the requested page.
+- **Worker warmup**: Inkwell and both CarParker apps target each managed renderer with the first configured
+  prewarm URL. TechLandier warms its V8 worker with `/`. TechLandierDistributed warms URLs through its remote
+  pool, where MainApp cannot target individual workers.
+- **SSR deployments**: Set `Inertia__SsrRenderRevision` on the web app to the SSR bundle's build ID. Use the
+  same ID across replicas serving that bundle and change it when the renderer changes, even if page JSON
+  stays identical. This isolates cached renders across releases. KitchenSink has SSR disabled.
+
 - **KitchenSink** mirrors the upstream demo-v3 pages: QUERY visits, instant visits, once props, per-response big
   integers, timeouts, server caching, both live transports (SSE by default, SignalR at `/inertia-live/signalr`), and
   Precognition, with backend and opt-in Playwright suites.
 - `Scroll` with keyset cursors and infinite-scroll components on feeds, catalogs, lots and profiles.
 - **MongoDB pagination (1.9)**: CarParker and CarParkerReplicas page `Find` queries with `Inertia.Net.MongoDB`
   `ToPageAsync`; the lots grid and every admin/guard/insurance pager use the same `Page<T>` metadata.
-- **Typed pages and routes (1.9)**: public flows use `IInertiaPage` records, and every sample writes
+- **Typed pages and routes**: the five apps with `IInertiaPage` records write
   `ClientApp/types/inertia.d.ts` (page/shared/flash props) and `ClientApp/types/routes.ts` (one typed function per
-  named endpoint) with `--inertia-types`. Layouts navigate through `routes.*` instead of hard-coded URLs.
+  named endpoint) with `--inertia-types`. They also generate `ReloadPath` for partial visits. Both CarParker
+  clients check the live lot-detail selectors against `ReloadPath<'lots/Show'>`. KitchenSink uses hand-written
+  Wayfinder types.
 - **Scoped service loaders (1.9)**: shared `auth` and `notifications` props use `Prop<TService, T>`; request-time
   loaders reuse the request's instance while parallel and stale-while-revalidate loaders get their own scope.
 - `UseInertiaRedirects()` sends Inertia visits to login/verify like browser navigations (303 after unsafe methods).
@@ -60,9 +79,7 @@ See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for
 - **1.12 feature pass**: SSR prewarm (`Ssr.Cache.PrewarmPaths`) warms the anonymous entry pages before the first
   visitor in Inkwell, TechLandier, CarParker, CarParkerReplicas and TechLandierDistributed; KitchenSink renders
   server head tags with `InertiaHead.Alternate`; tests use `PageJsonAtMost`/`PropJsonAtMost`; and the replica
-  samples cap SSR entries at 10,000 in their custom Redis stores (`Cache:MaxSsrEntries`). SSR stays on the
-  managed **Node sidecar** (or the remote Node pool in TechLandierDistributed); embedded QuickJS SSR is
-  deliberately not used.
+  samples cap SSR entries at 10,000 in their custom Redis stores (`Cache:MaxSsrEntries`).
 - **Tooling**: CSharpier for C#, React/Svelte type-check with `tsrs`, Vue with TypeScript 6 + `vue-tsc`, and
   oxlint/oxfmt in every frontend (no ESLint/Prettier).
 - `IInertiaCache` tag invalidation after the mutations that change cached props.
