@@ -155,6 +155,7 @@ public static class InertiaSetup
             if (config.GetValue("Inertia:Ssr", true))
                 o.Ssr.UseNodeProcess(n =>
                 {
+                    n.InheritEnvironment = false;
                     n.Executable = config["Inertia:SsrExecutable"] ?? "bun";
                     n.BasePort = config.GetValue("Inertia:SsrBasePort", 13714);
                 });

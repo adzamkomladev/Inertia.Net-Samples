@@ -4,6 +4,7 @@ import { ref } from 'vue';
 import CodeBlock from '@/components/CodeBlock.vue';
 import FeatureCard from '@/components/FeatureCard.vue';
 import FeatureHeader from '@/components/FeatureHeader.vue';
+import NextContacts from '@/components/NextContacts.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -46,8 +47,7 @@ function applyFilter() {
                 docs="data-props/infinite-scroll"
                 controller="app/Http/Controllers/Feature/DataLoadingController.php#L56"
             >
-                Auto, manual, and manual-after modes using
-                <code class="text-xs">Inertia::scroll()</code> with pagination.
+                If the next page fails to load, use Retry to fetch it again without losing the contacts already loaded.
             </FeatureHeader>
 
             <!-- Mode selector -->
@@ -85,9 +85,8 @@ function applyFilter() {
                             <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
-
-                    <template #loading>
-                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
+                    <template #next="state">
+                        <NextContacts v-bind="state" />
                     </template>
                 </InfiniteScroll>
             </FeatureCard>
@@ -115,14 +114,8 @@ function applyFilter() {
                             <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
-
-                    <template #next="{ loading, fetch, hasMore }">
-                        <div v-if="hasMore" class="pt-3 text-center">
-                            <Button variant="outline" :disabled="loading" @click="fetch">
-                                {{ loading ? 'Loading...' : 'Load More' }}
-                            </Button>
-                        </div>
-                        <p v-else class="pt-3 text-center text-sm text-muted-foreground">No more contacts.</p>
+                    <template #next="state">
+                        <NextContacts v-bind="state" />
                     </template>
                 </InfiniteScroll>
             </FeatureCard>
@@ -150,17 +143,8 @@ function applyFilter() {
                             <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
-
-                    <template #loading>
-                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
-                    </template>
-
-                    <template #next="{ loading, fetch, hasMore, manualMode }">
-                        <div v-if="manualMode && hasMore" class="pt-3 text-center">
-                            <Button variant="outline" :disabled="loading" @click="fetch">
-                                {{ loading ? 'Loading...' : 'Load More' }}
-                            </Button>
-                        </div>
+                    <template #next="state">
+                        <NextContacts v-bind="state" />
                     </template>
                 </InfiniteScroll>
             </FeatureCard>
@@ -198,9 +182,8 @@ function applyFilter() {
                             <span v-if="contact.is_favorite" class="text-yellow-500">&#9733;</span>
                         </div>
                     </div>
-
-                    <template #loading>
-                        <div class="py-3 text-center text-sm text-muted-foreground">Loading more contacts...</div>
+                    <template #next="state">
+                        <NextContacts v-bind="state" />
                     </template>
                 </InfiniteScroll>
 

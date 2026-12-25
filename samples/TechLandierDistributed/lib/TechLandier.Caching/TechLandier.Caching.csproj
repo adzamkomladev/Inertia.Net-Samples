@@ -2,8 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../TechLandier.Core/TechLandier.Core.csproj" />
-    <PackageReference Include="Inertia.Net" Version="1.14.0" />
-    <PackageReference Include="StackExchange.Redis" Version="2.10.1" />
+    <PackageReference Include="Inertia.Net" Version="1.14.3" />
+    <PackageReference Include="StackExchange.Redis" Version="2.13.26" />
   </ItemGroup>
 
 </Project>

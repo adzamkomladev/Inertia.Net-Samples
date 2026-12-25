@@ -150,6 +150,7 @@ public static class InertiaSetup
             o.Ssr.UseNodeProcess(n =>
             {
                 n.BundlePath = "ssr/ssr.js";
+                n.InheritEnvironment = false;
                 n.Executable = config["Inertia:SsrExecutable"] ?? "bun"; // the bundle is plain JS; Bun runs it like Node
                 // Overridable so the sample can run beside another app that already owns the default port.
                 n.BasePort = config.GetValue("Inertia:SsrBasePort", 13714);

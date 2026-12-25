@@ -6,16 +6,16 @@ const server = await createServer({ server: { middlewareMode: true }, appType: '
 try {
   const { default: render } = await server.ssrLoadModule('ClientApp/ssr.ts')
   const result = await render({
-    component: 'Posts/Index',
-    url: '/posts',
+    component: 'deals/Index',
+    url: '/deals',
     version: null,
-    props: { appName: 'SSR check', auth: { user: null }, errors: {}, posts: { data: [] }, filters: { q: '' } },
+    props: { appName: 'SSR check', auth: { user: null }, errors: {}, products: { data: [] }, sort: 'discount' },
     flash: {},
     clearHistory: false,
     encryptHistory: false,
   })
-  assert.ok(result.body.includes('No posts yet'))
-  console.log('Development SSR rendered Posts/Index successfully')
+  assert.ok(result.body.includes('No deals right now'))
+  console.log('Development SSR rendered deals/Index successfully')
 } finally {
   await server.close()
 }

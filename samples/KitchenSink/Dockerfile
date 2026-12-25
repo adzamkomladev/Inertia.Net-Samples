@@ -7,7 +7,7 @@ COPY src/KitchenSink/package.json src/KitchenSink/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY src/KitchenSink/vite.config.ts src/KitchenSink/tsconfig.json src/KitchenSink/components.json ./
 COPY src/KitchenSink/ClientApp ./ClientApp
-RUN bun --bun vite build
+RUN bun run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS api
 WORKDIR /src

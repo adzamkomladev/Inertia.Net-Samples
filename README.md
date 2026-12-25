@@ -16,7 +16,9 @@ Svelte frontends. Each sample is an independent solution with its own frontend, 
 The hosted demos run the single-application samples. Demo accounts use `@yopmail.com` addresses with the password
 `Password@12345`; each sample README lists its exact logins.
 
-All six samples use **Inertia.Net 1.14.0** and **Runwick 0.4.0** with the `@inertiajs/*` 3.11 clients.
+All six samples use **Inertia.Net 1.14.3** and **Runwick 0.4.0** with the `@inertiajs/*` 3.12 clients.
+
+Run `bun run build` in each frontend directory to bundle the client and any SSR entry point. Run `bun run typecheck` separately for type diagnostics.
 
 ## Durable workflows
 
@@ -35,6 +37,10 @@ For older CarParkerReplicas deployments, see the [Redis cutover instructions](sa
 
 See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for historical measurements and reproduction steps.
 
+- **Managed SSR**: Inkwell and both CarParker apps set `InheritEnvironment = false` so renderer processes
+  don't inherit database credentials or other application secrets.
+- **Infinite scroll**: KitchenSink's Data Loading → Infinite Scroll demo uses the Inertia.js 3.12 `failed`
+  slot prop to offer a retry when the next page fails, keeping the contacts already loaded.
 - **1.14**: All six samples enable `Vite.PreloadPageImports` so the first HTML response preloads the current
   page's static JavaScript dependencies. KitchenSink uses `MeasureVisitAsync` to budget the initial page and
   its deferred groups together, including repeated props.
@@ -60,7 +66,8 @@ See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for
   `ToPageAsync`; the lots grid and every admin/guard/insurance pager use the same `Page<T>` metadata.
 - **Typed pages and routes**: the five apps with `IInertiaPage` records write
   `ClientApp/types/inertia.d.ts` (page/shared/flash props) and `ClientApp/types/routes.ts` (one typed function per
-  named endpoint) with `--inertia-types`. They also generate `ReloadPath` for partial visits. Both CarParker
+  named endpoint) with `--inertia-types`. Generated routes reject `.` and `..` path segments. Both TechLandier
+  apps also export `RouteResponses` for typed results such as `SaveResult`. Both CarParker
   clients check the live lot-detail selectors against `ReloadPath<'lots/Show'>`. KitchenSink uses hand-written
   Wayfinder types.
 - **Scoped service loaders (1.9)**: shared `auth` and `notifications` props use `Prop<TService, T>`; request-time

@@ -9,8 +9,7 @@ COPY src/CarParker/package.json src/CarParker/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY src/CarParker/vite.config.ts src/CarParker/tsconfig.json src/CarParker/svelte.config.js ./
 COPY src/CarParker/ClientApp ./ClientApp
-# Typecheck (svelte-check) runs in dev/CI; this image only needs the hardened production build.
-RUN bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts
+RUN bun run build
 
 # 2. Backend: SDK only in this stage.
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS api

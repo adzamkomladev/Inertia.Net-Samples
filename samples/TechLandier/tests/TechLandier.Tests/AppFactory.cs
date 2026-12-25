@@ -126,6 +126,8 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("DATABASE_URL", Connection);
         builder.UseSetting("App:DataDir", _dataDir);
         builder.UseSetting("App:BaseUrl", "http://localhost");
+        // Build public gallery URLs without relying on local S3 credentials.
+        builder.UseSetting("S3_PUBLIC_URL", "http://localhost/uploads");
         builder.UseSetting("Inertia:Ssr", "false");
         builder.UseSetting("Inertia:StartDevServer", "false");
         builder.UseSetting("EMAIL_API_KEY", "");

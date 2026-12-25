@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.14.0 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.14.3 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -17,7 +17,7 @@ settings and notification sound.
 - Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
   no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.14.0
+## How it uses Inertia.Net 1.14.3
 
 | Feature | Where |
 |---|---|
@@ -53,7 +53,7 @@ dotnet watch --project src/Inkwell         # http://localhost:5100
 - Demo data: `dotnet run --project src/Inkwell -- --seed-demo` creates 5,000 users and 40,000 posts. Use an empty database if previously seeded with different counts.
 - With `EMAIL_API_KEY` empty, emails go to the console.
 - Local S3: `docker compose -f docker-compose.dev.yml --profile local-storage up -d` (RustFS on :9000).
-- Checks: `bun run --cwd src/Inkwell build` (typecheck + client + SSR) and `dotnet test`.
+- Checks: `bun run --cwd src/Inkwell typecheck`, `bun run --cwd src/Inkwell build` (client + SSR) and `dotnet test`.
 - Migrations: `dotnet ef migrations add <Name> --project src/Inkwell -o Data/Migrations`.
 
 ## Live demo

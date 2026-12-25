@@ -302,7 +302,7 @@ public static class RunwickSetup
                 "RUNWICK_REDIS_URL is required when Runwick is enabled."
             );
         return value.Contains("://", StringComparison.Ordinal)
-            ? RedisUrlSettings.Parse(value).ToConfigurationOptions().ToString()
+            ? RedisUrlSettings.Parse(value).ToConfigurationOptions().ToString(includePassword: true)
             : value;
     }
 

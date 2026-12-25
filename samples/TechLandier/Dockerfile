@@ -10,8 +10,7 @@ COPY src/TechLandier/package.json src/TechLandier/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY src/TechLandier/vite.config.ts src/TechLandier/tsconfig.json src/TechLandier/components.json ./
 COPY src/TechLandier/ClientApp ./ClientApp
-# vue-tsc runs in dev and CI (`bun run build`); the image only bundles.
-RUN bun --bun vite build && bun --bun vite build --mode embedded-ssr
+RUN bun run build
 
 # 2. Backend: SDK only in this stage.
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble AS api

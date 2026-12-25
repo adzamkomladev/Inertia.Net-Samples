@@ -43,7 +43,11 @@ function build(segments: Part[][], names: string[], args: unknown, options?: Rou
       omitted = []
     }
   }
-  let url = routeConfig.base + '/' + path.filter((s) => s !== '').join('/')
+  const joined = path.filter((s) => s !== '').join('/')
+  // Browsers resolve dot segments, encoded ones too, so such a value would call another endpoint.
+  if (joined.split('/').some((s) => s === '.' || s === '..')) throw new Error("A route path cannot contain a '.' or '..' segment.")
+  // A leading slash in a catch-all would make '//host', which is another origin.
+  let url = routeConfig.base + '/' + joined.replace(/^\/+/, '')
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(options?.query ?? {})) {
     for (const item of Array.isArray(value) ? value : [value]) {
@@ -1194,6 +1198,53 @@ export interface RouteBodies {
   'uploads.presign': PresignInput
 }
 
+export interface RouteResponses {
+  'account.credit.installments.pay': SaveResult
+  'account.insurance.attach': SaveResult
+  'account.insurance.claims.store': SaveResult
+  'account.preferences.update': SaveResult
+  'account.profile.update': SaveResult
+  'account.repairs.store': SaveResult
+  'account.reviews.store': SaveResult
+  'account.support.reply': SaveResult
+  'account.support.store': SaveResult
+  'account.warranties.claims.store': SaveResult
+  'account.warranties.serial': SaveResult
+  'admin.care.insurance-claims.decide': SaveResult
+  'admin.care.repairs.update': SaveResult
+  'admin.care.warranty-claims.decide': SaveResult
+  'admin.catalog.restock': SaveResult
+  'admin.catalog.store': SaveResult
+  'admin.catalog.update': SaveResult
+  'admin.categories.store': SaveResult
+  'admin.categories.update': SaveResult
+  'admin.deliveries.assign': SaveResult
+  'admin.deliveries.deliver': SaveResult
+  'admin.deliveries.fail': SaveResult
+  'admin.deliveries.note': SaveResult
+  'admin.deliveries.pickup': SaveResult
+  'admin.orders.refund': SaveResult
+  'admin.orders.status': SaveResult
+  'admin.payments.settle': SaveResult
+  'admin.reviews.update': SaveResult
+  'admin.riders.store': SaveResult
+  'admin.riders.update': SaveResult
+  'admin.settings.update': SaveResult
+  'admin.support.decide': SaveResult
+  'admin.support.reply': SaveResult
+  'admin.team.remove': SaveResult
+  'admin.team.store': SaveResult
+  'admin.zones.store': SaveResult
+  'admin.zones.update': SaveResult
+  'checkout.save': SaveResult
+  'checkout.store': unknown
+  'email.verification-notification': SaveResult
+  'email.verify.confirm': SaveResult
+  'login.store': unknown
+  'register.store': unknown
+  'support.store': SaveResult
+}
+
 export interface InsuranceClaimInput {
   incidentType: string | null
   description: string | null
@@ -1411,6 +1462,14 @@ export interface PresignInput {
   contentType: string | null
   size: number
   fileName: string | null
+}
+
+export interface SaveResult {
+  errors: Record<string, string> | null
+  flashType: string | null
+  flashMessage: string | null
+  redirectUrl: string | null
+  notFound: boolean
 }
 
 export interface BusinessHours {

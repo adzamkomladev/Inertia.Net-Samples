@@ -59,6 +59,36 @@ public sealed class BrowserTests(BrowserAppFixture app)
     }
 
     [Fact]
+    public async Task Infinite_scroll_retries_a_failed_page_without_losing_contacts()
+    {
+        if (Environment.GetEnvironmentVariable("RUN_BROWSER_TESTS") != "1")
+            return;
+        Assert.True(app.Enabled, app.UnavailableReason);
+        await using var page = await app.NewPageAsync();
+        await app.SignInAsync(page);
+        await page.GotoAsync("/features/data-loading/infinite-scroll");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Manual", Exact = true }).ClickAsync();
+
+        var rows = page.Locator("[data-infinite-scroll-page]");
+        await rows.First.WaitForAsync();
+        var count = await rows.CountAsync();
+        var first = await rows.First.InnerTextAsync();
+        await page.RouteAsync(
+            "**/infinite-scroll?*",
+            async route => await route.AbortAsync(),
+            new() { Times = 1 }
+        );
+        await page.GetByRole(AriaRole.Button, new() { Name = "Load More" }).ClickAsync();
+        var retry = page.GetByRole(AriaRole.Button, new() { Name = "Retry" });
+        await retry.WaitForAsync();
+        Assert.Equal(count, await rows.CountAsync());
+        await retry.ClickAsync();
+        await rows.Nth(count).WaitForAsync();
+        Assert.Equal(first, await rows.First.InnerTextAsync());
+        Assert.False(await retry.IsVisibleAsync());
+    }
+
+    [Fact]
     public async Task Use_form_shows_validation_and_success_flash()
     {
         if (!app.Enabled)

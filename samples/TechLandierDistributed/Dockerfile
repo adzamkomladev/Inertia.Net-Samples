@@ -14,7 +14,7 @@ COPY apps/MainApp/package.json apps/MainApp/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY apps/MainApp/vite.config.ts apps/MainApp/tsconfig.json apps/MainApp/components.json ./
 COPY apps/MainApp/ClientApp ./ClientApp
-RUN bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts
+RUN bun run build
 
 # 2. Backend: SDK only in this stage.
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24 AS build
