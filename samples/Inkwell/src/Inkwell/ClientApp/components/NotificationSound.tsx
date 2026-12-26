@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { soundEnabled, setSoundEnabled, unlockNotificationSound } from '@/lib/notification-sound'
 export default function NotificationSound() {
   const [enabled, setEnabled] = useState(false)
-  useEffect(() => {
+  const mount = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) return
     setEnabled(soundEnabled())
     const unlock = () => {
       void unlockNotificationSound().catch(() => {})
@@ -22,6 +23,7 @@ export default function NotificationSound() {
   }
   return (
     <Button
+      ref={mount}
       variant="ghost"
       size="icon"
       className="size-11 lg:size-10"

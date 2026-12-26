@@ -44,9 +44,9 @@
   }}
 >
   <fieldset class="grid items-start gap-4 sm:grid-cols-2">
-    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold"
-      ><MapPin class="text-primary size-4" aria-hidden="true" /> Location</legend
-    >
+    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold">
+      <MapPin class="text-primary size-4" aria-hidden="true" /> Location
+    </legend>
     <div class="grid gap-2">
       <Label for={`${id}-name`}>Name</Label>
       <Input
@@ -126,9 +126,9 @@
   </fieldset>
 
   <fieldset class="grid items-start gap-4 sm:grid-cols-3">
-    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold"
-      ><Receipt class="text-primary size-4" aria-hidden="true" /> Pricing and cover</legend
-    >
+    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold">
+      <Receipt class="text-primary size-4" aria-hidden="true" /> Pricing and cover
+    </legend>
     <div class="grid gap-2">
       <Label for={`${id}-rate`}>Per hour</Label>
       <MoneyInput id={`${id}-rate`} bind:cents={form.ratePerHourCents} min={50} max={200_000} invalid={!!form.errors.ratePerHourCents} />
@@ -147,9 +147,9 @@
   </fieldset>
 
   <fieldset class="grid gap-4">
-    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold"
-      ><Clock class="text-primary size-4" aria-hidden="true" /> Hours and availability</legend
-    >
+    <legend class="mb-3 flex items-center gap-2 text-sm font-semibold">
+      <Clock class="text-primary size-4" aria-hidden="true" /> Hours and availability
+    </legend>
     <label class="bg-muted/60 hover:bg-muted flex cursor-pointer items-center justify-between gap-3 rounded-xl p-3.5 transition-colors">
       <span>
         <span class="block text-sm font-medium">Open 24 hours</span>

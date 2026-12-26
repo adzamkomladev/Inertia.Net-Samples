@@ -1,16 +1,6 @@
 // Shared contract between the C# endpoints (camelCase JSON) and the Vue pages.
 // Shapes mirror the projections in Features/*Service.cs — keep both sides in sync.
 
-export interface AuthUser {
-  id: string
-  name: string
-  email: string
-  verified: boolean
-  avatarUrl: string | null
-  theme: Theme
-  role?: string | null
-}
-
 export type Theme = 'system' | 'light' | 'dark'
 
 export interface Toast {
@@ -210,13 +200,6 @@ export interface PlanView {
 
 // ---------------------------------------------------------------- account
 
-export interface AccountStats {
-  orders: number
-  activePlans: number
-  activeWarranties: number
-  openRepairs: number
-}
-
 export interface RecentOrder {
   id: string
   number: string
@@ -283,12 +266,6 @@ export interface InsuranceView {
   startOn: string
   endOn: string
   status: string
-}
-
-export interface ReviewCta {
-  slug: string
-  name: string
-  eligible: boolean
 }
 
 export interface CreditState {
@@ -579,12 +556,6 @@ export interface RepairRow {
   updatedAt?: string
   customer?: string
   email?: string | null
-}
-
-export interface RepairHistoryRow {
-  status: string
-  note: string | null
-  at: string
 }
 
 export interface TicketMessageRow {

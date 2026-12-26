@@ -42,8 +42,9 @@
         <li class="flex items-start gap-4">
           <span
             class="bg-primary-foreground text-primary font-display grid size-8 shrink-0 place-items-center rounded-full text-base font-bold"
-            >{i + 1}</span
           >
+            {i + 1}
+          </span>
           <p class="pt-0.5 text-lg leading-snug">{step}</p>
         </li>
       {/each}

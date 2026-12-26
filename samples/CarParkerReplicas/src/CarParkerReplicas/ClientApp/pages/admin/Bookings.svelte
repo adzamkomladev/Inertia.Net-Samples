@@ -55,11 +55,13 @@
 {#snippet totalCell(b: (typeof bookings)[number])}<PriceTag cents={b.totalCents} />{/snippet}
 {#snippet statusCell(b: (typeof bookings)[number])}<StatusBadge status={b.status} size="xs" />{/snippet}
 {#snippet customerCell(b: (typeof bookings)[number])}{b.userName ?? b.userEmail ?? '—'}{/snippet}
-{#snippet windowCell(b: (typeof bookings)[number])}{b.windowType === 'recurring'
+{#snippet windowCell(b: (typeof bookings)[number])}
+  {b.windowType === 'recurring'
     ? b.occurrenceCount
       ? `${b.occurrenceCount}× weekly`
       : 'Weekly'
-    : fmtWindow(b.startAtUtc, b.endAtUtc, b.lotTimeZoneId)}{/snippet}
+    : fmtWindow(b.startAtUtc, b.endAtUtc, b.lotTimeZoneId)}
+{/snippet}
 
 <div class="flex flex-col gap-6">
   <PageHeader title="All bookings" description="Every reservation across lots, newest first." />
@@ -90,11 +92,13 @@
       <EmptyState
         icon={CalendarRange}
         title={q ? 'No matching bookings' : 'No bookings'}
-        description={q
-          ? 'Try a different customer, email, lot or plate.'
-          : statusFilter
-            ? `No ${statusFilter} bookings right now.`
-            : 'Bookings land here the moment customers reserve.'}
+        description={
+          q
+            ? 'Try a different customer, email, lot or plate.'
+            : statusFilter
+              ? `No ${statusFilter} bookings right now.`
+              : 'Bookings land here the moment customers reserve.'
+        }
         class="py-14"
       />
     </div>

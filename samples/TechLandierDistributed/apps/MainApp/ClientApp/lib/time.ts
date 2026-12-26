@@ -11,21 +11,9 @@ export function fmtDate(iso: string | null | undefined, withYear = false): strin
   return Number.isNaN(d.getTime()) ? '—' : (withYear ? FULL : PAGES).format(d)
 }
 
-/** UTC time part: "14:03". */
-export function fmtTime(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  return TIME.format(new Date(iso))
-}
-
 /** Date + UTC time. */
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return '—'
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? '—' : `${FULL.format(d)} ${TIME.format(d)}`
-}
-
-/** "Mar 14 · 08:00–18:00" window helper for recurring rows. */
-export function fmtWindow(from: string | null | undefined, to: string | null | undefined): string {
-  if (!from || !to) return '—'
-  return `${fmtDate(from)} – ${fmtDate(to)}`
 }

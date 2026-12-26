@@ -172,8 +172,9 @@
               <li class="flex items-center gap-3 px-5 py-3.5">
                 <span
                   class="bg-gate text-gate-foreground font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold"
-                  >{session.spotLabel ?? '-'}</span
                 >
+                  {session.spotLabel ?? '-'}
+                </span>
                 {@render plateBadge(session.plateNo)}
                 <span class="text-muted-foreground ml-auto text-sm tabular-nums">in {at(session.enteredAtUtc)} · {held(session)}</span>
               </li>
@@ -189,13 +190,13 @@
           <ul class="divide-y">
             {#each visibleExited as session (session.id)}
               <li class="flex items-center gap-3 px-5 py-3.5">
-                <span class="bg-muted font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold"
-                  >{session.spotLabel ?? '?'}</span
-                >
+                <span class="bg-muted font-display grid h-9 min-w-12 place-items-center rounded-md px-2 text-lg font-bold">
+                  {session.spotLabel ?? '?'}
+                </span>
                 {@render plateBadge(session.plateNo)}
-                <span class="text-muted-foreground ml-auto text-sm tabular-nums"
-                  >out {session.exitedAtUtc ? at(session.exitedAtUtc) : '-'}</span
-                >
+                <span class="text-muted-foreground ml-auto text-sm tabular-nums">
+                  out {session.exitedAtUtc ? at(session.exitedAtUtc) : '-'}
+                </span>
               </li>
             {/each}
           </ul>
@@ -257,7 +258,8 @@
             <p class="mt-0.5 text-base tabular-nums">
               {at(queueMatch.startAtUtc)} to {at(queueMatch.endAtUtc)} <span class="text-sm opacity-80">{zoneLabel(lotTimeZoneId)}</span>
               {#if !ready(queueMatch)}
-                · check-in opens {opensAt(queueMatch)}{/if}
+                · check-in opens {opensAt(queueMatch)}
+              {/if}
             </p>
           </div>
         {:else if manual}
@@ -284,10 +286,12 @@
           onclick={() => act('/guard/check-in')}
           class="bg-spot-free text-spot-free-foreground flex h-20 items-center justify-center gap-2 rounded-xl text-xl font-bold shadow-lg shadow-black/30 transition-[background-color,color,transform,box-shadow] hover:brightness-105 active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:bg-white/8 disabled:text-gate-foreground/50 disabled:shadow-none"
         >
-          {#if form.processing && canCheckIn}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogIn
-              class="size-6"
-              aria-hidden="true"
-            />{/if} Check in
+          {#if form.processing && canCheckIn}
+            <Loader2 class="size-6 animate-spin" aria-hidden="true" />
+          {:else}
+            <LogIn class="size-6" aria-hidden="true" />
+          {/if}
+          Check in
         </button>
         <button
           type="button"
@@ -295,10 +299,12 @@
           onclick={() => act('/guard/check-out')}
           class="bg-background text-foreground flex h-20 items-center justify-center gap-2 rounded-xl text-xl font-bold shadow-lg shadow-black/30 transition-[background-color,color,transform,box-shadow] active:scale-[0.97] focus-visible:ring-4 focus-visible:ring-white/60 focus-visible:outline-none disabled:bg-white/8 disabled:text-gate-foreground/50 disabled:shadow-none"
         >
-          {#if form.processing && canCheckOut}<Loader2 class="size-6 animate-spin" aria-hidden="true" />{:else}<LogOut
-              class="size-6"
-              aria-hidden="true"
-            />{/if} Check out
+          {#if form.processing && canCheckOut}
+            <Loader2 class="size-6 animate-spin" aria-hidden="true" />
+          {:else}
+            <LogOut class="size-6" aria-hidden="true" />
+          {/if}
+          Check out
         </button>
       </div>
       {#if form.errors.spotId}<p class="text-cta mt-3 text-base" role="alert">{form.errors.spotId}</p>{/if}
@@ -338,11 +344,11 @@
                     <span class="font-semibold">{row.spotLabel ?? ''}</span>
                     <span class="text-muted-foreground text-sm tabular-nums">{at(row.startAtUtc)} to {at(row.endAtUtc)}</span>
                     <span class="ml-auto">
-                      {#if row.status === 'scheduled' && ready(row)}<StatusBadge
-                          status="active"
-                          label="Check-in open"
-                          size="xs"
-                        />{:else}<StatusBadge status={row.status} size="xs" />{/if}
+                      {#if row.status === 'scheduled' && ready(row)}
+                        <StatusBadge status="active" label="Check-in open" size="xs" />
+                      {:else}
+                        <StatusBadge status={row.status} size="xs" />
+                      {/if}
                     </span>
                   </button>
                 </li>
@@ -375,9 +381,11 @@
                   <span class="ml-auto">
                     <ConfirmDialog
                       title={`End the session on ${session.spotLabel ?? 'this bay'}?`}
-                      description={overdue(session)
-                        ? 'This car has stayed past its window. Ending the session frees the bay and records the overstay.'
-                        : 'Ends the session and frees the bay for the next booking.'}
+                      description={
+                        overdue(session)
+                          ? 'This car has stayed past its window. Ending the session frees the bay and records the overstay.'
+                          : 'Ends the session and frees the bay for the next booking.'
+                      }
                       confirmLabel="End session"
                       destructive={overdue(session)}
                       onConfirm={() => resolveOverstay(session.id)}

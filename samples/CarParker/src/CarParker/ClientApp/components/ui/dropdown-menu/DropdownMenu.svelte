@@ -42,8 +42,10 @@
         {...props}
         type="button"
         aria-label={triggerLabel}
-        class={cn('outline-none focus-visible:ring-2 focus-visible:ring-ring', triggerClass)}>{@render trigger()}</button
+        class={cn('outline-none focus-visible:ring-2 focus-visible:ring-ring', triggerClass)}
       >
+        {@render trigger()}
+      </button>
     {/snippet}
   </DropdownMenu.Trigger>
   <DropdownMenu.Portal>

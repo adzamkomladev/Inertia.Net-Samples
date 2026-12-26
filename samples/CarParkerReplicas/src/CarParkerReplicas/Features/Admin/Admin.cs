@@ -280,19 +280,26 @@ public static class Admin
 
     /// <summary>The overview is the same for every admin and costs eleven reads, so one cached copy serves them all (fresh ten
     /// seconds, dropped by booking, payment, check-in and refund activity); the live board event still refreshes it on change.</summary>
-    static async Task<AdminOverviewProp> LoadOverviewAsync(AdminService svc, CancellationToken ct) =>
-        AdminOverviewProp.From(await svc.OverviewAsync(ct));
+    static async Task<AdminOverviewProp> LoadOverviewAsync(
+        AdminService svc,
+        CancellationToken ct
+    ) => AdminOverviewProp.From(await svc.OverviewAsync(ct));
 
     static IResult OverviewAsync() =>
-            Render(
-                "admin/Index",
-                new InertiaProps
-                {
-                    ["overview"] = Prop<AdminService, AdminOverviewProp>(LoadOverviewAsync)
-                        .Cache("admin:overview", PageCache.FreshFor, PageCache.StaleFor, [PageCache.AdminTag])
-                        .Live(StaffEvents.Board()),
-                }
-            );
+        Render(
+            "admin/Index",
+            new InertiaProps
+            {
+                ["overview"] = Prop<AdminService, AdminOverviewProp>(LoadOverviewAsync)
+                    .Cache(
+                        "admin:overview",
+                        PageCache.FreshFor,
+                        PageCache.StaleFor,
+                        [PageCache.AdminTag]
+                    )
+                    .Live(StaffEvents.Board()),
+            }
+        );
 
     static async Task<IResult> CreateLotAsync(
         LotInput input,
@@ -386,10 +393,28 @@ public static class Admin
             new InertiaProps
             {
                 ["bookings"] = shared
-                    .Part(Rows, $"{key}:rows", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag)
+                    .Part(
+                        Rows,
+                        $"{key}:rows",
+                        PageCache.FreshFor,
+                        PageCache.StaleFor,
+                        PageCache.AdminTag
+                    )
                     .Live(StaffEvents.Board()),
-                ["page"] = shared.Part(d => d.Page, $"{key}:page", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag),
-                ["hasMore"] = shared.Part(d => d.HasMore, $"{key}:more", PageCache.FreshFor, PageCache.StaleFor, PageCache.AdminTag),
+                ["page"] = shared.Part(
+                    d => d.Page,
+                    $"{key}:page",
+                    PageCache.FreshFor,
+                    PageCache.StaleFor,
+                    PageCache.AdminTag
+                ),
+                ["hasMore"] = shared.Part(
+                    d => d.HasMore,
+                    $"{key}:more",
+                    PageCache.FreshFor,
+                    PageCache.StaleFor,
+                    PageCache.AdminTag
+                ),
                 ["statusFilter"] = status,
                 ["query"] = "",
             }
@@ -535,6 +560,7 @@ public static class Admin
                         AnalyticsCache.StaleFor,
                         AnalyticsCache.KpiTags(lotId)
                     )
+                    .SendWhenCached()
                     .Timeout(TimeSpan.FromSeconds(5))
                     .Parallel()
                     .Live(StaffEvents.Board()),

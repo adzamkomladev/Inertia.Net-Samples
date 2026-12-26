@@ -40,11 +40,6 @@ const go = (item?: NavItem) => {
   open.value = false
   router.visit(item.href)
 }
-const onKey = (e: KeyboardEvent) => {
-  if (e.key === 'ArrowDown') (e.preventDefault(), (active.value = Math.min(results.value.length - 1, active.value + 1)))
-  else if (e.key === 'ArrowUp') (e.preventDefault(), (active.value = Math.max(0, active.value - 1)))
-  else if (e.key === 'Enter') (e.preventDefault(), go(results.value[active.value]))
-}
 </script>
 
 <!-- Jump-to palette: type to filter pages, arrows + Enter to go. -->
@@ -66,7 +61,9 @@ const onKey = (e: KeyboardEvent) => {
           aria-controls="palette-list"
           :aria-activedescendant="results[active] ? `palette-${active}` : undefined"
           class="placeholder:text-muted-foreground h-12 w-full bg-transparent text-base outline-none md:text-sm"
-          @keydown="onKey"
+          @keydown.down.prevent="active = Math.min(results.length - 1, active + 1)"
+          @keydown.up.prevent="active = Math.max(0, active - 1)"
+          @keydown.enter.prevent="go(results[active])"
         />
       </div>
       <ul id="palette-list" role="listbox" class="max-h-80 overflow-y-auto p-2">

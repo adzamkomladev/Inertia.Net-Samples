@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppContent from '@/components/AppContent.vue';
-import AppShell from '@/components/AppShell.vue';
+import { usePage } from '@inertiajs/vue3';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import DemoResetBanner from '@/components/DemoResetBanner.vue';
@@ -9,6 +9,7 @@ import { useFlashToast } from '@/composables/useFlashToast';
 import type { BreadcrumbItem } from '@/types';
 
 useFlashToast();
+const sidebarOpen = usePage().props.sidebarOpen;
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -20,13 +21,13 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-    <AppShell variant="sidebar">
+    <SidebarProvider :default-open="sidebarOpen">
         <AppSidebar />
-        <AppContent variant="sidebar" class="overflow-x-hidden">
+        <SidebarInset class="overflow-x-hidden">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <DemoResetBanner />
             <slot />
-        </AppContent>
-    </AppShell>
+        </SidebarInset>
+    </SidebarProvider>
     <FlashToast />
 </template>

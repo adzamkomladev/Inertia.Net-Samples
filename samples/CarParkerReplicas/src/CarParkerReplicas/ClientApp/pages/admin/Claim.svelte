@@ -69,18 +69,21 @@
           <dt class="text-muted-foreground">Approved payout</dt>
           <dd>{detail.claim.payoutCents == null ? 'Pending' : money(detail.claim.payoutCents)}</dd>
         </div>
-        {#if detail.decidedAt}<div>
+        {#if detail.decidedAt}
+          <div>
             <dt class="text-muted-foreground">Decided</dt>
             <dd>{fmtStamp(detail.decidedAt, detail.lotTimeZoneId)}</dd>
-          </div>{/if}{#if detail.paidAt}<div>
+          </div>
+        {/if}
+        {#if detail.paidAt}
+          <div>
             <dt class="text-muted-foreground">Paid</dt>
             <dd>{fmtStamp(detail.paidAt, detail.lotTimeZoneId)}</dd>
-          </div>{/if}
+          </div>
+        {/if}
       </dl>
-      {#if detail.claim.decisionNote}<p class="rounded-lg bg-muted p-4 text-sm">{detail.claim.decisionNote}</p>{/if}<Link
-        href={`/admin/bookings/${detail.reservationId}`}
-        class="text-sm text-primary underline">View booking</Link
-      >
+      {#if detail.claim.decisionNote}<p class="rounded-lg bg-muted p-4 text-sm">{detail.claim.decisionNote}</p>{/if}
+      <Link href={`/admin/bookings/${detail.reservationId}`} class="text-sm text-primary underline">View booking</Link>
     </section>
     <aside class="space-y-6">
       <section class="bg-card space-y-2 rounded-xl border p-6">
@@ -88,10 +91,8 @@
         <p>{detail.claim.userName}</p>
         <p class="break-all text-sm text-muted-foreground">{detail.email}</p>
       </section>
-      {#if detail.claim.status === 'submitted' || detail.claim.status === 'approved'}<form
-          class="bg-card space-y-4 rounded-xl border p-6"
-          onsubmit={(event) => event.preventDefault()}
-        >
+      {#if detail.claim.status === 'submitted' || detail.claim.status === 'approved'}
+        <form class="bg-card space-y-4 rounded-xl border p-6" onsubmit={(event) => event.preventDefault()}>
           <h2 class="font-semibold">Review claim</h2>
           <div class="space-y-2">
             <Label for="claim-payout">Payout (up to {money(detail.coverageCents)})</Label>
@@ -109,13 +110,15 @@
           </div>
           {#each Object.values(form.errors) as error}<p class="text-sm text-destructive" role="alert">{error}</p>{/each}
           <div class="flex flex-wrap gap-2">
-            {#if detail.claim.status === 'submitted'}<Button disabled={form.processing} onclick={() => decide('approve')}>Approve</Button>
-              <Button variant="destructive" disabled={form.processing} onclick={() => decide('reject')}>Reject</Button>{:else}<Button
-                disabled={form.processing}
-                onclick={() => decide('pay')}>Record payout</Button
-              >{/if}
+            {#if detail.claim.status === 'submitted'}
+              <Button disabled={form.processing} onclick={() => decide('approve')}>Approve</Button>
+              <Button variant="destructive" disabled={form.processing} onclick={() => decide('reject')}>Reject</Button>
+            {:else}
+              <Button disabled={form.processing} onclick={() => decide('pay')}>Record payout</Button>
+            {/if}
           </div>
-        </form>{/if}
+        </form>
+      {/if}
     </aside>
   </div>
 </div>

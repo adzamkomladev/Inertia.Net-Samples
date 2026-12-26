@@ -53,24 +53,29 @@
     <span class="font-medium">{u.name}</span>
   </span>
 {/snippet}
-{#snippet roleCell(u: AdminUser)}<StatusBadge
+{#snippet roleCell(u: AdminUser)}
+  <StatusBadge
     status={u.role === 'admin' ? 'scheduled' : u.role === 'guard' ? 'confirmed' : 'exited'}
     label={u.role === 'admin' ? 'Administrator' : u.role === 'guard' ? 'Guard' : 'Customer'}
     size="xs"
     dot={false}
-  />{/snippet}
-{#snippet verifiedCell(u: AdminUser)}<StatusBadge
-    status={u.emailVerifiedAt ? 'free' : 'pending'}
-    label={u.emailVerifiedAt ? 'Verified' : 'Awaiting'}
-    size="xs"
-  />{/snippet}
-{#snippet error(message: string | undefined)}{#if message}<p class="text-destructive animate-rise text-sm" role="alert">
+  />
+{/snippet}
+{#snippet verifiedCell(u: AdminUser)}
+  <StatusBadge status={u.emailVerifiedAt ? 'free' : 'pending'} label={u.emailVerifiedAt ? 'Verified' : 'Awaiting'} size="xs" />
+{/snippet}
+{#snippet error(message: string | undefined)}
+  {#if message}
+    <p class="text-destructive animate-rise text-sm" role="alert">
       {message}
-    </p>{/if}{/snippet}
+    </p>
+  {/if}
+{/snippet}
 <div class="space-y-6">
   <PageHeader title="People" description="Customer accounts and staff, all in one place.">
-    {#snippet actions()}<Button onclick={() => (open = true)}><UserPlus class="size-4" aria-hidden="true" /> Create customer</Button
-      >{/snippet}
+    {#snippet actions()}
+      <Button onclick={() => (open = true)}><UserPlus class="size-4" aria-hidden="true" /> Create customer</Button>
+    {/snippet}
   </PageHeader>
   <div class="space-y-3">
     <div class="flex flex-col gap-3 sm:flex-row">
@@ -165,10 +170,8 @@
   </form>
   {#snippet footer()}
     <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
-    <Button type="submit" form="create-customer" disabled={form.processing}
-      >{#if form.processing}<Loader2 class="animate-spin" aria-hidden="true" />{/if}{form.processing
-        ? 'Creating…'
-        : 'Create customer'}</Button
-    >
+    <Button type="submit" form="create-customer" disabled={form.processing}>
+      {#if form.processing}<Loader2 class="animate-spin" aria-hidden="true" />{/if}{form.processing ? 'Creating…' : 'Create customer'}
+    </Button>
   {/snippet}
 </SidePanel>

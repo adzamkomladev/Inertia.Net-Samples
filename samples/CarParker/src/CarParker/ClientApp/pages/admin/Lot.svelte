@@ -89,9 +89,9 @@
       </span>
     {/snippet}
     {#snippet actions()}
-      {#if lot.isActive}<Button href={`/lots/${lot.id}`} variant="outline" size="sm"
-          ><ExternalLink class="size-4" aria-hidden="true" /> Public page</Button
-        >{/if}
+      {#if lot.isActive}
+        <Button href={`/lots/${lot.id}`} variant="outline" size="sm"><ExternalLink class="size-4" aria-hidden="true" /> Public page</Button>
+      {/if}
       <Button size="sm" onclick={openEdit}><Pencil class="size-4" aria-hidden="true" /> Edit lot</Button>
     {/snippet}
   </PageHeader>
@@ -125,9 +125,9 @@
         <h2 id="board-title" class="font-display flex items-center gap-2 text-lg font-semibold">
           <CarFront class="size-5" aria-hidden="true" /> Spot board
         </h2>
-        <span class="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
-          ><MousePointerClick class="size-3.5" aria-hidden="true" /> Select a bay to inspect, block or clear it</span
-        >
+        <span class="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
+          <MousePointerClick class="size-3.5" aria-hidden="true" /> Select a bay to inspect, block or clear it
+        </span>
       </div>
       <SpotGrid
         {spots}
@@ -158,15 +158,18 @@
                 type="button"
                 class="hover:bg-muted grid size-11 place-items-center rounded-lg md:size-9 transition-colors"
                 aria-label="Close bay inspector"
-                onclick={() => (selectedId = null)}><X class="size-4" /></button
+                onclick={() => (selectedId = null)}
               >
+                <X class="size-4" />
+              </button>
             </div>
             <StatusBadge status={selected.state} class="mt-3" />
             {#if selected.checkpointNote || selected.lastCheckpointAt}
               <p class="bg-muted text-muted-foreground mt-4 rounded-lg p-3 text-xs leading-5">
                 <span class="text-foreground font-semibold">Last checkpoint</span>
                 {#if selected.lastCheckpointAt}
-                  · {fmtStamp(selected.lastCheckpointAt, lot.timeZoneId)}{/if}
+                  · {fmtStamp(selected.lastCheckpointAt, lot.timeZoneId)}
+                {/if}
                 {#if selected.checkpointNote}<br />{selected.checkpointNote}{/if}
               </p>
             {/if}
@@ -187,21 +190,25 @@
                 disabled={overrideForm.processing || selected.state === 'occupied' || selected.state === 'blocked'}
                 onclick={() => override('block')}
               >
-                {#if overrideForm.processing && overrideForm.action === 'block'}<Loader2
-                    class="animate-spin"
-                    aria-hidden="true"
-                  />{:else}<ShieldX class="size-4" aria-hidden="true" />{/if} Block
+                {#if overrideForm.processing && overrideForm.action === 'block'}
+                  <Loader2 class="animate-spin" aria-hidden="true" />
+                {:else}
+                  <ShieldX class="size-4" aria-hidden="true" />
+                {/if}
+                Block
               </Button>
               <Button disabled={overrideForm.processing || selected.state !== 'blocked'} onclick={() => override('clear')}>
-                {#if overrideForm.processing && overrideForm.action === 'clear'}<Loader2
-                    class="animate-spin"
-                    aria-hidden="true"
-                  />{:else}<CheckCircle2 class="size-4" aria-hidden="true" />{/if} Clear
+                {#if overrideForm.processing && overrideForm.action === 'clear'}
+                  <Loader2 class="animate-spin" aria-hidden="true" />
+                {:else}
+                  <CheckCircle2 class="size-4" aria-hidden="true" />
+                {/if}
+                Clear
               </Button>
             </div>
-            {#if selected.state === 'occupied'}<p class="text-muted-foreground mt-3 text-xs">
-                A car is on this bay; block it after the session ends.
-              </p>{/if}
+            {#if selected.state === 'occupied'}
+              <p class="text-muted-foreground mt-3 text-xs">A car is on this bay; block it after the session ends.</p>
+            {/if}
           </section>
         {/key}
       {/if}
@@ -213,7 +220,16 @@
           <Button variant="ghost" size="xs" onclick={openEdit}><Pencil aria-hidden="true" /> Edit</Button>
         </div>
         <dl class="mt-3 divide-y text-sm">
-          {#each [['Address', lot.address], ['Hours', `${hours} · ${lot.timeZoneId}`], ['Per hour', money(lot.ratePerHourCents)], ['Daily max', money(lot.dailyMaxCents)], ['Spot Cover limit', lot.insuranceCovered ? money(lot.coverageCents) : 'Off'], ['Contact', lot.contactPhone ?? '—']] as [term, value] (term)}
+          {#each
+            [
+              ['Address', lot.address],
+              ['Hours', `${hours} · ${lot.timeZoneId}`],
+              ['Per hour', money(lot.ratePerHourCents)],
+              ['Daily max', money(lot.dailyMaxCents)],
+              ['Spot Cover limit', lot.insuranceCovered ? money(lot.coverageCents) : 'Off'],
+              ['Contact', lot.contactPhone ?? '—'],
+            ] as [term, value] (term)
+          }
             <div class="flex items-baseline justify-between gap-4 py-2.5">
               <dt class="text-muted-foreground">{term}</dt>
               <dd class="text-right font-medium tabular-nums">{value}</dd>

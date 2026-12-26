@@ -17,10 +17,14 @@
     bind:value
     class="bg-card border-input placeholder:text-muted-foreground focus-visible:ring-ring h-11 w-full rounded-lg border pl-10 pr-12 outline-none focus-visible:ring-2 [&::-webkit-search-cancel-button]:appearance-none"
   />
-  {#if value}<button
+  {#if value}
+    <button
       type="button"
       aria-label="Clear search"
       onclick={() => (value = '')}
-      class="text-muted-foreground absolute right-0 top-0 grid size-11 place-items-center"><X class="size-4" /></button
-    >{/if}
+      class="text-muted-foreground absolute right-0 top-0 grid size-11 place-items-center"
+    >
+      <X class="size-4" />
+    </button>
+  {/if}
 </div>

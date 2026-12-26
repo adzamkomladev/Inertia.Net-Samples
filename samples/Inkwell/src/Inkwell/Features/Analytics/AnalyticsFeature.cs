@@ -51,6 +51,7 @@ public static class AnalyticsFeature
                         AnalyticsCache.StaleFor,
                         [AnalyticsCache.UserTag(userId)]
                     )
+                    .SendWhenCached()
                     .Parallel()
                     .Live(AnalyticsEvents.Changed(userId)),
                 ["series"] = Defer(
@@ -126,6 +127,7 @@ public static class AnalyticsFeature
                         AnalyticsCache.StaleFor,
                         [AnalyticsCache.UserTag(userId), AnalyticsCache.PostTag(id)]
                     )
+                    .SendWhenCached()
                     .Parallel()
                     .Live(AnalyticsEvents.Changed(userId)),
                 ["series"] = Defer(

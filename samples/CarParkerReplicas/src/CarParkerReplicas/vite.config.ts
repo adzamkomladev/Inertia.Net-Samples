@@ -57,5 +57,17 @@ export default defineConfig(({ command, isSsrBuild }) => ({
   ssr: { noExternal: command === 'build' ? true : undefined },
   build: isSsrBuild
     ? { outDir: 'ssr', emptyOutDir: true }
-    : { outDir: 'wwwroot/build', emptyOutDir: true, manifest: true, rolldownOptions: { input: 'ClientApp/app.ts' } },
+    : {
+        outDir: 'wwwroot/build',
+        emptyOutDir: true,
+        manifest: true,
+        rolldownOptions: {
+          input: 'ClientApp/app.ts',
+          output: {
+            codeSplitting: {
+              groups: [{ name: 'svelte', test: /[\\/]node_modules[\\/]svelte[\\/]/ }],
+            },
+          },
+        },
+      },
 }))

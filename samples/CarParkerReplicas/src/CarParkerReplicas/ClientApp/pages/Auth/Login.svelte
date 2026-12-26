@@ -47,8 +47,9 @@
       <Link
         href="/forgot-password"
         class="text-brand -my-2 inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline"
-        >Forgot password?</Link
       >
+        Forgot password?
+      </Link>
     </div>
     <Input
       id="password"

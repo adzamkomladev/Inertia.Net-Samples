@@ -126,20 +126,21 @@
 {#snippet kindCell(i: (typeof incidents)[number])}
   <span class="capitalize">{i.kind.replace(/_/g, ' ')}</span>
   <!-- Phones hide the plate and description columns, so the row carries them under the kind. -->
-  <span class="text-muted-foreground mt-0.5 block text-sm font-normal md:hidden"
-    >{#if i.plateNo}<span class="font-mono font-bold tracking-wider">{i.plateNo}</span> ·
-    {/if}{i.description.length > 90 ? `${i.description.slice(0, 90)}…` : i.description}</span
-  >
+  <span class="text-muted-foreground mt-0.5 block text-sm font-normal md:hidden">
+    {#if i.plateNo}
+      <span class="font-mono font-bold tracking-wider">{i.plateNo}</span> ·
+    {/if}{i.description.length > 90 ? `${i.description.slice(0, 90)}…` : i.description}
+  </span>
 {/snippet}
-{#snippet whenCell(i: (typeof incidents)[number])}<span class="font-mono text-xs tabular-nums"
-    >{fmtStamp(i.createdAt, i.lotTimeZoneId)}</span
-  >{/snippet}
+{#snippet whenCell(i: (typeof incidents)[number])}
+  <span class="font-mono text-xs tabular-nums">{fmtStamp(i.createdAt, i.lotTimeZoneId)}</span>
+{/snippet}
 {#snippet actionCell(i: (typeof incidents)[number])}
   {#if i.status === 'open' && !isAdmin}
     {#if resolving === i.id}
-      <span class="text-muted-foreground inline-flex min-h-11 items-center gap-1.5 px-3 text-sm" role="status"
-        ><Loader2 class="size-4 animate-spin" aria-hidden="true" />Resolving…</span
-      >
+      <span class="text-muted-foreground inline-flex min-h-11 items-center gap-1.5 px-3 text-sm" role="status">
+        <Loader2 class="size-4 animate-spin" aria-hidden="true" />Resolving…
+      </span>
     {:else}
       <ConfirmDialog
         title="Mark this incident resolved?"
@@ -159,7 +160,9 @@
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Incidents" description="Keep a clear record of what happens on your lots.">
-    {#snippet actions()}{#if !isAdmin}<Button onclick={() => (reportOpen = true)}>Report incident</Button>{/if}{/snippet}
+    {#snippet actions()}
+      {#if !isAdmin}<Button onclick={() => (reportOpen = true)}>Report incident</Button>{/if}
+    {/snippet}
   </PageHeader>
   <SearchField bind:value={q} label="Search incidents" placeholder="Search description, lot, plate or kind…" />
   <div class="flex flex-col gap-3 sm:flex-row">
@@ -265,10 +268,11 @@
         </div>
         <div>
           <Button type="submit" disabled={reportForm.processing}>
-            {#if reportForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<ScrollText
-                class="size-4"
-                aria-hidden="true"
-              />{/if}
+            {#if reportForm.processing}
+              <Loader2 class="animate-spin" aria-hidden="true" />
+            {:else}
+              <ScrollText class="size-4" aria-hidden="true" />
+            {/if}
             {reportForm.processing ? 'Reporting…' : 'File report'}
           </Button>
         </div>

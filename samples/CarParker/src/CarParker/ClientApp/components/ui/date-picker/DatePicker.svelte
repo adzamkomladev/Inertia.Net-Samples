@@ -38,9 +38,9 @@
   >
     {#snippet children({ segments })}
       {#each segments as segment, index (index)}
-        <DatePicker.Segment part={segment.part} class="focus:bg-accent rounded px-0.5 py-1 text-sm outline-none"
-          >{segment.value}</DatePicker.Segment
-        >
+        <DatePicker.Segment part={segment.part} class="focus:bg-accent rounded px-0.5 py-1 text-sm outline-none">
+          {segment.value}
+        </DatePicker.Segment>
       {/each}
       <DatePicker.Trigger
         aria-label="Open calendar"
@@ -61,24 +61,26 @@
             <DatePicker.PrevButton
               aria-label="Previous month"
               class="hover:bg-accent flex size-11 items-center justify-center rounded-md sm:size-9"
-              ><ChevronLeft class="size-4" /></DatePicker.PrevButton
             >
+              <ChevronLeft class="size-4" />
+            </DatePicker.PrevButton>
             <DatePicker.Heading class="text-sm font-semibold" />
             <DatePicker.NextButton
               aria-label="Next month"
               class="hover:bg-accent flex size-11 items-center justify-center rounded-md sm:size-9"
-              ><ChevronRight class="size-4" /></DatePicker.NextButton
             >
+              <ChevronRight class="size-4" />
+            </DatePicker.NextButton>
           </DatePicker.Header>
           {#each months as month (month.value.toString())}
             <DatePicker.Grid class="border-collapse">
-              <DatePicker.GridHead
-                ><DatePicker.GridRow>
-                  {#each weekdays as day, index (index)}<DatePicker.HeadCell
-                      class="text-muted-foreground size-10 text-xs font-normal sm:size-9">{day}</DatePicker.HeadCell
-                    >{/each}
-                </DatePicker.GridRow></DatePicker.GridHead
-              >
+              <DatePicker.GridHead>
+                <DatePicker.GridRow>
+                  {#each weekdays as day, index (index)}
+                    <DatePicker.HeadCell class="text-muted-foreground size-10 text-xs font-normal sm:size-9">{day}</DatePicker.HeadCell>
+                  {/each}
+                </DatePicker.GridRow>
+              </DatePicker.GridHead>
               <DatePicker.GridBody>
                 {#each month.weeks as week (week[0].toString())}
                   <DatePicker.GridRow>
@@ -86,8 +88,9 @@
                       <DatePicker.Cell {date} month={month.value} class="p-0">
                         <DatePicker.Day
                           class="hover:bg-accent focus-visible:ring-ring data-selected:bg-primary data-selected:text-primary-foreground data-disabled:pointer-events-none data-disabled:opacity-30 data-outside-month:opacity-30 flex size-10 items-center justify-center rounded-md text-sm outline-none sm:size-9 transition-colors focus-visible:ring-2"
-                          >{date.day}</DatePicker.Day
                         >
+                          {date.day}
+                        </DatePicker.Day>
                       </DatePicker.Cell>
                     {/each}
                   </DatePicker.GridRow>

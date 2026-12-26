@@ -47,7 +47,7 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
   const draft = form.data.isPublished === false
   const count = words(form.data.body)
   const localDraftKey = `inkwell:draft:${method}:${action}`
-  const { recovered, savedAt, clear, restore } = useLocalDraft(localDraftKey, form.data, form.isDirty)
+  const { draftRef, recovered, savedAt, clear, restore } = useLocalDraft(localDraftKey, form.data, form.isDirty)
 
   const applyRecovered = () => {
     const saved = restore()
@@ -134,7 +134,7 @@ export default function PostForm({ initial, method, action, submitLabel, cancelH
   }
 
   return (
-    <form onSubmit={submit} onKeyDown={onKeyDown} className="flex flex-col gap-7" noValidate>
+    <form ref={draftRef} onSubmit={submit} onKeyDown={onKeyDown} className="flex flex-col gap-7" noValidate>
       {recovered && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3 text-sm">
           <p role="status" className="min-w-0 flex-1">

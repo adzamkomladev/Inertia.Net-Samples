@@ -61,7 +61,7 @@ Route handler methods (in the feature route files) compose the Inertia response;
 | Method | Path | Result |
 |---|---|---|
 | GET | /admin?range=7\|30 | `admin/Index` { range, kpis: Defer group `kpis` (.Cache `admin:{days}:kpis`), needsAttention }. `attention.deliveriesToAssign` counts runs to dispatch (unassigned or failed, order not cancelled), the same definition as the Deliveries board "To dispatch" lane; `kpis.planExposure` is the unpaid installment total on active plans (card "Outstanding on plans"), distinct from Analytics "Financed" (`bnplShare`, order value placed on plans in the range) |
-| GET | /admin/analytics?days=&category= | `admin/Analytics` { range, kpis (Defer+Cache), series (Defer+Cache `admin-analytics:{days}:*`) } |
+| GET | /admin/analytics?range=7\|30\|90 | `admin/Analytics` returns `range` and any cached `kpis`. A miss defers `kpis` in its own group. The `charts` group defers `series`, `topProducts` and `categoryShare`. All four cache entries use the `sales` tag and keys of the form `sales:{metric}:{days}` |
 | GET | /admin/catalog?q=&status=&page=&perPage= | `admin/Catalog` { products: `Page` (20 per page, `data`/`currentPage`/`total`/`lastPage`, from ToPageAsync), q, status (all, active, draft, archived, low), counts, categories }. `?edit={id}` redirects to the product page; `?edit=new` opens the create sheet |
 | GET | /admin/catalog/{id} | `admin/Product` { detail (product incl. ordered images, slug, category, sold, rating, dates), categories, movements (latest 25 stock movements) } |
 | POST | /admin/catalog | create product (body includes `imageAssetIds`, first = cover) → flash + redirect to the product page; field errors otherwise |

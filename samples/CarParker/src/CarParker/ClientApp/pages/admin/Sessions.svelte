@@ -58,14 +58,17 @@
 </script>
 
 <PageTitle title="Sessions" />
-{#snippet plateCell(row: Row)}<button
+{#snippet plateCell(row: Row)}
+  <button
     class="group inline-flex min-h-11 items-center md:min-h-10 gap-1.5 rounded-full border px-3 text-left text-xs font-semibold transition hover:bg-accent"
     onclick={() => inspect(row)}
     aria-label="View session details for {row.plateNo.toUpperCase()}"
-    >{row.plateNo.toUpperCase()}<ArrowUpRight
+  >
+    {row.plateNo.toUpperCase()}<ArrowUpRight
       class="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-    /></button
-  >{/snippet}
+    />
+  </button>
+{/snippet}
 <div class="space-y-6">
   <PageHeader title="Parking sessions" description="See who is on site, review exits and resolve open sessions." />
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -81,10 +84,15 @@
   <SearchField bind:value={q} label="Search sessions" placeholder="Search by plate, lot or bay…" />
   <div class="bg-card overflow-hidden rounded-xl border">
     <div class="flex gap-2 border-b p-3" role="group" aria-label="Session status">
-      {#each [{ value: 'open', label: 'On site', count: openCount }, { value: 'exited', label: 'Exit log', count: exitedCount }] as item}
-        <Button variant={tab === item.value ? 'default' : 'ghost'} aria-pressed={tab === item.value} onclick={() => (tab = item.value)}
-          >{item.label} <span class="ml-2 opacity-70">{item.count}</span></Button
-        >
+      {#each
+        [
+          { value: 'open', label: 'On site', count: openCount },
+          { value: 'exited', label: 'Exit log', count: exitedCount },
+        ] as item
+      }
+        <Button variant={tab === item.value ? 'default' : 'ghost'} aria-pressed={tab === item.value} onclick={() => (tab = item.value)}>
+          {item.label} <span class="ml-2 opacity-70">{item.count}</span>
+        </Button>
       {/each}
     </div>
     <DataTable
@@ -100,20 +108,12 @@
         { key: 'out', header: 'Exited', cell: (s: Row) => (s.exitedAtUtc ? fmtStamp(s.exitedAtUtc, s.lotTimeZoneId) : 'Still on site') },
       ]}
     />
-    {#if tab === 'open' && (openPage > 1 || openHasMore)}<Pagination
-        href="/admin/sessions"
-        page={openPage}
-        hasMore={openHasMore}
-        pageParam="openPage"
-        params={{ q: query, exitedPage }}
-      />{/if}
-    {#if tab === 'exited' && (exitedPage > 1 || exitedHasMore)}<Pagination
-        href="/admin/sessions"
-        page={exitedPage}
-        hasMore={exitedHasMore}
-        pageParam="exitedPage"
-        params={{ q: query, openPage }}
-      />{/if}
+    {#if tab === 'open' && (openPage > 1 || openHasMore)}
+      <Pagination href="/admin/sessions" page={openPage} hasMore={openHasMore} pageParam="openPage" params={{ q: query, exitedPage }} />
+    {/if}
+    {#if tab === 'exited' && (exitedPage > 1 || exitedHasMore)}
+      <Pagination href="/admin/sessions" page={exitedPage} hasMore={exitedHasMore} pageParam="exitedPage" params={{ q: query, openPage }} />
+    {/if}
   </div>
   <p class="text-muted-foreground text-sm" role="status">
     Open a plate to view its details; use the page controls to browse the full session log.
@@ -128,17 +128,26 @@
     <div class="space-y-6">
       <StatusBadge status={selected.status} label={selected.exitedAtUtc ? 'Exited' : 'On site'} />
       <dl class="grid grid-cols-2 gap-5 text-sm">
-        {#each [{ label: 'Lot', value: selected.lotName ?? 'Unknown lot' }, { label: 'Bay', value: selected.spotLabel ?? '—' }, { label: 'Entered', value: fmtStamp(selected.enteredAtUtc, selected.lotTimeZoneId) }, { label: 'Exited', value: selected.exitedAtUtc ? fmtStamp(selected.exitedAtUtc, selected.lotTimeZoneId) : 'Still on site' }] as item}
+        {#each
+          [
+            { label: 'Lot', value: selected.lotName ?? 'Unknown lot' },
+            { label: 'Bay', value: selected.spotLabel ?? '—' },
+            { label: 'Entered', value: fmtStamp(selected.enteredAtUtc, selected.lotTimeZoneId) },
+            { label: 'Exited', value: selected.exitedAtUtc ? fmtStamp(selected.exitedAtUtc, selected.lotTimeZoneId) : 'Still on site' },
+          ] as item
+        }
           <div>
             <dt class="text-muted-foreground">{item.label}</dt>
             <dd class="mt-1 font-medium">{item.value}</dd>
           </div>
         {/each}
       </dl>
-      {#if selected.cancelReason}<div class="bg-muted rounded-lg p-4 text-sm">
+      {#if selected.cancelReason}
+        <div class="bg-muted rounded-lg p-4 text-sm">
           <p class="font-medium">Closure note</p>
           <p class="mt-2">{selected.cancelReason}</p>
-        </div>{/if}
+        </div>
+      {/if}
       {#if !selected.exitedAtUtc}
         <div class="space-y-4 border-t pt-6">
           <h2 class="font-semibold">Close this session</h2>

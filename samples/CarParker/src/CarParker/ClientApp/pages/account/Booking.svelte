@@ -151,10 +151,11 @@
       <!-- Window -->
       <section class="bg-card shadow-card rounded-xl p-5 sm:p-6">
         <h2 class="font-display flex items-center gap-2 text-base font-semibold">
-          {#if booking.windowType === 'recurring'}<CalendarClock class="size-4" aria-hidden="true" />{:else}<CalendarRange
-              class="size-4"
-              aria-hidden="true"
-            />{/if}
+          {#if booking.windowType === 'recurring'}
+            <CalendarClock class="size-4" aria-hidden="true" />
+          {:else}
+            <CalendarRange class="size-4" aria-hidden="true" />
+          {/if}
           {booking.windowType === 'recurring' ? 'Every week' : 'One visit'}
         </h2>
         <p class="font-display mt-3 text-2xl font-bold tabular-nums">{when}</p>
@@ -240,9 +241,9 @@
                   <li class="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm">
                     <span class="font-medium">{kindLabel[claim.kind] ?? claim.kind}</span>
                     <span class="text-muted-foreground text-xs tabular-nums">{fmtDateTime(claim.createdAt, tz)}</span>
-                    <span class="font-mono tabular-nums"
-                      >{money(claim.claimedCents)}{claim.payoutCents !== null ? ` → ${money(claim.payoutCents)}` : ''}</span
-                    >
+                    <span class="font-mono tabular-nums">
+                      {money(claim.claimedCents)}{claim.payoutCents !== null ? ` → ${money(claim.payoutCents)}` : ''}
+                    </span>
                     <StatusBadge status={claim.status} size="xs" />
                   </li>
                 {/each}

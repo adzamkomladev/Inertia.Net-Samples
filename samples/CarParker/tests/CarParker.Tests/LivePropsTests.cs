@@ -20,6 +20,28 @@ namespace CarParker.Tests;
 public sealed class LivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 {
     [Fact]
+    public async Task Cached_analytics_kpis_arrive_with_the_page_while_charts_stay_deferred()
+    {
+        var (admin, _) = await app.SeedUserAsync(UserRole.Admin);
+        const string url = "/admin/analytics?days=7";
+        using var first = await app.InertiaGetAsync(admin, url);
+        var cold = await first.GetInertiaPageAsync();
+        new AssertableInertia(cold).Missing("kpis").HasDeferred("kpis", "kpis");
+
+        var loaded = await cold.LoadDeferredPropsAsync(admin, "kpis");
+        new AssertableInertia(loaded).Has("kpis").Missing("series");
+
+        using var second = await app.InertiaGetAsync(admin, url);
+        var warm = await second.GetInertiaPageAsync();
+        new AssertableInertia(warm)
+            .Has("kpis")
+            .HasLive("kpis", "private:staff", "BoardChanged")
+            .HasDeferred("charts", "series");
+        Assert.False(warm.DeferredProps.ContainsKey("kpis"));
+        Assert.Equal(loaded.Prop("kpis")!.ToJsonString(), warm.Prop("kpis")!.ToJsonString());
+    }
+
+    [Fact]
     public async Task Consoles_and_badges_declare_the_channels_they_listen_on()
     {
         var (admin, adminId) = await app.SeedUserAsync(UserRole.Admin);

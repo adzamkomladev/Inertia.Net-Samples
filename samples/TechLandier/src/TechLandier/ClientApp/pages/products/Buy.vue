@@ -198,7 +198,13 @@ const submit = () => {
     </div>
 
     <p v-if="offerPercent" class="mt-4 font-medium">Your extra {{ offerPercent }}% saved-cart discount is included below.</p>
-    <Button v-else variant="outline" class="mt-4" :disabled="cart.processing" @click="cart.transform(() => ({ productId: product.id, qty: form.qty })).post('/cart', { preserveScroll: true })">
+    <Button
+      v-else
+      variant="outline"
+      class="mt-4"
+      :disabled="cart.processing"
+      @click="cart.transform(() => ({ productId: product.id, qty: form.qty })).post('/cart', { preserveScroll: true })"
+    >
       {{ cart.processing ? 'Saving…' : 'Save checkout for later' }}
     </Button>
 
@@ -418,7 +424,8 @@ const submit = () => {
                 <span class="text-muted-foreground"> including a {{ money(planFee) }} plan fee</span>
                 <span class="mt-1 block"
                   >First payment {{ money(perInstallment) }} on {{ fmtDate(schedule[0]!.due, true) }}, then every
-                  {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}. Final payment: {{ money(schedule[schedule.length - 1]!.amount) }}.</span
+                  {{ PLAN_INTERVAL_DAYS }} days until {{ fmtDate(schedule[schedule.length - 1]!.due, true) }}. Final payment:
+                  {{ money(schedule[schedule.length - 1]!.amount) }}.</span
                 >
               </dd>
             </div>

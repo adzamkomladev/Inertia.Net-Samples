@@ -45,7 +45,9 @@
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Lots & spots" description="Manage availability, pricing and the places people park.">
-    {#snippet actions()}<Button onclick={() => (open = true)}><Plus class="size-4" />Create lot</Button>{/snippet}
+    {#snippet actions()}
+      <Button onclick={() => (open = true)}><Plus class="size-4" />Create lot</Button>
+    {/snippet}
   </PageHeader>
   <div class="bg-card flex flex-col gap-3 rounded-xl border p-4 sm:flex-row">
     <SearchField bind:value={q} label="Search lots" placeholder="Search lots, areas or addresses…" />
@@ -69,9 +71,11 @@
         {#if !lot.isActive || !lot.insuranceCovered}
           <span class="pointer-events-none absolute right-4 bottom-4 flex items-center gap-1.5">
             {#if !lot.isActive}<StatusBadge status="blocked" label="Closed" size="xs" />{/if}
-            {#if !lot.insuranceCovered}<span class="bg-muted rounded-full p-1" title="Spot Cover disabled"
-                ><ShieldOff class="text-muted-foreground size-3.5" aria-hidden="true" /></span
-              >{/if}
+            {#if !lot.insuranceCovered}
+              <span class="bg-muted rounded-full p-1" title="Spot Cover disabled">
+                <ShieldOff class="text-muted-foreground size-3.5" aria-hidden="true" />
+              </span>
+            {/if}
           </span>
         {/if}
       </div>

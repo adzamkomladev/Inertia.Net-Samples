@@ -94,17 +94,23 @@
           <button
             type="submit"
             class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 shrink-0 transition-transform active:scale-[0.98] [&:hover_svg]:translate-x-0.5 [&_svg]:transition-transform items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold"
-            >Find parking <ArrowRight class="size-4" aria-hidden="true" /></button
           >
+            Find parking <ArrowRight class="size-4" aria-hidden="true" />
+          </button>
         </div>
       </form>
-      {#if areas.length}<div class="text-muted-foreground mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-          <span>Explore</span>{#each areas as area}<Link
+      {#if areas.length}
+        <div class="text-muted-foreground mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <span>Explore</span>{#each areas as area}
+            <Link
               href={`/lots?q=${encodeURIComponent(area)}`}
               class="text-foreground hover:text-primary inline-flex min-h-11 items-center gap-1 font-medium md:min-h-9"
-              >{area}<ArrowUpRight class="size-3" aria-hidden="true" /></Link
-            >{/each}
-        </div>{/if}
+            >
+              {area}<ArrowUpRight class="size-3" aria-hidden="true" />
+            </Link>
+          {/each}
+        </div>
+      {/if}
     </div>
     <div class="parking-preview relative rounded-[2rem] bg-gate p-5 text-gate-foreground sm:p-8">
       <div class="flex items-center justify-between gap-3">
@@ -116,26 +122,31 @@
           <span>Level 01 / Section A</span><span>Entry →</span>
         </div>
         <div class="grid grid-cols-4 gap-2 sm:gap-3">
-          {#each [1, 2, 3, 4] as bay}<div
+          {#each [1, 2, 3, 4] as bay}
+            <div
               class={`relative grid h-20 place-items-center rounded-lg border-2 ${bay === 3 ? 'reserved border-gate-accent bg-gate-accent/15 text-gate-foreground' : 'border-white/15 text-gate-foreground/50'}`}
             >
-              <span class="font-mono text-xl">A–0{bay}</span>{#if bay === 3}<span
-                  class="absolute -top-2.5 rounded-full bg-gate-accent px-2 text-[10px] font-bold tracking-wide text-gate uppercase"
-                  >Yours</span
-                >{/if}
-            </div>{/each}
+              <span class="font-mono text-xl">A–0{bay}</span>{#if bay === 3}
+                <span class="absolute -top-2.5 rounded-full bg-gate-accent px-2 text-[10px] font-bold tracking-wide text-gate uppercase">
+                  Yours
+                </span>
+              {/if}
+            </div>
+          {/each}
         </div>
         <div class="relative my-5 flex items-center gap-3 overflow-hidden">
           <div class="flex-1 border-t border-dashed border-white/20"></div>
-          <span class="animate-drive inline-flex items-center gap-2"
-            ><CarFront class="size-7 text-cta" /><ArrowRight class="size-4 text-gate-foreground/65" /></span
-          >
+          <span class="animate-drive inline-flex items-center gap-2">
+            <CarFront class="size-7 text-cta" /><ArrowRight class="size-4 text-gate-foreground/65" />
+          </span>
           <div class="flex-1 border-t border-dashed border-white/20"></div>
         </div>
         <div class="grid grid-cols-4 gap-2 sm:gap-3">
-          {#each [5, 6, 7, 8] as bay}<div class="grid h-20 place-items-center rounded-lg border-2 border-white/15 text-gate-foreground/50">
+          {#each [5, 6, 7, 8] as bay}
+            <div class="grid h-20 place-items-center rounded-lg border-2 border-white/15 text-gate-foreground/50">
               <span class="font-mono text-xl">A–0{bay}</span>
-            </div>{/each}
+            </div>
+          {/each}
         </div>
       </div>
       {#if featured}
@@ -151,21 +162,23 @@
           </div>
           <div class="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-gate/10 pt-4">
             <p class="text-sm">
-              <strong class="text-spot-free-foreground">{featured.free} bays free</strong><span class="ml-2 text-gate/60"
-                >{featured.area}</span
-              >
+              <strong class="text-spot-free-foreground">{featured.free} bays free</strong><span class="ml-2 text-gate/60">
+                {featured.area}
+              </span>
             </p>
             <p class="text-lg font-semibold">
               {money(featured.ratePerHourCents)}<span class="ml-1 text-xs font-normal text-gate/60">/ hour</span>
             </p>
           </div>
         </Link>
-      {:else}<div class="rounded-2xl border border-white/15 p-5">
+      {:else}
+        <div class="rounded-2xl border border-white/15 p-5">
           <p class="font-semibold">A clearer way to park.</p>
           <p class="mt-2 text-sm leading-6 text-gate-foreground/65">
             Choose a location, a bay and your hours. We'll show live availability when lots open.
           </p>
-        </div>{/if}
+        </div>
+      {/if}
       <p class="mt-5 text-center text-xs text-gate-foreground/65">Illustrative bay layout. Open a lot to see its live floor plan.</p>
     </div>
   </div>
@@ -184,15 +197,21 @@
 {/if}
 <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6" aria-label="Parking made simple">
   <div class="grid gap-5 border-b pb-10 sm:grid-cols-3">
-    {#each [{ icon: MapPin, title: 'A bay, not a guess', body: 'Pick your space on the live lot map.' }, { icon: Clock, title: 'Your hours. Your routine.', body: 'One visit or the same time every week.' }, { icon: ShieldCheck, title: 'A little extra peace of mind', body: 'Add optional Spot Cover at checkout.' }] as benefit}<div
-        class="flex gap-3"
-      >
+    {#each
+      [
+        { icon: MapPin, title: 'A bay, not a guess', body: 'Pick your space on the live lot map.' },
+        { icon: Clock, title: 'Your hours. Your routine.', body: 'One visit or the same time every week.' },
+        { icon: ShieldCheck, title: 'A little extra peace of mind', body: 'Add optional Spot Cover at checkout.' },
+      ] as benefit
+    }
+      <div class="flex gap-3">
         <benefit.icon class="text-primary mt-1 size-5 shrink-0" />
         <div>
           <h2 class="text-sm font-semibold">{benefit.title}</h2>
           <p class="text-muted-foreground mt-1 text-sm leading-6">{benefit.body}</p>
         </div>
-      </div>{/each}
+      </div>
+    {/each}
   </div>
 </section>
 <section class="mx-auto max-w-6xl px-4 pt-4 sm:px-6" aria-labelledby="lots-title">
@@ -201,32 +220,35 @@
       <h2 id="lots-title" class="text-3xl font-semibold tracking-tight">Good places to leave your car.</h2>
       <p class="text-muted-foreground mt-2">Live availability. Clear hourly prices. A space that works for you.</p>
     </div>
-    <Link href="/lots" class="text-primary inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
-      >Explore all lots <ArrowRight class="size-4" /></Link
-    >
+    <Link href="/lots" class="text-primary inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline">
+      Explore all lots <ArrowRight class="size-4" />
+    </Link>
   </div>
-  {#if lots.length}<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {#if lots.length}
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each lots.slice(0, 6) as lot (lot.id)}<LotCard {lot} />{/each}
-    </div>{:else}<EmptyState
-      icon={CarFront}
-      title="No lots are open yet"
-      description="Lots appear here as soon as they open for bookings."
-    />{/if}
+    </div>
+  {:else}
+    <EmptyState icon={CarFront} title="No lots are open yet" description="Lots appear here as soon as they open for bookings." />
+  {/if}
 </section>
 <section class="mx-auto max-w-6xl px-4 pt-20 sm:px-6" aria-labelledby="how-title">
   <div class="bg-card rounded-[2rem] border p-6 sm:p-10">
     <h2 id="how-title" class="text-3xl font-semibold tracking-tight">Three steps. Then you're on your way.</h2>
     <ol class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {#each steps as step, i}<li class="group bg-muted/50 hover:bg-muted rounded-2xl p-5 transition-colors">
+      {#each steps as step, i}
+        <li class="group bg-muted/50 hover:bg-muted rounded-2xl p-5 transition-colors">
           <div class="flex items-center justify-between">
             <span
               class="bg-primary/10 text-primary grid size-11 place-items-center rounded-xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
-              ><step.icon class="size-5" aria-hidden="true" /></span
-            ><span class="text-primary/70 text-4xl font-semibold tracking-tight tabular-nums" aria-hidden="true">0{i + 1}</span>
+            >
+              <step.icon class="size-5" aria-hidden="true" />
+            </span><span class="text-primary/70 text-4xl font-semibold tracking-tight tabular-nums" aria-hidden="true">0{i + 1}</span>
           </div>
           <h3 class="mt-5 font-semibold">{step.title}</h3>
           <p class="text-muted-foreground mt-2 text-sm leading-7">{step.body}</p>
-        </li>{/each}
+        </li>
+      {/each}
     </ol>
     <div class="mt-10 flex flex-col items-start justify-between gap-5 border-t pt-6 sm:flex-row sm:items-center">
       <p class="text-muted-foreground max-w-xl text-sm leading-6">
@@ -236,8 +258,9 @@
       <Link
         href="/lots"
         class="bg-primary text-primary-foreground inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-5 text-sm font-semibold"
-        >Find my space <ArrowRight class="size-4" /></Link
       >
+        Find my space <ArrowRight class="size-4" />
+      </Link>
     </div>
   </div>
 </section>

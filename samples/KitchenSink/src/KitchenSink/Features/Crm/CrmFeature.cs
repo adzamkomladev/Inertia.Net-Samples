@@ -12,7 +12,7 @@ public static class CrmFeature
 
         group.MapGet(
             "/dashboard",
-            (CrmService service, AppDb db, CancellationToken cancellationToken) =>
+            (CrmService service, AppDb db) =>
                 Inertia.Net.Inertia.Render(
                     "Crm/Dashboard",
                     new InertiaProps
@@ -29,9 +29,9 @@ public static class CrmFeature
                                 ct
                             )
                         ),
-                        ["recentActivity"] = Inertia.Net.Inertia.Prop(async ct =>
-                            await service.RecentNotesAsync(10, ct)
-                        ),
+                        ["recentActivity"] = Inertia
+                            .Net.Inertia.Prop(async ct => await service.RecentNotesAsync(10, ct))
+                            .SendChangedRows(),
                     }
                 )
         );

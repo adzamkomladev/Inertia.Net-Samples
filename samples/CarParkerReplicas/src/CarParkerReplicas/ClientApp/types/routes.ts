@@ -6,7 +6,7 @@ export const routeConfig = { base: '' }
 
 export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'query'
 export type RouteDefinition<M extends Method = Method> = { url: string; method: M; component?: string }
-type QueryScalar = string | number | boolean
+type QueryScalar = string | number | bigint | boolean
 export type RouteOptions = { query?: Record<string, QueryScalar | QueryScalar[] | null | undefined> }
 type Part = string | [name: string, optional: boolean, fallback: string | null, catchAll: boolean]
 
@@ -972,6 +972,81 @@ export interface RouteBodies {
   'password.update': ResetPasswordInput
   'register.store': RegisterInput
   'uploads.presign': PresignInput
+}
+
+export interface RouteBodiesByMethod {
+  'account.alerts.read': {
+    post: string[]
+  }
+  'account.bookings.pay': {
+    post: PayInput
+  }
+  'account.bookings.store': {
+    post: BookingInput
+  }
+  'account.insurance.claims.store': {
+    post: ClaimInput
+  }
+  'account.preferences.update': {
+    put: PreferencesInput
+  }
+  'account.profile.update': {
+    put: ProfileInput
+  }
+  'account.vehicles.update': {
+    put: VehiclesInput
+  }
+  'admin.claims.approve': {
+    post: ClaimDecisionInput
+  }
+  'admin.claims.reject': {
+    post: ClaimDecisionInput
+  }
+  'admin.lots.spots.override': {
+    post: SpotOverrideInput
+  }
+  'admin.lots.store': {
+    post: LotInput
+  }
+  'admin.lots.update': {
+    put: LotInput
+  }
+  'admin.refunds.approve': {
+    post: RefundDecisionInput
+  }
+  'admin.refunds.reject': {
+    post: RefundDecisionInput
+  }
+  'admin.team.store': {
+    post: TeamInput
+  }
+  'admin.users.store': {
+    post: TeamInput
+  }
+  'guard.check-in': {
+    post: CheckInOutInput
+  }
+  'guard.check-out': {
+    post: CheckInOutInput
+  }
+  'guard.incidents.store': {
+    post: IncidentInput
+  }
+  'login.store': {
+    post: LoginInput
+  }
+  'password.email': {
+    post: ForgotPasswordInput
+  }
+  'password.update': {
+    post: ResetPasswordInput
+  }
+  'register.store': {
+    post: RegisterInput
+  }
+  'uploads.presign': {
+    post: PresignInput
+  }
 }
 
 export interface PayInput {

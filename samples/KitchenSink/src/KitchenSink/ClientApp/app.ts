@@ -1,10 +1,14 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import './app.css';
 import { initializeTheme } from './composables/useAppearance';
+import { setupInertiaProps } from './lib/inertia-props';
 import { installLinkPrefetch } from './lib/link-prefetch';
 import { live } from './lib/live';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Inertia Kitchen Sink';
+
+// Reuse the dashboard's early counts and restore held props before Vue sees the page.
+setupInertiaProps({ reuseEarly: true });
 
 // In-app links load their data and page chunk in the background before the click (lib/link-prefetch.ts).
 installLinkPrefetch();

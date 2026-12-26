@@ -52,7 +52,9 @@
     <div class="space-y-6">
       <div class="space-y-2"><Skeleton class="h-8 w-48" /><Skeleton class="h-4 w-72 max-w-full" /></div>
       <div class="bg-card shadow-card divide-y rounded-xl">
-        {#each Array(6) as _, i (i)}<div class="space-y-2 p-4"><Skeleton class="h-4 w-1/3" /><Skeleton class="h-3 w-2/3" /></div>{/each}
+        {#each Array(6) as _, i (i)}
+          <div class="space-y-2 p-4"><Skeleton class="h-4 w-1/3" /><Skeleton class="h-3 w-2/3" /></div>
+        {/each}
       </div>
     </div>
   {/if}

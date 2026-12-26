@@ -105,8 +105,9 @@
 <a
   href="#main"
   class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-  >Skip to content</a
 >
+  Skip to content
+</a>
 
 <div class="bg-background flex min-h-screen flex-col">
   <header class="bg-card pt-safe sticky top-0 z-40 shadow-card">
@@ -122,8 +123,10 @@
             class={cn(
               'rounded-lg px-3 py-2 text-base font-medium transition-colors',
               isActive(item.href) ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground',
-            )}>{item.label}</Link
+            )}
           >
+            {item.label}
+          </Link>
         {/each}
       </nav>
 
@@ -217,8 +220,10 @@
           class={cn(
             'flex min-h-11 items-center rounded-lg px-3 text-base',
             isActive(item.href) ? 'bg-accent text-foreground font-semibold' : 'text-muted-foreground',
-          )}>{item.label}</Link
+          )}
         >
+          {item.label}
+        </Link>
       {/each}
       {#if user}
         <p class="text-muted-foreground mt-3 px-3 text-xs font-semibold tracking-wider uppercase">Your account</p>
@@ -227,9 +232,9 @@
         {/each}
       {/if}
       {#if staffConsole}
-        <Link href={staffConsole.href} class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold"
-          ><LayoutDashboard class="size-4" aria-hidden="true" /> {staffConsole.label}</Link
-        >
+        <Link href={staffConsole.href} class="flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold">
+          <LayoutDashboard class="size-4" aria-hidden="true" /> {staffConsole.label}
+        </Link>
       {/if}
     </nav>
     <div class="flex items-center justify-between gap-3 border-t pt-4">
@@ -241,8 +246,9 @@
         type="button"
         onclick={logout}
         class="hover:bg-accent text-destructive flex min-h-11 items-center gap-2 rounded-lg px-3 text-base font-medium"
-        ><LogOut class="size-4" aria-hidden="true" /> Log out</button
       >
+        <LogOut class="size-4" aria-hidden="true" /> Log out
+      </button>
     {:else}
       <div class="grid grid-cols-2 gap-2">
         <Button href="/login" variant="outline" size="lg">Log in</Button>

@@ -168,22 +168,6 @@ public static class InertiaForms
     public static IResult BackWithErrors(HttpContext context, Dictionary<string, string> errors) =>
         Inertia.Net.Inertia.Back().WithErrors(errors, Bag(context.Request));
 
-    public static Dictionary<string, string[]> Required(
-        params (string Field, string? Value)[] fields
-    )
-    {
-        var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
-        foreach (var (field, value) in fields)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                errors[field] = [$"The {field.Replace('_', ' ')} field is required."];
-            }
-        }
-
-        return errors;
-    }
-
     public static Dictionary<string, string[]> ValidateContact(ContactInput input)
     {
         var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);

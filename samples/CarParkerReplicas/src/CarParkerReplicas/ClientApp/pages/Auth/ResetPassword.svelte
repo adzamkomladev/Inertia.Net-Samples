@@ -59,9 +59,11 @@
       aria-invalid={!!form.errors.passwordConfirmation}
       aria-describedby={form.errors.passwordConfirmation ? 'confirmation-error' : undefined}
     />
-    {#if form.errors.passwordConfirmation}<p id="confirmation-error" role="alert" class="text-destructive text-sm">
+    {#if form.errors.passwordConfirmation}
+      <p id="confirmation-error" role="alert" class="text-destructive text-sm">
         {form.errors.passwordConfirmation}
-      </p>{/if}
+      </p>
+    {/if}
   </div>
   {#if form.errors.token}<p role="alert" class="text-destructive text-sm">{form.errors.token}</p>{/if}
   <Button type="submit" size="lg" class="w-full" disabled={form.processing}>

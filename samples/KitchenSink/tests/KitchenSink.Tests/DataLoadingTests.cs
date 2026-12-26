@@ -7,6 +7,19 @@ namespace KitchenSink.Tests;
 public sealed class DataLoadingTests(AppFactory app) : AppTest(app)
 {
     [Fact]
+    public async Task Partial_reloads_omit_unchanged_users_but_send_updated_stats()
+    {
+        var page = await PageAsync("/features/data-loading/partial-reloads");
+        var (_, held) = await page.ReloadHeldAsync(Client, "users", "stats");
+        await App.SeedContactAsync();
+        var (wire, restored) = await held.ReloadHeldAsync(Client, "users", "stats");
+
+        new AssertableInertia(wire).Missing("users").Where("stats.total", 1);
+        new AssertableInertia(restored).Has("users", 3).Where("users.0.name", "Alice");
+        await page.ReloadOnlyAsync(Client, "users", "stats");
+    }
+
+    [Fact]
     public async Task Merge_props_append_prepend_and_reset()
     {
         var page = await PageAsync("/features/data-loading/prop-merging");

@@ -93,9 +93,20 @@ public class AnalyticsTests(BlogFactory f) : IClassFixture<BlogFactory>
         var warm = await first.LoadDeferredPropsAsync(c.Http);
         new AssertableInertia(warm).Where("summary.posts", 1);
 
+        var revisit = await (await c.GetAsync("/analytics")).GetInertiaPageAsync();
+        new AssertableInertia(revisit).Where("summary.posts", 1).HasDeferred("charts", "series");
+        Assert.False(revisit.DeferredProps.ContainsKey("summary"));
+
+        var (other, _) = await VerifiedAsync();
+        using var otherPage = await other.GetAsync("/analytics");
+        await otherPage.AssertInertiaAsync(p =>
+            p.Missing("summary").HasDeferred("summary", "summary")
+        );
+
         await c.CreatePostAsync("Second", "body");
 
         var second = await (await c.GetAsync("/analytics")).GetInertiaPageAsync();
+        new AssertableInertia(second).Missing("summary").HasDeferred("summary", "summary");
         var refreshed = await second.LoadDeferredPropsAsync(c.Http);
         new AssertableInertia(refreshed).Where("summary.posts", 2);
     }

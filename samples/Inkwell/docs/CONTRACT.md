@@ -18,6 +18,13 @@ names and `data` wrappers.
   `{ data, nextCursor, hasMore }`.
 - A malformed or foreign cursor loads the first page (Debug-logged, values not exposed).
 
+## Analytics
+
+`/analytics` and `/posts/{id}/analytics` include a cached `summary` in the initial response.
+On a miss it loads in the `summary` group. The `charts` group always loads separately and includes
+`series` on both pages plus `topPosts` on the overview. Cache keys distinguish the author, post
+where applicable, range and window start. Post writes invalidate the author's cached results.
+
 ## Runwick operations
 
 | Method | Path | Auth | Result |

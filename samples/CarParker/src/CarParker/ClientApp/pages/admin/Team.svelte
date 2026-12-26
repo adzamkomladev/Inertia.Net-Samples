@@ -59,7 +59,9 @@
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Team" description="Give the right people access to your parking operations.">
-    {#snippet actions()}<Button onclick={() => (open = true)}><UserPlus class="size-4" aria-hidden="true" /> Add member</Button>{/snippet}
+    {#snippet actions()}
+      <Button onclick={() => (open = true)}><UserPlus class="size-4" aria-hidden="true" /> Add member</Button>
+    {/snippet}
   </PageHeader>
 
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -74,7 +76,7 @@
   {#if filtered.length}
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {#each filtered as member (member.id)}
-        {@const self = member.id === page.props.auth.user?.id}
+        {const self = $derived(member.id === page.props.auth.user?.id)}
         <li
           class={cn(
             'bg-card shadow-card animate-rise flex min-w-0 flex-col gap-4 rounded-xl p-5 ring-1 ring-foreground/5 transition-opacity',
@@ -112,10 +114,12 @@
                 triggerClass="text-muted-foreground hover:text-destructive hover:bg-destructive/10 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold md:min-h-8 md:text-xs transition-colors"
               >
                 {#snippet trigger()}
-                  {#if removing === member.id}<Loader2 class="size-3.5 animate-spin" aria-hidden="true" />{:else}<UserRoundX
-                      class="size-3.5"
-                      aria-hidden="true"
-                    />{/if} Remove access
+                  {#if removing === member.id}
+                    <Loader2 class="size-3.5 animate-spin" aria-hidden="true" />
+                  {:else}
+                    <UserRoundX class="size-3.5" aria-hidden="true" />
+                  {/if}
+                  Remove access
                 {/snippet}
               </ConfirmDialog>
             {/if}

@@ -654,7 +654,7 @@ public sealed class BookingsService(
         // zero-amount refunds leave the charge as it is.
         var refundOf = refunds
             .Where(rf =>
-                rf.Rule != "policy_payout"
+                rf.Rule != RefundRules.PolicyPayout
                 && rf.AmountCents > 0
                 && rf.Status != RefundStatus.Rejected
             )

@@ -2,7 +2,7 @@
 
 A .NET 10 port of [inertiajs/demo-v3](https://github.com/inertiajs/demo-v3), the Inertia.js v3 kitchen-sink demo:
 a mini CRM and a feature showcase with the same Vue 3 + TypeScript, Tailwind CSS 4 and shadcn-vue UI.
-Built with Inertia.Net 1.14.3, ASP.NET Core Minimal APIs and SQLite.
+Built with Inertia.Net 1.14.6, ASP.NET Core Minimal APIs and SQLite.
 
 ## What is inside
 
@@ -21,11 +21,15 @@ Built with Inertia.Net 1.14.3, ASP.NET Core Minimal APIs and SQLite.
 - **Authentication**: the shared demo login, cookie auth with Inertia redirects, session-backed flash/errors
   and a login throttle.
 
-## How it uses Inertia.Net 1.14.3
+## How it uses Inertia.Net 1.14.6
 
 | Feature | Where |
 |---|---|
 | `Defer` and groups | Dashboard stats, contact notes, deferred props demo, query visit matches |
+| `FetchDeferredPropsEarly` + `AllowEarlyFetch` | On a full dashboard visit, the browser starts fetching counts while the app loads. The client reuses that request |
+| `.SkipUnchanged()` | Choose **only: users** twice in Partial Reloads and inspect the second response in the Network panel |
+| `.SendChangedRows()` | Dashboard polls reuse unchanged recent activity rows |
+| `AnswerReloadsFromOldVersions` | Background reloads on the same component keep working across a deployment. The next full visit picks up the new assets |
 | `Optional` + `WhenVisible` | Optional props, when-visible sections, lazy query results |
 | `Merge` / `Prepend` / `MatchOn` | Prop merging demo |
 | `Scroll` + infinite-scroll metadata | Contacts, organization members, infinite-scroll demo, cursor pagination |
@@ -34,7 +38,7 @@ Built with Inertia.Net 1.14.3, ASP.NET Core Minimal APIs and SQLite.
 | `BroadcastPropsAsync` | Reaction counts published with the page's own loader |
 | `Timeout()` + `Rescue()` + `Parallel()` | Timeouts demo |
 | `Cache()` + `IInertiaCache` | Server cache demo |
-| `PreserveBigIntegers(bool)` | Big integers demo, overridden per response |
+| `PreserveBigIntegers(bool)` | Enabled only on the Big Integers demo when preservation is selected |
 | `Vite.PageModule` / `StartDevServer` | Current-page preload and one-command development |
 | `Props.CacheMaxBytes` / `Pagination.MaxPage` | Bounded caches and numbered pages |
 | `VersionResolver` | Simulated deployment on the location-event page |
@@ -79,9 +83,10 @@ bun run --cwd src/KitchenSink build
 
 ### Browser tests
 
-The Playwright suite starts the real app on a free port and drives Chromium. It is opt-in:
+The opt-in Playwright suite starts the app on a free port and drives Chromium against the built client.
 
 ```sh
+bun run --cwd src/KitchenSink build
 dotnet build tests/KitchenSink.BrowserTests
 pwsh tests/KitchenSink.BrowserTests/bin/Debug/net10.0/playwright.ps1 install chromium
 

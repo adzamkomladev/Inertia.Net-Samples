@@ -23,11 +23,7 @@ public static class LivePropsFeature
         return endpoints;
     }
 
-    static async Task<IResult> Show(
-        HttpContext context,
-        AppDb db,
-        CancellationToken cancellationToken
-    )
+    static IResult Show(HttpContext context, AppDb db)
     {
         var visitor = Visitor(context);
 

@@ -9,6 +9,28 @@ namespace TechLandier.Tests;
 public sealed class LazyLivePropsTests(AppFactory app) : IClassFixture<AppFactory>
 {
     [Fact]
+    public async Task Cached_analytics_kpis_arrive_with_the_page_while_charts_stay_deferred()
+    {
+        var (admin, _) = await app.AdminAsync("warm-kpis@example.test");
+        const string url = "/admin/analytics?range=7";
+        using var first = await app.InertiaGetAsync(admin, url);
+        var cold = await first.GetInertiaPageAsync();
+        new AssertableInertia(cold).Missing("kpis").HasDeferred("kpis", "kpis");
+
+        var loaded = await cold.LoadDeferredPropsAsync(admin, "kpis");
+        new AssertableInertia(loaded).Has("kpis").Missing("series");
+
+        using var second = await app.InertiaGetAsync(admin, url);
+        var warm = await second.GetInertiaPageAsync();
+        new AssertableInertia(warm)
+            .Has("kpis")
+            .HasLive("kpis", "private:admins", "AdminPulse")
+            .HasDeferred("charts", "series");
+        Assert.False(warm.DeferredProps.ContainsKey("kpis"));
+        Assert.Equal(loaded.Prop("kpis")!.ToJsonString(), warm.Prop("kpis")!.ToJsonString());
+    }
+
+    [Fact]
     public async Task Admin_analytics_declares_the_admin_pulse_channel()
     {
         var (admin, _) = await app.AdminAsync("live-meta@example.test");

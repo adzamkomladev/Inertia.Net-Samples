@@ -57,18 +57,26 @@ public sealed class BrowserAppFixture : IAsyncLifetime
                 return;
             }
 
+            var appRoot = Path.Combine(root, "src", "KitchenSink");
+            if (!File.Exists(Path.Combine(appRoot, "wwwroot/build/.vite/manifest.json")))
+            {
+                UnavailableReason = "Run bun run --cwd src/KitchenSink build before browser tests.";
+                return;
+            }
+
             var port = FreePort();
             BaseUrl = $"http://127.0.0.1:{port}";
             Directory.CreateDirectory(_dataDir);
 
             var start = new ProcessStartInfo("dotnet", $"\"{appDll}\" --urls {BaseUrl}")
             {
-                WorkingDirectory = Path.Combine(root, "src", "KitchenSink"),
+                WorkingDirectory = appRoot,
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
             };
-            start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+            // Use the built client even when a developer has a Vite hot file in wwwroot.
+            start.Environment["DOTNET_ENVIRONMENT"] = "Testing";
             start.Environment["App__DataDir"] = _dataDir;
             start.Environment["DATABASE_PATH"] = Path.Combine(_dataDir, "browser.db");
             start.Environment["Demo__GlobalRateLimit"] = "false";

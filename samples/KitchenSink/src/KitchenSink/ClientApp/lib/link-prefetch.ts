@@ -80,7 +80,8 @@ export function installLinkPrefetch() {
     // A page's code is warmed for every prefetch, including the Link components' own hover/mount prefetches.
     router.on('prefetched', (event) => {
         try {
-            const { component } = JSON.parse(event.detail.response.data) as { component?: string };
+            const { data } = event.detail.response;
+            const { component } = typeof data === 'string' ? JSON.parse(data) : data;
             if (component) preloadPage(component);
         } catch {
             // A prefetch that was not Inertia JSON has no component to warm.

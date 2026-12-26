@@ -35,9 +35,9 @@
           <tr class="hover:bg-accent/40 border-b transition-colors last:border-b-0">
             <td class="px-4 py-2.5 font-mono text-xs tabular-nums">{occurrence.index + 1}</td>
             <td class="px-4 py-2.5">{fmtDay(occurrence.startAtUtc, timeZone)}</td>
-            <td class="px-4 py-2.5 text-sm tabular-nums"
-              >{fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}</td
-            >
+            <td class="px-4 py-2.5 text-sm tabular-nums">
+              {fmtTime(occurrence.startAtUtc, timeZone)}–{fmtTime(occurrence.endAtUtc, timeZone)}
+            </td>
             <td class="px-4 py-2.5 text-right"><StatusBadge status={occurrence.status} size="xs" /></td>
           </tr>
         {/each}

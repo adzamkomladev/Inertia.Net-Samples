@@ -60,11 +60,14 @@
       </p>
       <p class="text-muted-foreground mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
         <span class="inline-flex items-center gap-1.5"><MapPin class="size-4" aria-hidden="true" /> {lot.address}</span>
-        {#if lot.contactPhone}<a
+        {#if lot.contactPhone}
+          <a
             href={`tel:${lot.contactPhone.replace(/[^0-9+]/g, '')}`}
             class="hover:text-foreground inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline md:min-h-0"
-            ><Phone class="size-4" aria-hidden="true" /> {lot.contactPhone}</a
-          >{/if}
+          >
+            <Phone class="size-4" aria-hidden="true" /> {lot.contactPhone}
+          </a>
+        {/if}
       </p>
     </div>
     <div class="bg-card shadow-card rounded-xl p-4">
@@ -114,9 +117,9 @@
                 <li class="flex min-w-0 flex-col gap-1 border-b py-2">
                   <span class="flex items-baseline justify-between gap-2 text-sm">
                     <span class="truncate font-medium">{dayLabel(day.date, index)}</span>
-                    <span class="shrink-0 tabular-nums"
-                      ><span class="font-semibold">{day.free}</span><span class="text-muted-foreground"> free</span></span
-                    >
+                    <span class="shrink-0 tabular-nums">
+                      <span class="font-semibold">{day.free}</span><span class="text-muted-foreground">free</span>
+                    </span>
                   </span>
                   <span class="bg-muted block h-1.5 overflow-hidden rounded-full" aria-hidden="true">
                     <span
@@ -136,10 +139,11 @@
       <section class="bg-card shadow-card rounded-xl p-5" aria-labelledby="price-title">
         <h2 id="price-title" class="text-xl font-bold">Pricing</h2>
         <p class="font-display mt-3 text-4xl font-bold tabular-nums">
-          {money(tariff.ratePerHourCents)}<span class="text-muted-foreground text-base font-medium"> / hour</span>
+          {money(tariff.ratePerHourCents)}<span class="text-muted-foreground text-base font-medium">/ hour</span>
         </p>
         <p class="text-muted-foreground mt-2 text-sm leading-6">
-          Charged per started hour. You never pay more than <strong class="text-foreground">{money(tariff.dailyMaxCents)}</strong> in any 24 hours.
+          Charged per started hour. You never pay more than <strong class="text-foreground">{money(tariff.dailyMaxCents)}</strong> in any 24
+          hours.
         </p>
         <Button href={bookHref} prefetch="hover" cacheFor="30s" size="lg" class="mt-4 w-full" disabled={!freeSpots}>
           {freeSpots ? 'Book a bay' : 'Lot is full'}
@@ -171,14 +175,14 @@
   <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
     <div class="min-w-0 flex-1" aria-live="polite">
       <p class="font-display text-2xl leading-none font-bold tabular-nums">
-        {money(tariff.ratePerHourCents)}<span class="text-muted-foreground text-sm font-medium"> / hour</span>
+        {money(tariff.ratePerHourCents)}<span class="text-muted-foreground text-sm font-medium">/ hour</span>
       </p>
       <p class="text-muted-foreground mt-1 truncate text-xs">
         {freeSpots ? `${freeSpots} of ${lot.spots} bays free now · max ${money(tariff.dailyMaxCents)}/day` : 'Every bay is taken right now'}
       </p>
     </div>
-    <Button href={bookHref} prefetch="hover" cacheFor="30s" size="lg" class="min-h-12" disabled={!freeSpots}
-      >{freeSpots ? 'Book a bay' : 'Lot is full'}</Button
-    >
+    <Button href={bookHref} prefetch="hover" cacheFor="30s" size="lg" class="min-h-12" disabled={!freeSpots}>
+      {freeSpots ? 'Book a bay' : 'Lot is full'}
+    </Button>
   </div>
 </div>

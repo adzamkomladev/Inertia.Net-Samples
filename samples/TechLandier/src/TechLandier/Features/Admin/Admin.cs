@@ -129,6 +129,7 @@ public static class Admin
                         StoreCache.SalesStaleFor,
                         [StoreCache.Sales]
                     )
+                    .SendWhenCached()
                     .Timeout(TimeSpan.FromSeconds(5))
                     .Parallel()
                     .Live(AdminEvents.Pulse()),
@@ -210,11 +211,29 @@ public static class Admin
             "admin/Catalog",
             new InertiaProps
             {
-                ["products"] = shared.Part(d => d.Products, $"{key}:products", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
+                ["products"] = shared.Part(
+                    d => d.Products,
+                    $"{key}:products",
+                    StoreCache.SalesFreshFor,
+                    StoreCache.SalesStaleFor,
+                    StoreCache.Catalog
+                ),
                 ["q"] = "",
                 ["status"] = status ?? "all",
-                ["counts"] = shared.Part(d => d.Counts, $"{key}:counts", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
-                ["categories"] = shared.Part(d => d.Categories, $"{key}:categories", StoreCache.SalesFreshFor, StoreCache.SalesStaleFor, StoreCache.Catalog),
+                ["counts"] = shared.Part(
+                    d => d.Counts,
+                    $"{key}:counts",
+                    StoreCache.SalesFreshFor,
+                    StoreCache.SalesStaleFor,
+                    StoreCache.Catalog
+                ),
+                ["categories"] = shared.Part(
+                    d => d.Categories,
+                    $"{key}:categories",
+                    StoreCache.SalesFreshFor,
+                    StoreCache.SalesStaleFor,
+                    StoreCache.Catalog
+                ),
             }
         );
     }

@@ -47,8 +47,9 @@
 <a
   href="#main"
   class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-  >Skip to content</a
 >
+  Skip to content
+</a>
 
 <div class="bg-background flex min-h-screen flex-col">
   <header class="bg-gate text-gate-foreground pt-safe sticky top-0 z-40">
@@ -77,8 +78,10 @@
             class={cn(
               'hidden min-h-12 items-center rounded-lg px-4 text-base font-semibold transition-colors sm:flex',
               tab.match(page.url) ? 'bg-background text-foreground' : 'text-gate-foreground/80 hover:bg-white/10',
-            )}>{tab.label}</Link
+            )}
           >
+            {tab.label}
+          </Link>
         {/each}
         <NotificationBell /><ThemeToggle class="text-gate-foreground/80 hover:text-gate-foreground hover:bg-white/10 size-12" />
         <Link

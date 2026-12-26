@@ -121,21 +121,21 @@
               <StatusBadge status={incident.status} size="xs" />
               <span class="text-sm font-semibold capitalize">{incident.kind.replace('_', ' ')}</span>
               {#if incident.plateNo}
-                <span class="bg-primary/10 text-primary rounded-xl px-2 py-0.5 font-mono text-xs font-semibold"
-                  >{incident.plateNo.toUpperCase()}</span
-                >
+                <span class="bg-primary/10 text-primary rounded-xl px-2 py-0.5 font-mono text-xs font-semibold">
+                  {incident.plateNo.toUpperCase()}
+                </span>
               {/if}
             </div>
             <p class="text-muted-foreground mt-1 text-xs">
-              {incident.lotName ?? 'Unknown lot'} · {incident.reporterName ?? 'Unknown reporter'} · {fmtStamp(
-                incident.createdAt,
-                incident.lotTimeZoneId,
-              )}
+              {incident.lotName ?? 'Unknown lot'} · {incident.reporterName ?? 'Unknown reporter'} ·
+              {fmtStamp(incident.createdAt, incident.lotTimeZoneId)}
             </p>
             {#if incident.description}<p class="mt-1 text-sm">{incident.description}</p>{/if}
-            {#if incident.note}<p class="bg-muted text-muted-foreground mt-2 w-fit rounded-lg px-2.5 py-1.5 text-xs">
+            {#if incident.note}
+              <p class="bg-muted text-muted-foreground mt-2 w-fit rounded-lg px-2.5 py-1.5 text-xs">
                 <span class="text-foreground font-semibold">Resolution</span> · {incident.note}
-              </p>{/if}
+              </p>
+            {/if}
           </div>
           {#if incident.status === 'open'}
             <NotePopover
@@ -158,10 +158,7 @@
       description="Guard consoles file incidents here — unauthorized entries, damage, patrol notes."
     />
   {/if}
-  {#if page > 1 || hasMore}<Pagination
-      href="/admin/incidents"
-      {page}
-      {hasMore}
-      params={{ lot: filterLot ?? '', status: filterStatus ?? '', q }}
-    />{/if}
+  {#if page > 1 || hasMore}
+    <Pagination href="/admin/incidents" {page} {hasMore} params={{ lot: filterLot ?? '', status: filterStatus ?? '', q }} />
+  {/if}
 </div>

@@ -14,8 +14,8 @@
 
   /**
    * GET /admin/analytics?days=7|30|90&lot=: revenue, occupancy and sessions over the window.
-   * kpis/series/topLots/refundMix are deferred and cached server-side, so each block shows a
-   * skeleton of its own size until its data arrives.
+   * Cached KPIs arrive with the page. Uncached KPIs and the charts each have their own
+   * deferred group and skeleton.
    */
   let {
     days,
@@ -114,7 +114,9 @@
         <StatCard label="Sessions" value={kpis.sessions} hint={`${kpis.reservations} bookings`} />
         <StatCard label="No-shows" value={`${kpis.noShowPct}%`} hint={`${moneyCompact(kpis.refundsPaidCents)} refunded`} />
       </div>
-    {:else}{@render failed('h-[7.25rem]')}{/if}
+    {:else}
+      {@render failed('h-[7.25rem]')}
+    {/if}
   </Deferred>
 
   {#snippet revenue()}
@@ -128,7 +130,8 @@
     <Deferred data="series">
       {#snippet fallback()}{@render loading('h-56')}{/snippet}
       {#snippet rescue()}{@render failed('h-56')}{/snippet}
-      {#if series}<SeriesChart
+      {#if series}
+        <SeriesChart
           {series}
           label="Occupancy"
           kind="line"
@@ -136,21 +139,24 @@
           value={(d) => d.occupancyPct}
           format={(n) => `${Math.round(n)}%`}
           color="var(--chart-3)"
-        />{/if}
+        />
+      {/if}
     </Deferred>
   {/snippet}
   {#snippet sessions()}
     <Deferred data="series">
       {#snippet fallback()}{@render loading('h-44')}{/snippet}
       {#snippet rescue()}{@render failed('h-44')}{/snippet}
-      {#if series}<SeriesChart
+      {#if series}
+        <SeriesChart
           {series}
           label="Sessions"
           value={(d) => d.sessions}
           format={(n) => String(Math.round(n))}
           color="var(--chart-4)"
           height={176}
-        />{/if}
+        />
+      {/if}
     </Deferred>
   {/snippet}
   {#snippet top()}

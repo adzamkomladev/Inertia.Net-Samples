@@ -31,9 +31,9 @@
     {#snippet children({ segments })}
       <Clock class="text-muted-foreground mr-2 size-4" aria-hidden="true" />
       {#each segments as segment, index (index)}
-        <TimeField.Segment part={segment.part} class="focus:bg-accent rounded px-0.5 py-1 text-sm outline-none"
-          >{segment.value}</TimeField.Segment
-        >
+        <TimeField.Segment part={segment.part} class="focus:bg-accent rounded px-0.5 py-1 text-sm outline-none">
+          {segment.value}
+        </TimeField.Segment>
       {/each}
     {/snippet}
   </TimeField.Input>

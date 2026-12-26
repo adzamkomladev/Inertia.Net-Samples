@@ -60,14 +60,16 @@
 
 {#snippet totalCell(b: BookingView)}<PriceTag cents={b.totalCents} />{/snippet}
 {#snippet statusCell(b: BookingView)}<StatusBadge status={b.status} size="xs" />{/snippet}
-{#snippet coverCell(b: BookingView)}{#if b.policyStatus}<StatusBadge status={b.policyStatus} size="xs" />{:else}—{/if}{/snippet}
+{#snippet coverCell(b: BookingView)}
+  {#if b.policyStatus}<StatusBadge status={b.policyStatus} size="xs" />{:else}—{/if}
+{/snippet}
 
 <div class="flex flex-col gap-6">
   <PageHeader
     title="Bookings"
-    description={view === 'upcoming'
-      ? 'Bookings still to come, the next visit first.'
-      : 'Finished and cancelled bookings, the latest first.'}
+    description={
+      view === 'upcoming' ? 'Bookings still to come, the next visit first.' : 'Finished and cancelled bookings, the latest first.'
+    }
   >
     {#snippet actions()}<Button href="/lots" size="sm">New booking</Button>{/snippet}
   </PageHeader>
@@ -84,8 +86,10 @@
           class={cn(
             'focus-visible:ring-ring inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-none md:min-h-10',
             view === item.value ? 'bg-card shadow-card text-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}>{item.label}</Link
+          )}
         >
+          {item.label}
+        </Link>
       {/each}
     </nav>
     <SearchField
@@ -118,9 +122,11 @@
       <EmptyState
         icon={CalendarX2}
         title={q ? 'No matching bookings' : view === 'upcoming' ? 'Nothing coming up' : 'No past bookings yet'}
-        description={view === 'upcoming'
-          ? 'Reserve a single window or the same time every week at any open lot.'
-          : 'Bookings move here once they end or are cancelled.'}
+        description={
+          view === 'upcoming'
+            ? 'Reserve a single window or the same time every week at any open lot.'
+            : 'Bookings move here once they end or are cancelled.'
+        }
         class="py-14"
       >
         {#if view === 'upcoming'}<Button href="/lots">Find a lot</Button>{/if}
@@ -131,8 +137,8 @@
 
   <!-- Legend for window types -->
   <div class="text-muted-foreground flex flex-wrap gap-4 text-xs">
-    <span class="inline-flex items-center gap-1.5"
-      ><CalendarClock class="size-3.5" aria-hidden="true" /> Weekly bookings repeat at the same time, up to 8 weeks</span
-    >
+    <span class="inline-flex items-center gap-1.5">
+      <CalendarClock class="size-3.5" aria-hidden="true" /> Weekly bookings repeat at the same time, up to 8 weeks
+    </span>
   </div>
 </div>

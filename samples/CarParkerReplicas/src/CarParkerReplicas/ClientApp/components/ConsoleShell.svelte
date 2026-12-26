@@ -89,8 +89,9 @@
 <a
   href="#main"
   class="bg-primary text-primary-foreground sr-only z-50 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-  >Skip to content</a
 >
+  Skip to content
+</a>
 
 <div class="bg-background flex min-h-screen">
   <aside class="bg-card fixed inset-y-0 left-0 z-30 hidden w-60 border-r flex-col lg:flex">
@@ -130,8 +131,9 @@
             >
               <item.icon class="size-[18px]" strokeWidth={isActive(item.href) ? 2.25 : 1.75} aria-hidden="true" />
               <span class="flex-1">{item.label}</span>
-              {#if item.badge}<span class="bg-cta text-cta-foreground rounded-full px-1.5 text-xs font-bold tabular-nums">{item.badge}</span
-                >{/if}
+              {#if item.badge}
+                <span class="bg-cta text-cta-foreground rounded-full px-1.5 text-xs font-bold tabular-nums">{item.badge}</span>
+              {/if}
             </Link>
           {/each}
         </div>
@@ -218,10 +220,13 @@
             >
               <item.icon class="size-5" strokeWidth={isActive(item.href) ? 2.25 : 1.75} aria-hidden="true" />
               <span class="max-w-full truncate">{item.label}</span>
-              {#if item.badge}<span
+              {#if item.badge}
+                <span
                   class="bg-cta text-cta-foreground absolute top-1.5 left-1/2 ml-2 min-w-4 rounded-full px-1 text-center text-xs leading-4 font-bold tabular-nums"
-                  >{item.badge}</span
-                >{/if}
+                >
+                  {item.badge}
+                </span>
+              {/if}
             </Link>
           </li>
         {/each}
@@ -245,12 +250,15 @@
 </div>
 <SidePanel bind:open={navOpen} side="left" title={`${label} navigation`} description="Choose where you want to go.">
   <nav class="space-y-6 pb-safe" aria-label={`${label} mobile navigation`}>
-    {#if user?.role === 'admin'}<Link
+    {#if user?.role === 'admin'}
+      <Link
         href={homeHref === '/admin' ? '/account' : '/admin'}
         onclick={() => (navOpen = false)}
         class="bg-muted flex min-h-12 items-center rounded-lg px-3 font-semibold"
-        >{homeHref === '/admin' ? 'Customer dashboard' : 'Admin console'}</Link
-      >{/if}
+      >
+        {homeHref === '/admin' ? 'Customer dashboard' : 'Admin console'}
+      </Link>
+    {/if}
     {#each nav as group}
       <div class="space-y-1">
         {#if group.label}<p class="text-muted-foreground mb-2 text-xs font-semibold uppercase tracking-wider">{group.label}</p>{/if}
@@ -290,8 +298,9 @@
           onclick={logout}
           aria-label="Log out"
           class="hover:text-destructive hover:bg-accent inline-flex size-11 items-center justify-center rounded-lg"
-          ><LogOut class="size-4" aria-hidden="true" /></button
         >
+          <LogOut class="size-4" aria-hidden="true" />
+        </button>
       </div>
     {/if}
   {/snippet}

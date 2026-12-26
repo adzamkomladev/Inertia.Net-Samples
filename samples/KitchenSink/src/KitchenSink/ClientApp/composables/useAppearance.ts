@@ -1,16 +1,7 @@
-import type { ComputedRef, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
-import type { Appearance, ResolvedAppearance } from '@/types';
+import { onMounted, ref } from 'vue';
+import type { Appearance } from '@/types';
 
-export type { Appearance, ResolvedAppearance };
-
-export type UseAppearanceReturn = {
-    appearance: Ref<Appearance>;
-    resolvedAppearance: ComputedRef<ResolvedAppearance>;
-    updateAppearance: (value: Appearance) => void;
-};
-
-export function updateTheme(value: Appearance): void {
+function updateTheme(value: Appearance): void {
     if (typeof window === 'undefined') {
         return;
     }
@@ -51,14 +42,6 @@ const getStoredAppearance = () => {
     return localStorage.getItem('appearance') as Appearance | null;
 };
 
-const prefersDark = (): boolean => {
-    if (typeof window === 'undefined') {
-        return false;
-    }
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-};
-
 const handleSystemThemeChange = () => {
     const currentAppearance = getStoredAppearance();
 
@@ -80,21 +63,13 @@ export function initializeTheme(): void {
 
 const appearance = ref<Appearance>('system');
 
-export function useAppearance(): UseAppearanceReturn {
+export function useAppearance() {
     onMounted(() => {
         const savedAppearance = localStorage.getItem('appearance') as Appearance | null;
 
         if (savedAppearance) {
             appearance.value = savedAppearance;
         }
-    });
-
-    const resolvedAppearance = computed<ResolvedAppearance>(() => {
-        if (appearance.value === 'system') {
-            return prefersDark() ? 'dark' : 'light';
-        }
-
-        return appearance.value;
     });
 
     function updateAppearance(value: Appearance) {
@@ -111,7 +86,6 @@ export function useAppearance(): UseAppearanceReturn {
 
     return {
         appearance,
-        resolvedAppearance,
         updateAppearance,
     };
 }

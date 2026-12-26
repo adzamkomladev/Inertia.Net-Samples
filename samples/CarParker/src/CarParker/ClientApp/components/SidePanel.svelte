@@ -36,15 +36,18 @@
         <Dialog.Close
           aria-label="Close panel"
           class="hover:bg-muted grid size-11 shrink-0 place-items-center rounded-lg transition-[background-color,transform] hover:rotate-90 active:scale-95"
-          ><X class="size-5" /></Dialog.Close
         >
+          <X class="size-5" />
+        </Dialog.Close>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">{@render children()}</div>
-      {#if footer}<div
+      {#if footer}
+        <div
           class="bg-card/95 flex items-center justify-end gap-2 border-t px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-6"
         >
           {@render footer()}
-        </div>{/if}
+        </div>
+      {/if}
     </Dialog.Content>
   </Dialog.Portal>
 </Dialog.Root>

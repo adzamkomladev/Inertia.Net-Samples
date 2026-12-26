@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import type { LiveChannel } from '@inertiajs/core'
 import { router, usePage } from '@inertiajs/react'
 import { live } from '@/lib/live'
@@ -46,8 +46,7 @@ export function applyCounterEvent<T extends Record<string, any>>(items: T[], eve
 
 export function useRealtime(identity?: string) {
   const page = usePage()
-  const pageRef = useRef(page)
-  pageRef.current = page
+  const currentPage = useEffectEvent(() => page)
   useEffect(() => {
     if (typeof window === 'undefined') return
     let disposed = false
@@ -58,7 +57,7 @@ export function useRealtime(identity?: string) {
     const pendingCounters = new Map<string, Counts>()
     const pendingRemoved = new Set<string>()
     const updatePosts = (events: Counts[], removed: Set<string> = new Set()) => {
-      const current = pageRef.current
+      const current = currentPage()
       const relevant = events.filter(
         (event) =>
           (current.props.posts as any)?.data?.some((post: any) => String(post.id) === String(event.id)) ||
@@ -99,7 +98,7 @@ export function useRealtime(identity?: string) {
       })
     }
     const promptRefresh = () => {
-      const current = pageRef.current
+      const current = currentPage()
       if (
         (!(current.props as any).posts?.data && current.component !== 'Posts/Show') ||
         /^\/posts\/(create|[^/]+\/edit)/.test(window.location.pathname)
@@ -124,7 +123,7 @@ export function useRealtime(identity?: string) {
       activeVisits = Math.max(0, activeVisits - 1)
       // Only a full (non-partial) load actually fetched the new posts the prompt announced.
       const visit = event.detail.visit
-      if (visit.completed && !visit.prefetch && !visit.only.length && (pageRef.current.props.posts as any)?.data) {
+      if (visit.completed && !visit.prefetch && !visit.only.length && (currentPage().props.posts as any)?.data) {
         announced.clear()
         toast.dismiss('new-posts')
       }
@@ -140,7 +139,7 @@ export function useRealtime(identity?: string) {
       }
     })
     const announce = (id: string) => {
-      const current = pageRef.current
+      const current = currentPage()
       if (!(current.props.posts as any)?.data || /^\/posts\/(create|[^/]+\/edit)/.test(window.location.pathname)) return
       const key = String(id)
       if (announced.has(key)) return
@@ -154,7 +153,7 @@ export function useRealtime(identity?: string) {
           onClick: () => {
             announced.clear()
             toast.dismiss('new-posts')
-            if (!(pageRef.current.props as any).posts?.data || /^\/posts\/(create|[^/]+\/edit)/.test(window.location.pathname)) return
+            if (!(currentPage().props as any).posts?.data || /^\/posts\/(create|[^/]+\/edit)/.test(window.location.pathname)) return
             const url = new URL(window.location.href)
             url.searchParams.delete('cursor')
             url.searchParams.delete('page')
@@ -201,7 +200,7 @@ export function useRealtime(identity?: string) {
       }
       // A reconnect can miss events: reload every live prop and warn the reader that the feed may be stale.
       lastSequence = -1
-      const current = pageRef.current
+      const current = currentPage()
       if (!(current.props as any).posts?.data && current.component !== 'Posts/Show') return
       if (activeVisits) pendingPrompt = true
       else promptRefresh()

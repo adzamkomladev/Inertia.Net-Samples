@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { useFlashToasts } from '@/hooks/use-flash-toasts'
 import { useTheme } from '@/hooks/use-theme'
-import { BrandMark } from '@/layouts/AppLayout'
+import { BrandMark, CopyrightYear } from '@/layouts/AppLayout'
 import type { Flash, SharedProps } from '@/types/shared'
 import { routes } from '@/types/routes'
 
@@ -55,7 +55,7 @@ export default function AuthLayout({ children, title }: { children: ReactNode; t
           </Link>
           <main className="flex w-full max-w-sm flex-1 flex-col justify-center py-10">{children}</main>
           <p className="text-center text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} {appName}
+            &copy; <CopyrightYear /> {appName}
           </p>
         </div>
         <Toaster theme={auth.user?.theme ?? 'system'} closeButton />

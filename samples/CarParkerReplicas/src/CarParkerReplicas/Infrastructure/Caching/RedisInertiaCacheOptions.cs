@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace CarParker.Infrastructure.Caching;
 
 /// <summary>
@@ -69,10 +67,4 @@ public sealed record RedisInertiaCacheOptions(
             );
         return version;
     }
-
-    public string Describe() =>
-        string.Create(
-            CultureInfo.InvariantCulture,
-            $"prefix={Prefix}, maxEntryBytes={MaxEntryBytes}, maxSsrEntries={MaxSsrEntries}, tagTtlPadding={TagTtlPadding.TotalSeconds}s"
-        );
 }

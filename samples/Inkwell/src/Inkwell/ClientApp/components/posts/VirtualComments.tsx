@@ -88,6 +88,7 @@ function CommentRow({
 }
 
 export default function VirtualComments({ postId, comments, archived }: { postId: string; comments: PostComments; archived?: boolean }) {
+  'use no memo' // TanStack Virtual reads mutable scroll measurements on every render.
   const scroll = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [visible, setVisible] = useState(comments.data)
@@ -110,6 +111,7 @@ export default function VirtualComments({ postId, comments, archived }: { postId
     if (comments.hasMore) setNext((previous) => previous ?? comments.nextCursor)
   }
 
+  // oxlint-disable-next-line react/incompatible-library -- This component explicitly opts out of memoization above.
   const virtual = useVirtualizer({
     count: visible.length,
     getScrollElement: () => scroll.current,

@@ -68,9 +68,9 @@
         description="Reminders before a booking starts, overstay warnings and refund or Spot Cover decisions will appear here."
         class="py-14"
       >
-        <Button href="/lots" variant="outline" prefetch="hover" cacheFor="30s"
-          ><BellOff class="size-4" aria-hidden="true" /> Find parking</Button
-        >
+        <Button href="/lots" variant="outline" prefetch="hover" cacheFor="30s">
+          <BellOff class="size-4" aria-hidden="true" /> Find parking
+        </Button>
       </EmptyState>
     </div>
   {/if}

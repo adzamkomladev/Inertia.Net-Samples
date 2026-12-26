@@ -64,8 +64,9 @@
         variant="outline"
         disabled={form.processing}
         onclick={() => form.post(`/admin/users/${detail.user.id}/verify`, { preserveScroll: true })}
-        >{detail.user.emailVerifiedAt ? 'Revoke verification' : 'Mark email verified'}</Button
       >
+        {detail.user.emailVerifiedAt ? 'Revoke verification' : 'Mark email verified'}
+      </Button>
       <p class="text-muted-foreground text-xs">Only verify an email after confirming ownership.</p>
     </aside>
   </div>

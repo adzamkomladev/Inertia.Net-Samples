@@ -127,8 +127,10 @@
               class={cn(
                 'ring-input min-h-11 rounded-lg px-3 text-sm font-semibold ring-1 ring-inset transition-colors md:min-h-10',
                 filters.maxPrice === option.value ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card hover:bg-accent',
-              )}>{option.label}</button
+              )}
             >
+              {option.label}
+            </button>
           {/each}
         </div>
       </div>
@@ -173,9 +175,11 @@
         <EmptyState
           icon={SearchX}
           title="No lots match"
-          description={filters.q
-            ? `Nothing found for "${filters.q}". Try another area or clear the filters.`
-            : 'No lots match these filters. Clear them to see every lot.'}
+          description={
+            filters.q
+              ? `Nothing found for "${filters.q}". Try another area or clear the filters.`
+              : 'No lots match these filters. Clear them to see every lot.'
+          }
         >
           <Button onclick={clearFilters}>Clear search and filters</Button>
         </EmptyState>

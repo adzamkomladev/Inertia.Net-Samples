@@ -50,6 +50,11 @@ export function initials(name: string) {
   )
 }
 
+export function CopyrightYear() {
+  const [year] = useState(() => new Date().getFullYear())
+  return year
+}
+
 /** Serif wordmark used as the logo. */
 export function BrandMark({ className }: { className?: string }) {
   const { appName } = usePage<SharedProps>().props
@@ -385,7 +390,9 @@ export default function AppLayout({
                   Write
                 </Link>
               )}
-              <span>&copy; {new Date().getFullYear()}</span>
+              <span>
+                &copy; <CopyrightYear />
+              </span>
             </nav>
           </div>
         </footer>

@@ -62,12 +62,16 @@
 {#snippet coverageCell(p: PolicyRow)}<PriceTag cents={p.coverageCents} />{/snippet}
 {#snippet statusCell(p: PolicyRow)}<StatusBadge status={p.status} size="xs" />{/snippet}
 {#snippet claimedCell(c: ClaimRow)}<PriceTag cents={c.claimedCents} />{/snippet}
-{#snippet payoutCell(c: ClaimRow)}{#if c.payoutCents !== null}<PriceTag cents={c.payoutCents} />{:else}—{/if}{/snippet}
+{#snippet payoutCell(c: ClaimRow)}
+  {#if c.payoutCents !== null}<PriceTag cents={c.payoutCents} />{:else}—{/if}
+{/snippet}
 {#snippet claimStatusCell(c: ClaimRow)}<StatusBadge status={c.status} size="xs" />{/snippet}
 
 <div class="flex flex-col gap-6">
   <PageHeader title="Spot Cover" description="Damage and theft coverage bundled with your bookings.">
-    {#snippet actions()}{#if claimable.length}<Button onclick={() => (claimOpen = true)}>File a claim</Button>{/if}{/snippet}
+    {#snippet actions()}
+      {#if claimable.length}<Button onclick={() => (claimOpen = true)}>File a claim</Button>{/if}
+    {/snippet}
   </PageHeader>
 
   {#if policies.length}

@@ -49,6 +49,13 @@ export default defineConfig(({ command, isSsrBuild }) => ({
         outDir: 'wwwroot/build',
         emptyOutDir: true,
         manifest: true,
-        rolldownOptions: { input: 'ClientApp/app.tsx' },
+        rolldownOptions: {
+          input: 'ClientApp/app.tsx',
+          output: {
+            codeSplitting: {
+              groups: [{ name: 'react', test: /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ }],
+            },
+          },
+        },
       },
 }))

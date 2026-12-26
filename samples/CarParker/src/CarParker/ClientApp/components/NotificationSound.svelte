@@ -24,5 +24,6 @@
   aria-label={enabled ? 'Mute notification sounds' : 'Enable notification sounds'}
   title={enabled ? 'Mute notification sounds' : 'Enable notification sounds'}
   onclick={toggle}
-  >{#if enabled}<Volume2 class="size-4" />{:else}<VolumeX class="size-4" />{/if}</button
 >
+  {#if enabled}<Volume2 class="size-4" />{:else}<VolumeX class="size-4" />{/if}
+</button>

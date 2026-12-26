@@ -51,8 +51,9 @@
         <AlertDialog.Action
           onclick={onConfirm}
           class={cn(buttonVariants({ variant: destructive ? 'destructive' : 'default' }), 'mt-2 sm:mt-0')}
-          >{confirmLabel}</AlertDialog.Action
         >
+          {confirmLabel}
+        </AlertDialog.Action>
       </div>
     </AlertDialog.Content>
   </AlertDialog.Portal>

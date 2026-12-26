@@ -48,7 +48,7 @@
 
   <div class="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
     {#each lot.spotTypes.filter((t) => types[t]) as type (type)}
-      {@const entry = types[type]!}
+      {const entry = $derived(types[type]!)}
       <span class="inline-flex items-center gap-1.5"><entry.icon class="size-4" aria-hidden="true" /> {entry.label}</span>
     {/each}
     {#if lot.insuranceCovered}

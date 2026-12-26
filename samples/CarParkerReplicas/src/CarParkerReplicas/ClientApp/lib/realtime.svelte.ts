@@ -1,6 +1,6 @@
 import type { ReloadPath } from '@/types/inertia'
 import { onMount } from 'svelte'
-import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
+import type { HubConnection } from '@microsoft/signalr'
 import { router, usePage } from '@inertiajs/svelte'
 import { playNotificationSound, unlockNotificationSound } from '@/lib/notification-sound'
 import { toast } from 'svelte-sonner'
@@ -58,6 +58,8 @@ export function useRealtime(identity: () => string | undefined) {
   const start = async (attempt: number) => {
     if (disposed || !mounted || attempt !== generation || typeof window === 'undefined') return
     try {
+      const { HubConnectionBuilder, LogLevel } = await import('@microsoft/signalr')
+      if (disposed || attempt !== generation) return
       const next = new HubConnectionBuilder().withUrl('/realtime').withAutomaticReconnect().configureLogging(LogLevel.Warning).build()
       connection = next
       // Jobs may arrive out of order; refresh database state instead of applying an old spot snapshot.

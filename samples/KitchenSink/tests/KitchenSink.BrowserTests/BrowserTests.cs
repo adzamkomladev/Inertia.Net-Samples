@@ -107,6 +107,55 @@ public sealed class BrowserTests(BrowserAppFixture app)
     }
 
     [Fact]
+    public async Task Dashboard_reuses_the_early_counts_request()
+    {
+        if (Environment.GetEnvironmentVariable("RUN_BROWSER_TESTS") != "1")
+            return;
+        Assert.True(app.Enabled, app.UnavailableReason);
+        await using var page = await app.NewPageAsync();
+        await app.SignInAsync(page);
+
+        // Let the login redirect finish its own deferred request before measuring a fresh visit.
+        var contacts = page.Locator("[data-slot='card-content'] .text-3xl").First;
+        await contacts.WaitForAsync();
+        var requests = 0;
+        page.Request += (_, request) =>
+        {
+            if (
+                request.Url.EndsWith("/dashboard", StringComparison.Ordinal)
+                && request.Headers.TryGetValue("x-inertia-partial-data", out var props)
+                && props.Contains("totalContacts", StringComparison.Ordinal)
+            )
+                Interlocked.Increment(ref requests);
+        };
+        await page.GotoAsync("/dashboard");
+        await contacts.WaitForAsync();
+        Assert.Equal(1, requests);
+    }
+
+    [Fact]
+    public async Task Repeated_partial_reload_restores_the_omitted_users()
+    {
+        if (Environment.GetEnvironmentVariable("RUN_BROWSER_TESTS") != "1")
+            return;
+        Assert.True(app.Enabled, app.UnavailableReason);
+        await using var page = await app.NewPageAsync();
+        await app.SignInAsync(page);
+        await page.GotoAsync("/features/data-loading/partial-reloads");
+        var button = page.GetByRole(AriaRole.Button, new() { Name = "only: users", Exact = true });
+        await button.ClickAsync();
+        await page.GetByText("Reloaded: users").First.WaitForAsync();
+        var response = await page.RunAndWaitForResponseAsync(
+            async () => await button.ClickAsync(),
+            r => r.Url.EndsWith("/partial-reloads", StringComparison.Ordinal)
+        );
+        var json = await response.JsonAsync();
+        Assert.False(json!.Value.GetProperty("props").TryGetProperty("users", out _));
+        await page.GetByText("Reloaded: users").Nth(1).WaitForAsync();
+        await page.GetByText("Alice", new() { Exact = true }).WaitForAsync();
+    }
+
+    [Fact]
     public async Task Deferred_props_arrive_after_the_page()
     {
         if (!app.Enabled)

@@ -110,13 +110,9 @@
     {:else}
       <EmptyState icon={BadgeDollarSign} title="Queue is clear" description="Cancellations land here as refund requests to review." />
     {/if}
-    {#if pendingPage > 1 || pendingHasMore}<Pagination
-        href="/admin/refunds"
-        page={pendingPage}
-        hasMore={pendingHasMore}
-        pageParam="pendingPage"
-        params={{ decidedPage }}
-      />{/if}
+    {#if pendingPage > 1 || pendingHasMore}
+      <Pagination href="/admin/refunds" page={pendingPage} hasMore={pendingHasMore} pageParam="pendingPage" params={{ decidedPage }} />
+    {/if}
   </section>
 
   <section class="flex flex-col gap-3">
@@ -133,10 +129,12 @@
               {#if row.decisionNote}<span class="text-muted-foreground truncate">— {row.decisionNote}</span>{/if}
               {#if row.status === 'approved'}
                 <Button size="sm" class="ml-auto" onclick={() => pay(row)} disabled={payForm.processing}>
-                  {#if payingId === row.id}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Banknote
-                      class="size-4"
-                      aria-hidden="true"
-                    />{/if} Mark paid
+                  {#if payingId === row.id}
+                    <Loader2 class="animate-spin" aria-hidden="true" />
+                  {:else}
+                    <Banknote class="size-4" aria-hidden="true" />
+                  {/if}
+                  Mark paid
                 </Button>
               {/if}
             </li>
@@ -146,13 +144,9 @@
     {:else}
       <EmptyState icon={BadgeDollarSign} title="No decisions yet" description="Approved, paid and rejected refunds will be logged here." />
     {/if}
-    {#if decidedPage > 1 || decidedHasMore}<Pagination
-        href="/admin/refunds"
-        page={decidedPage}
-        hasMore={decidedHasMore}
-        pageParam="decidedPage"
-        params={{ pendingPage }}
-      />{/if}
+    {#if decidedPage > 1 || decidedHasMore}
+      <Pagination href="/admin/refunds" page={decidedPage} hasMore={decidedHasMore} pageParam="decidedPage" params={{ pendingPage }} />
+    {/if}
   </section>
 </div>
 
@@ -162,7 +156,7 @@
   description="Approve an amount up to what was paid, or reject it with a reason the customer will see."
 >
   {#if reviewing}
-    {@const max = reviewing.maxCents ?? reviewing.amountCents}
+    {const max = $derived(reviewing.maxCents ?? reviewing.amountCents)}
     <div class="grid gap-6">
       <dl class="bg-muted/60 grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl p-4 text-sm">
         <div>
@@ -181,10 +175,12 @@
           <dt class="text-muted-foreground text-xs">Requested</dt>
           <dd class="font-medium">{fmtDate(reviewing.createdAt, true)}</dd>
         </div>
-        {#if reviewing.reason}<div class="col-span-2">
+        {#if reviewing.reason}
+          <div class="col-span-2">
             <dt class="text-muted-foreground text-xs">Reason</dt>
             <dd>“{reviewing.reason}”</dd>
-          </div>{/if}
+          </div>
+        {/if}
       </dl>
 
       <form
@@ -210,13 +206,17 @@
               class={[
                 'rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition-[background-color,transform] active:scale-95',
                 approveForm.amountCents === preset.cents ? 'bg-primary text-primary-foreground ring-primary' : 'ring-input hover:bg-muted',
-              ]}>{preset.label} · {money(preset.cents)}</button
+              ]}
             >
+              {preset.label} · {money(preset.cents)}
+            </button>
           {/each}
         </div>
-        {#if approveForm.errors.amountCents}<p class="text-destructive animate-rise text-sm" role="alert">
+        {#if approveForm.errors.amountCents}
+          <p class="text-destructive animate-rise text-sm" role="alert">
             {approveForm.errors.amountCents}
-          </p>{/if}
+          </p>
+        {/if}
         <p class="text-muted-foreground text-xs">Approving locks the amount; mark it paid from the decision log once the money is out.</p>
       </form>
 
@@ -236,10 +236,12 @@
           class="hover:text-destructive w-fit"
           disabled={rejectForm.processing || !rejectForm.note.trim()}
         >
-          {#if rejectForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<ThumbsDown
-              class="size-4"
-              aria-hidden="true"
-            />{/if} Reject refund
+          {#if rejectForm.processing}
+            <Loader2 class="animate-spin" aria-hidden="true" />
+          {:else}
+            <ThumbsDown class="size-4" aria-hidden="true" />
+          {/if}
+          Reject refund
         </Button>
       </form>
     </div>

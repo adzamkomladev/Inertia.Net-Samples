@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted, watch, type Ref } from 'vue'
-import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
+import type { HubConnection } from '@microsoft/signalr'
 import { router, usePage } from '@inertiajs/vue3'
 import { toast } from 'vue-sonner'
 
@@ -45,6 +45,8 @@ export function useRealtime(identity: Ref<string | undefined>) {
   const start = async (attempt: number) => {
     if (disposed || !mounted || attempt !== generation || typeof window === 'undefined') return
     try {
+      const { HubConnectionBuilder, LogLevel } = await import('@microsoft/signalr')
+      if (disposed || attempt !== generation) return
       const next = new HubConnectionBuilder().withUrl('/realtime').withAutomaticReconnect().configureLogging(LogLevel.Warning).build()
       connection = next
       next.on('OrderChanged', (order: { orderNumber: string; status: string }) => {

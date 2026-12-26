@@ -51,8 +51,11 @@
         <div>
           <dt class="text-muted-foreground text-xs font-medium">Customer</dt>
           <dd class="mt-1 text-sm font-medium">
-            {#if booking.user}<Link href={`/admin/users/${booking.user.id}`} class="text-primary hover:underline">{booking.user.name}</Link
-              >{:else}—{/if}
+            {#if booking.user}
+              <Link href={`/admin/users/${booking.user.id}`} class="text-primary hover:underline">{booking.user.name}</Link>
+            {:else}
+              —
+            {/if}
           </dd>
           <dd class="text-muted-foreground text-xs">{booking.user?.email}</dd>
         </div>

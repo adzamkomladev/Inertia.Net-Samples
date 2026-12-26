@@ -80,7 +80,7 @@ Routes and props are unchanged. See DEPLOY.md for connection settings.
 | POST | /admin/users | body { name, email, password }; creates an unverified customer (role always customer), hashes password, validates and rejects duplicate emails → Back() + toast |
 | GET | /admin/users/{id} | `admin/User` { detail: { user: AdminUserRow, bookings: BookingView[] } }; newest 100 account bookings, no credentials; 404 for missing account |
 | POST | /admin/users/{id}/verify | toggle email verification → Back() |
-| GET | /admin/analytics?days=7\|30\|90&lot= | `admin/Analytics` { days, lotFilter, lots, kpis: Defer group `kpis` (.Cache `lots:{lotId}:{days}:{prop}` 60 s), series: Defer group `charts` (.Cache), topLots: Defer group `charts` (.Cache), refundMix: Defer group `charts` (.Cache) } |
+| GET | /admin/analytics?days=7\|30\|90&lot= | `admin/Analytics` returns `days`, `lotFilter`, `lots` and any cached `kpis`. A miss defers `kpis` in its own group. The `charts` group defers `series`, `topLots` and `refundMix`. Cache keys use `analytics:{lotId}:{range}:{prop}` |
 
 ## Auth & account
 

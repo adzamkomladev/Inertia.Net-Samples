@@ -4,17 +4,18 @@ import { Loader2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { routes, type RouteBodiesByMethod } from '@/types/routes'
 
-type Field = 'name' | 'email' | 'password' | 'passwordConfirmation'
+type Registration = RouteBodiesByMethod['register.store']['post']
 
-const fields: { name: Field; label: string; type: string; autocomplete: string }[] = [
+const fields: { name: keyof Registration; label: string; type: string; autocomplete: string }[] = [
   { name: 'name', label: 'Name', type: 'text', autocomplete: 'name' },
   { name: 'email', label: 'E-mail', type: 'email', autocomplete: 'email' },
   { name: 'password', label: 'Password', type: 'password', autocomplete: 'new-password' },
   { name: 'passwordConfirmation', label: 'Confirm password', type: 'password', autocomplete: 'new-password' },
 ]
 
-const form = useForm('post', '/register', { name: '', email: '', password: '', passwordConfirmation: '' })
+const form = useForm(routes.register.store(), { name: '', email: '', password: '', passwordConfirmation: '' } satisfies Registration)
 
 const submit = () => form.submit({ onError: () => form.reset('password', 'passwordConfirmation') })
 </script>

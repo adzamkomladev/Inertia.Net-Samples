@@ -90,9 +90,9 @@
               {column.header}
             </th>
           {/each}
-          {#if rowHref}<th scope="col" class="text-muted-foreground px-4 py-3 text-right text-xs font-semibold tracking-wide uppercase"
-              >Details</th
-            >{/if}
+          {#if rowHref}
+            <th scope="col" class="text-muted-foreground px-4 py-3 text-right text-xs font-semibold tracking-wide uppercase">Details</th>
+          {/if}
         </tr>
       </thead>
       <tbody>
@@ -139,18 +139,19 @@
                   href={rowHref(row)}
                   prefetch="hover"
                   cacheFor="30s"
-                  class={cn('focus-visible:underline focus-visible:outline-none', stretched)}>{@render cellContent(titleColumn, row)}</Link
+                  class={cn('focus-visible:underline focus-visible:outline-none', stretched)}
                 >
+                  {@render cellContent(titleColumn, row)}
+                </Link>
               {:else}
                 {@render cellContent(titleColumn, row)}
               {/if}
             </p>
             {#if metaColumns.length}
               <p class="text-muted-foreground mt-0.5 truncate text-xs tabular-nums">
-                {#each metaColumns as column, i (column.key)}{#if i}<span aria-hidden="true"> · </span>{/if}{@render cellContent(
-                    column,
-                    row,
-                  )}{/each}
+                {#each metaColumns as column, i (column.key)}
+                  {#if i}<span aria-hidden="true">·</span>{/if}{@render cellContent(column, row)}
+                {/each}
               </p>
             {/if}
           </div>

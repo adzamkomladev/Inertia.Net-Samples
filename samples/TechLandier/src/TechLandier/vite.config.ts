@@ -51,6 +51,18 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
     ssr: { noExternal: command === 'build' ? true : undefined },
     build: isSsrBuild
       ? { outDir: 'ssr', emptyOutDir: true }
-      : { outDir: 'wwwroot/build', emptyOutDir: true, manifest: true, rolldownOptions: { input: 'ClientApp/app.ts' } },
+      : {
+          outDir: 'wwwroot/build',
+          emptyOutDir: true,
+          manifest: true,
+          rolldownOptions: {
+            input: 'ClientApp/app.ts',
+            output: {
+              codeSplitting: {
+                groups: [{ name: 'vue', test: /[\\/]node_modules[\\/](?:vue|@vue)[\\/]/ }],
+              },
+            },
+          },
+        },
   }
 })

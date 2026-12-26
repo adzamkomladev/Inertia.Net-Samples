@@ -10,36 +10,36 @@ export function useLocalDraft<T>(key: string, data: T, isDirty: boolean) {
   const [initialSerialized] = useState(() => JSON.stringify(data))
   const [savedAt, setSavedAt] = useState<number | null>(null)
   const [recovered, setRecovered] = useState<SavedDraft<T> | null>(null)
-  const [ready, setReady] = useState(false)
+
+  // Read once when the form mounts or its draft identity changes.
+  const draftRef = useCallback(
+    (form: HTMLFormElement | null) => {
+      if (!form) return
+      setRecovered(null)
+      setSavedAt(null)
+      try {
+        const raw = localStorage.getItem(key)
+        if (!raw) return
+        const saved = JSON.parse(raw) as SavedDraft<T>
+        if (!saved || typeof saved.savedAt !== 'number' || !saved.data) {
+          localStorage.removeItem(key)
+          return
+        }
+        if (JSON.stringify(saved.data) === initialSerialized) {
+          localStorage.removeItem(key)
+          return
+        }
+        setRecovered(saved)
+        setSavedAt(saved.savedAt)
+      } catch {
+        // Storage may be disabled or contain an unreadable draft.
+      }
+    },
+    [initialSerialized, key],
+  )
 
   useEffect(() => {
-    setReady(false)
-    setRecovered(null)
-    setSavedAt(null)
-    try {
-      const raw = localStorage.getItem(key)
-      if (!raw) return
-      const saved = JSON.parse(raw) as SavedDraft<T>
-      if (!saved || typeof saved.savedAt !== 'number' || !saved.data) {
-        localStorage.removeItem(key)
-        return
-      }
-      if (JSON.stringify(saved.data) === initialSerialized) {
-        localStorage.removeItem(key)
-        return
-      }
-      setRecovered(saved)
-      setSavedAt(saved.savedAt)
-    } catch {
-      localStorage.removeItem(key)
-    } finally {
-      setReady(true)
-    }
-    // Only re-read when the draft identity changes, not on every keystroke.
-  }, [initialSerialized, key])
-
-  useEffect(() => {
-    if (!ready || !isDirty) return
+    if (!isDirty) return
     const timer = setTimeout(() => {
       const now = Date.now()
       try {
@@ -50,7 +50,7 @@ export function useLocalDraft<T>(key: string, data: T, isDirty: boolean) {
       }
     }, 800)
     return () => clearTimeout(timer)
-  }, [data, isDirty, key, ready])
+  }, [data, isDirty, key])
 
   const clear = useCallback(() => {
     try {
@@ -70,5 +70,5 @@ export function useLocalDraft<T>(key: string, data: T, isDirty: boolean) {
     return recovered.data
   }, [recovered])
 
-  return { recovered, savedAt, clear, restore }
+  return { draftRef, recovered, savedAt, clear, restore }
 }

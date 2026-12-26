@@ -40,13 +40,15 @@
   <Link
     href={`/admin/lots/${lot.id}`}
     prefetch="hover"
-    class="inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4 md:min-h-8">{lot.name}</Link
+    class="inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4 md:min-h-8"
   >
+    {lot.name}
+  </Link>
   <span class="text-muted-foreground block text-sm">{lot.area}</span>
 {/snippet}
-{#snippet rateCell(lot: LotCard)}<PriceTag cents={lot.ratePerHourCents} size="sm" /><span class="text-muted-foreground text-sm">
-    / h</span
-  >{/snippet}
+{#snippet rateCell(lot: LotCard)}
+  <PriceTag cents={lot.ratePerHourCents} size="sm" /><span class="text-muted-foreground text-sm">/ h</span>
+{/snippet}
 {#snippet availCell(lot: LotCard)}<Availability free={lot.free} total={lot.spots} size="sm" class="w-full min-w-36" />{/snippet}
 
 <div class="flex flex-col gap-6">
@@ -101,8 +103,10 @@
       <Link
         href="/admin/lots"
         prefetch="hover"
-        class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4">Manage lots</Link
+        class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4"
       >
+        Manage lots
+      </Link>
     </header>
     {#if overview.lots.length}
       <DataTable

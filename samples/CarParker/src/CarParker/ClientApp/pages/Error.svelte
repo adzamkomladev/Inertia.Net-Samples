@@ -38,9 +38,7 @@
   <h1 class="font-display mt-2 text-2xl font-semibold tracking-tight">{error.title}</h1>
   <p class="text-muted-foreground mt-2 text-sm leading-6">{error.description}</p>
   <div class="mt-8 flex flex-wrap justify-center gap-2">
-    <Button href="/lots" prefetch="hover" cacheFor="30s">
-      <Compass class="size-4" aria-hidden="true" /> Find parking
-    </Button>
+    <Button href="/lots" prefetch="hover" cacheFor="30s"><Compass class="size-4" aria-hidden="true" /> Find parking</Button>
     <Button variant="outline" onclick={goBack}>Go back</Button>
   </div>
 </div>

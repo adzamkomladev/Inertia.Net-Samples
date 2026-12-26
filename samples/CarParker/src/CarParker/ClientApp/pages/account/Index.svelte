@@ -63,16 +63,17 @@
         class={`${overstayEnd ? 'bg-cta/20 ring-cta/50 ring-1 ring-inset' : 'bg-spot-free/25'} flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl p-4`}
         aria-label={overstayEnd ? 'Current session, overstaying' : 'Current session'}
       >
-        {#if overstayEnd}<ClockAlert class="text-cta-ink size-6 shrink-0" aria-hidden="true" />{:else}<CarFront
-            class="size-6 shrink-0"
-            aria-hidden="true"
-          />{/if}
+        {#if overstayEnd}
+          <ClockAlert class="text-cta-ink size-6 shrink-0" aria-hidden="true" />
+        {:else}
+          <CarFront class="size-6 shrink-0" aria-hidden="true" />
+        {/if}
         <p class="min-w-0 flex-1 font-semibold">
           Parked at {account.activeSession.lotName}, bay {account.activeSession.spotLabel}
-          <span class="text-muted-foreground block text-sm font-normal"
-            >Checked in {fmtDateTime(account.activeSession.enteredAtUtc, account.activeSession.lotTimeZoneId)}
-            {shortZone(account.activeSession.lotTimeZoneId, account.activeSession.enteredAtUtc)}</span
-          >
+          <span class="text-muted-foreground block text-sm font-normal">
+            Checked in {fmtDateTime(account.activeSession.enteredAtUtc, account.activeSession.lotTimeZoneId)}
+            {shortZone(account.activeSession.lotTimeZoneId, account.activeSession.enteredAtUtc)}
+          </span>
         </p>
         {#if overstayEnd && account.activeSession}
           <div class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-cta/40 pt-3" role="status">
@@ -128,8 +129,10 @@
         <Link
           href="/account/bookings"
           prefetch="hover"
-          class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4">All bookings</Link
+          class="text-primary inline-flex min-h-11 items-center font-semibold hover:underline underline-offset-4"
         >
+          All bookings
+        </Link>
       </header>
       {#if account.upcoming.length}
         <ul class="divide-y">
@@ -145,9 +148,9 @@
                 </span>
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-semibold">
-                    {booking.lotName}{#if booking.spotLabel}<span class="text-muted-foreground font-medium">
-                        · bay {booking.spotLabel}</span
-                      >{/if}
+                    {booking.lotName}{#if booking.spotLabel}
+                      <span class="text-muted-foreground font-medium">· bay {booking.spotLabel}</span>
+                    {/if}
                   </p>
                   <p class="text-muted-foreground text-sm tabular-nums">
                     {booking.window === 'recurring'
@@ -177,10 +180,11 @@
       <div class="flex items-center gap-2">
         <dt>Unread alerts</dt>
         <dd class="text-foreground font-semibold tabular-nums">{account.unreadAlerts}</dd>
-        {#if account.unreadAlerts}<Link
-            href="/account/alerts"
-            class="text-primary -my-2 inline-flex min-h-11 items-center px-1 font-semibold hover:underline">Read</Link
-          >{/if}
+        {#if account.unreadAlerts}
+          <Link href="/account/alerts" class="text-primary -my-2 inline-flex min-h-11 items-center px-1 font-semibold hover:underline">
+            Read
+          </Link>
+        {/if}
       </div>
     </dl>
   {/if}

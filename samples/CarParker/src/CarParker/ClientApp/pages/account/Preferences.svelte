@@ -165,10 +165,11 @@
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button type="submit" class="w-fit" disabled={profileForm.processing}>
-          {#if profileForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save
-              class="size-4"
-              aria-hidden="true"
-            />{/if}
+          {#if profileForm.processing}
+            <Loader2 class="animate-spin" aria-hidden="true" />
+          {:else}
+            <Save class="size-4" aria-hidden="true" />
+          {/if}
           {profileForm.processing ? 'Saving…' : 'Save profile'}
         </Button>
         <p class="text-muted-foreground text-sm">Saves your avatar, name and phone.</p>
@@ -201,9 +202,9 @@
             <span class="plate text-base">{vehicle.plate}</span>
             <span class="min-w-0 flex-1 truncate text-sm">{vehicle.label ?? ''}</span>
             {#if vehicle.isDefault}
-              <span class="text-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold"
-                ><Star class="size-3.5 fill-current" aria-hidden="true" /> Default</span
-              >
+              <span class="text-primary inline-flex shrink-0 items-center gap-1 text-xs font-semibold">
+                <Star class="size-3.5 fill-current" aria-hidden="true" /> Default
+              </span>
             {:else}
               <Button
                 variant="ghost"
@@ -212,8 +213,9 @@
                 disabled={!!busyPlate}
                 aria-label={`Make ${vehicle.plate} the default`}
                 onclick={() => makeDefault(vehicle.plate)}
-                ><Star aria-hidden="true" /><span class="hidden sm:inline">Make default</span></Button
               >
+                <Star aria-hidden="true" /><span class="hidden sm:inline">Make default</span>
+              </Button>
             {/if}
             <Button
               variant="ghost"
@@ -268,17 +270,21 @@
               adding = false
               newVehicle.reset()
               vehiclesForm.clearErrors()
-            }}>Cancel</Button
+            }}
           >
+            Cancel
+          </Button>
           <Button type="submit" disabled={!newVehicle.plate.trim() || !!busyPlate}>
             {#if busyPlate}<Loader2 class="animate-spin" aria-hidden="true" />{/if} Save
           </Button>
         </div>
       </form>
     {/if}
-    {#if vehiclesForm.errors.vehicles}<p class="text-destructive animate-rise mt-3 text-sm" role="alert">
+    {#if vehiclesForm.errors.vehicles}
+      <p class="text-destructive animate-rise mt-3 text-sm" role="alert">
         {vehiclesForm.errors.vehicles}
-      </p>{/if}
+      </p>
+    {/if}
   </section>
 
   <!-- Preferences -->
@@ -299,10 +305,11 @@
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button type="submit" class="w-fit" disabled={prefsForm.processing}>
-          {#if prefsForm.processing}<Loader2 class="animate-spin" aria-hidden="true" />{:else}<Save
-              class="size-4"
-              aria-hidden="true"
-            />{/if}
+          {#if prefsForm.processing}
+            <Loader2 class="animate-spin" aria-hidden="true" />
+          {:else}
+            <Save class="size-4" aria-hidden="true" />
+          {/if}
           {prefsForm.processing ? 'Saving…' : 'Save theme'}
         </Button>
         <p class="text-muted-foreground text-sm">Saves the theme only.</p>
@@ -312,7 +319,13 @@
     <fieldset class="mt-6 grid gap-3 border-t pt-5" aria-describedby="email-settings-hint">
       <legend class="float-left w-full text-sm font-semibold">E-mail and reminders</legend>
       <p id="email-settings-hint" class="text-muted-foreground -mt-2 text-sm">Each switch saves as soon as you flip it.</p>
-      {#each [['bookingReminders', 'Booking reminders', 'A nudge before each window starts.'], ['emailOnCheckout', 'E-mail on check-out', 'A receipt when a session ends on your spot.'], ['emailOnRefund', 'Refund e-mails', 'Decisions and payouts on your refund requests.']] as [key, label, description]}
+      {#each
+        [
+          ['bookingReminders', 'Booking reminders', 'A nudge before each window starts.'],
+          ['emailOnCheckout', 'E-mail on check-out', 'A receipt when a session ends on your spot.'],
+          ['emailOnRefund', 'Refund e-mails', 'Decisions and payouts on your refund requests.'],
+        ] as [key, label, description]
+      }
         <label class="flex min-h-11 cursor-pointer items-start gap-3 py-1">
           <Switch
             id={key}

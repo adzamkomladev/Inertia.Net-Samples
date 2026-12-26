@@ -34,10 +34,10 @@ static class ReceiptDocument
     };
     static readonly Dictionary<string, string> Rules = new()
     {
-        ["24h_full"] = "Full refund (24h+ lead)",
-        ["4h_half"] = "Half refund (4h+ lead)",
-        ["late_none"] = "Late cancellation",
-        ["policy_payout"] = "Spot Cover payout",
+        [RefundRules.Full] = "Full refund (24h+ lead)",
+        [RefundRules.Half] = "Half refund (4h+ lead)",
+        [RefundRules.None] = "Late cancellation",
+        [RefundRules.PolicyPayout] = "Spot Cover payout",
     };
 
     public static byte[] Render(BookingReceipt r, string appName) =>

@@ -89,6 +89,13 @@ public static class InertiaSetup
                 }
             );
 
+            // Keep live and deferred reloads working across deploys. Full visits still refresh assets.
+            o.AnswerReloadsFromOldVersions = true;
+            // Only the dashboard counts are safe to start before Vue boots.
+            o.FetchDeferredPropsEarly = true;
+            o.AllowEarlyFetch = (http, group) =>
+                http.Request.Path == "/dashboard"
+                && group == "totalContacts,totalOrganizations,recentNotesCount";
             o.Pages.Directory = "ClientApp/pages";
             // Preload the current page's lazy chunk and its static JS imports on first visit.
             o.Vite.PageModule = component => $"ClientApp/pages/{component}.vue";
@@ -105,8 +112,6 @@ public static class InertiaSetup
                 context.Request.Path.StartsWithSegments("/features/events/location-event/deploy")
                     ? "new-asset-version-hash"
                     : null;
-            // The Big Integers page overrides this per response with .PreserveBigIntegers(bool).
-            o.PreserveBigIntegers = true;
             o.Pagination.MaxPage = 1000;
             o.State.UseSession();
             o.State.RememberPreviousUrl = true;

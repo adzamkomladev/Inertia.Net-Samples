@@ -6,7 +6,7 @@ export const routeConfig = { base: '' }
 
 export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'query'
 export type RouteDefinition<M extends Method = Method> = { url: string; method: M; component?: string }
-type QueryScalar = string | number | boolean
+type QueryScalar = string | number | bigint | boolean
 export type RouteOptions = { query?: Record<string, QueryScalar | QueryScalar[] | null | undefined> }
 type Part = string | [name: string, optional: boolean, fallback: string | null, catchAll: boolean]
 
@@ -1243,6 +1243,258 @@ export interface RouteResponses {
   'login.store': unknown
   'register.store': unknown
   'support.store': SaveResult
+}
+
+export interface RouteBodiesByMethod {
+  'account.insurance.claims.store': {
+    post: InsuranceClaimInput
+  }
+  'account.preferences.update': {
+    put: PreferencesInput
+  }
+  'account.profile.update': {
+    put: ProfileInput
+  }
+  'account.repairs.store': {
+    post: RepairInput
+  }
+  'account.reviews.store': {
+    post: ReviewInput
+  }
+  'account.support.reply': {
+    post: ReplyInput
+  }
+  'account.support.store': {
+    post: TicketInput
+  }
+  'account.warranties.claims.store': {
+    post: WarrantyClaimInput
+  }
+  'account.warranties.serial': {
+    post: SerialInput
+  }
+  'admin.care.insurance-claims.decide': {
+    post: InsuranceDecisionInput
+  }
+  'admin.care.repairs.update': {
+    post: RepairUpdateInput
+  }
+  'admin.care.warranty-claims.decide': {
+    post: WarrantyDecisionInput
+  }
+  'admin.catalog.restock': {
+    post: RestockInput
+  }
+  'admin.catalog.store': {
+    post: ProductInput
+  }
+  'admin.catalog.update': {
+    post: ProductInput
+  }
+  'admin.categories.store': {
+    post: CategoryInput
+  }
+  'admin.categories.update': {
+    post: CategoryInput
+  }
+  'admin.deliveries.assign': {
+    post: AssignInput
+  }
+  'admin.deliveries.deliver': {
+    post: DeliverInput
+  }
+  'admin.deliveries.fail': {
+    post: FailInput
+  }
+  'admin.deliveries.note': {
+    post: NoteInput
+  }
+  'admin.orders.refund': {
+    post: RefundInput
+  }
+  'admin.orders.status': {
+    post: MoveOrderInput
+  }
+  'admin.reviews.update': {
+    post: ReviewStateInput
+  }
+  'admin.riders.store': {
+    post: RiderInput
+  }
+  'admin.riders.update': {
+    post: RiderInput
+  }
+  'admin.settings.update': {
+    post: StoreSettingsView
+  }
+  'admin.support.decide': {
+    post: TicketActionInput
+  }
+  'admin.support.reply': {
+    post: ReplyInput
+  }
+  'admin.team.store': {
+    post: TeamInput
+  }
+  'admin.zones.store': {
+    post: ZoneInput
+  }
+  'admin.zones.update': {
+    post: ZoneInput
+  }
+  'checkout.save': {
+    post: SaveCart
+  }
+  'checkout.store': {
+    post: CheckoutInput
+  }
+  'login.store': {
+    post: LoginInput
+  }
+  'register.store': {
+    post: RegisterInput
+  }
+  'support.store': {
+    post: GuestComplaintInput
+  }
+  'uploads.presign': {
+    post: PresignInput
+  }
+}
+
+export interface RouteResponsesByMethod {
+  'account.credit.installments.pay': {
+    post: SaveResult
+  }
+  'account.insurance.attach': {
+    post: SaveResult
+  }
+  'account.insurance.claims.store': {
+    post: SaveResult
+  }
+  'account.preferences.update': {
+    put: SaveResult
+  }
+  'account.profile.update': {
+    put: SaveResult
+  }
+  'account.repairs.store': {
+    post: SaveResult
+  }
+  'account.reviews.store': {
+    post: SaveResult
+  }
+  'account.support.reply': {
+    post: SaveResult
+  }
+  'account.support.store': {
+    post: SaveResult
+  }
+  'account.warranties.claims.store': {
+    post: SaveResult
+  }
+  'account.warranties.serial': {
+    post: SaveResult
+  }
+  'admin.care.insurance-claims.decide': {
+    post: SaveResult
+  }
+  'admin.care.repairs.update': {
+    post: SaveResult
+  }
+  'admin.care.warranty-claims.decide': {
+    post: SaveResult
+  }
+  'admin.catalog.restock': {
+    post: SaveResult
+  }
+  'admin.catalog.store': {
+    post: SaveResult
+  }
+  'admin.catalog.update': {
+    post: SaveResult
+  }
+  'admin.categories.store': {
+    post: SaveResult
+  }
+  'admin.categories.update': {
+    post: SaveResult
+  }
+  'admin.deliveries.assign': {
+    post: SaveResult
+  }
+  'admin.deliveries.deliver': {
+    post: SaveResult
+  }
+  'admin.deliveries.fail': {
+    post: SaveResult
+  }
+  'admin.deliveries.note': {
+    post: SaveResult
+  }
+  'admin.deliveries.pickup': {
+    post: SaveResult
+  }
+  'admin.orders.refund': {
+    post: SaveResult
+  }
+  'admin.orders.status': {
+    post: SaveResult
+  }
+  'admin.payments.settle': {
+    post: SaveResult
+  }
+  'admin.reviews.update': {
+    post: SaveResult
+  }
+  'admin.riders.store': {
+    post: SaveResult
+  }
+  'admin.riders.update': {
+    post: SaveResult
+  }
+  'admin.settings.update': {
+    post: SaveResult
+  }
+  'admin.support.decide': {
+    post: SaveResult
+  }
+  'admin.support.reply': {
+    post: SaveResult
+  }
+  'admin.team.remove': {
+    post: SaveResult
+  }
+  'admin.team.store': {
+    post: SaveResult
+  }
+  'admin.zones.store': {
+    post: SaveResult
+  }
+  'admin.zones.update': {
+    post: SaveResult
+  }
+  'checkout.save': {
+    post: SaveResult
+  }
+  'checkout.store': {
+    post: unknown
+  }
+  'email.verification-notification': {
+    post: SaveResult
+  }
+  'email.verify.confirm': {
+    get: SaveResult
+  }
+  'login.store': {
+    post: unknown
+  }
+  'register.store': {
+    post: unknown
+  }
+  'support.store': {
+    post: SaveResult
+  }
 }
 
 export interface InsuranceClaimInput {

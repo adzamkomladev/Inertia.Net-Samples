@@ -27,6 +27,34 @@ public sealed class DashboardTests(AppFactory app) : AppTest(app)
     }
 
     [Fact]
+    public async Task Only_the_dashboard_counts_start_before_Vue_boots()
+    {
+        var html = await Client.GetStringAsync("/dashboard");
+        Assert.Contains("\"groups\":[\"totalContacts,totalOrganizations,recentNotesCount\"]", html);
+        var demo = await Client.GetStringAsync("/features/data-loading/deferred-props");
+        Assert.DoesNotContain("__inertiaEarly", demo);
+    }
+
+    [Fact]
+    public async Task A_dashboard_poll_sends_only_the_new_note_and_restores_the_latest_ten()
+    {
+        var contact = await App.SeedContactAsync();
+        for (var i = 0; i < 10; i++)
+            await App.SeedNoteAsync(contact.Id, $"Note {i}");
+
+        var page = await PageAsync("/dashboard");
+        var (_, held) = await page.ReloadHeldAsync(Client, "recentActivity");
+        await App.SeedNoteAsync(contact.Id, "Newest");
+        var (wire, restored) = await held.ReloadHeldAsync(Client, "recentActivity");
+
+        new AssertableInertia(wire).Has("recentActivity.rows", 1);
+        new AssertableInertia(restored)
+            .Has("recentActivity", 10)
+            .Where("recentActivity.0.body", "Newest")
+            .Where("recentActivity.9.body", "Note 1");
+    }
+
+    [Fact]
     public async Task Recent_activity_is_limited_to_ten()
     {
         var contact = await App.SeedContactAsync();

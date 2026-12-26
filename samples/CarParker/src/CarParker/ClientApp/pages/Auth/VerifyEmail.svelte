@@ -37,8 +37,11 @@
 </p>
 <p class="text-muted-foreground mt-4 text-sm">Nothing arrived? Check your spam folder or request a new link.</p>
 <Button size="lg" class="mt-8 w-full" disabled={sending} onclick={resend}>
-  {#if sending}<Loader2 class="animate-spin" aria-hidden="true" />
-  {:else if sent}<Check aria-hidden="true" />{/if}
+  {#if sending}
+    <Loader2 class="animate-spin" aria-hidden="true" />
+  {:else if sent}
+    <Check aria-hidden="true" />
+  {/if}
   {sending ? 'Sending…' : sent ? 'Sent. Send again' : 'Resend verification e-mail'}
 </Button>
 <p class="text-muted-foreground mt-6 text-center text-sm">
@@ -46,6 +49,8 @@
   <button
     type="button"
     class="text-brand focus-visible:ring-ring rounded font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2"
-    onclick={logout}>Log out</button
+    onclick={logout}
   >
+    Log out
+  </button>
 </p>

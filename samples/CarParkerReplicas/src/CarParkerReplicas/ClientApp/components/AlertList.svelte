@@ -50,7 +50,7 @@
 {:else}
   <ul class={cn('flex flex-col', className)} aria-label="Alerts">
     {#each alerts as alert (alert.id)}
-      {@const Icon = kindIcon[alert.kind] ?? Info}
+      {const Icon = $derived(kindIcon[alert.kind] ?? Info)}
       <li
         class={cn(
           'bg-card relative flex items-start gap-3.5 border-b px-4 py-3.5 transition-colors last:border-b-0 sm:px-5',

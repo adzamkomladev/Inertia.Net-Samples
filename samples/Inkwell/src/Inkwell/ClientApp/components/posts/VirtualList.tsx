@@ -57,7 +57,7 @@ export default function VirtualList<T extends { id: string }>({
   label: string
   params?: ReloadOptions
 }) {
-  const list = useRef<HTMLDivElement | null>(null)
+  'use no memo' // TanStack Virtual reads mutable scroll measurements on every render.
   const end = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const [margin, setMargin] = useState(0)
@@ -73,6 +73,7 @@ export default function VirtualList<T extends { id: string }>({
     setCount(items.length)
   }
   const done = useRef(new Set<string>())
+  // oxlint-disable-next-line react/incompatible-library -- This component explicitly opts out of memoization above.
   const virtual = useWindowVirtualizer({
     count: items.length,
     estimateSize: () => (data === 'users' ? 96 : 200),
@@ -82,7 +83,6 @@ export default function VirtualList<T extends { id: string }>({
   })
   // Callback ref measures the list top on mount, which avoids a mount effect.
   const measureMount = useCallback((node: HTMLDivElement | null) => {
-    list.current = node
     if (!node) return
     setMargin(node.getBoundingClientRect().top + window.scrollY)
     setMounted(true)

@@ -6,7 +6,7 @@ export const routeConfig = { base: '' }
 
 export type Method = 'get' | 'post' | 'put' | 'patch' | 'delete' | 'query'
 export type RouteDefinition<M extends Method = Method> = { url: string; method: M; component?: string }
-type QueryScalar = string | number | boolean
+type QueryScalar = string | number | bigint | boolean
 export type RouteOptions = { query?: Record<string, QueryScalar | QueryScalar[] | null | undefined> }
 type Part = string | [name: string, optional: boolean, fallback: string | null, catchAll: boolean]
 
@@ -511,6 +511,39 @@ export interface RouteBodies {
   'settings.preferences.update': PreferencesInput
   'settings.profile.update': ProfileInput
   'uploads.store': IFormFile
+}
+
+export interface RouteBodiesByMethod {
+  'admin.team.promote': {
+    post: PromoteInput
+  }
+  'admin.team.store': {
+    post: TeamInput
+  }
+  'login.store': {
+    post: LoginInput
+  }
+  'posts.comments.store': {
+    post: CommentInput
+  }
+  'posts.store': {
+    post: PostInput
+  }
+  'posts.update': {
+    put: PostInput
+  }
+  'register.store': {
+    post: RegisterInput
+  }
+  'settings.preferences.update': {
+    put: PreferencesInput
+  }
+  'settings.profile.update': {
+    put: ProfileInput
+  }
+  'uploads.store': {
+    post: IFormFile
+  }
 }
 
 export interface PromoteInput {

@@ -90,35 +90,39 @@ public static class DataLoadingFeature
             "Features/DataLoading/PartialReloads",
             new InertiaProps
             {
-                ["users"] = Inertia.Net.Inertia.Prop(
-                    () =>
-                        new[]
-                        {
-                            new
+                ["users"] = Inertia
+                    .Net.Inertia.Prop(
+                        () =>
+                            new[]
                             {
-                                id = 1,
-                                name = "Alice",
-                                role = "Admin",
-                            },
-                            new
-                            {
-                                id = 2,
-                                name = "Bob",
-                                role = "Editor",
-                            },
-                            new
-                            {
-                                id = 3,
-                                name = "Charlie",
-                                role = "Viewer",
-                            },
-                        }
-                ),
-                ["stats"] = Inertia.Net.Inertia.Prop(async ct => new
-                {
-                    total = await db.Contacts.CountAsync(ct),
-                    favorites = await db.Contacts.CountAsync(c => c.IsFavorite, ct),
-                }),
+                                new
+                                {
+                                    id = 1,
+                                    name = "Alice",
+                                    role = "Admin",
+                                },
+                                new
+                                {
+                                    id = 2,
+                                    name = "Bob",
+                                    role = "Editor",
+                                },
+                                new
+                                {
+                                    id = 3,
+                                    name = "Charlie",
+                                    role = "Viewer",
+                                },
+                            }
+                    )
+                    .SkipUnchanged(),
+                ["stats"] = Inertia
+                    .Net.Inertia.Prop(async ct => new
+                    {
+                        total = await db.Contacts.CountAsync(ct),
+                        favorites = await db.Contacts.CountAsync(c => c.IsFavorite, ct),
+                    })
+                    .SkipUnchanged(),
                 ["timestamp"] = Inertia.Net.Inertia.Prop(Now),
                 ["randomNumber"] = Inertia.Net.Inertia.Prop(() => Random.Shared.Next(1, 1001)),
             }
@@ -504,7 +508,7 @@ public static class DataLoadingFeature
     {
         var preserve = request.Query["preserve"].ToString() is not ("0" or "false");
 
-        // The per-response override wins over the global true: when false the long is written as a JSON number,
+        // Only this demo opts into preservation. When false the long is written as a JSON number,
         // so the browser rounds it; when true the page writer emits {"$bigint":"..."}.
         return Inertia
             .Net.Inertia.Render(

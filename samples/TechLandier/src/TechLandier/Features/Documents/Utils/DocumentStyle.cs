@@ -18,7 +18,6 @@ static class DocumentStyle
     public static readonly Color Soft = Color.FromHex("#f4f6f8");
     public static readonly Color Success = Color.FromHex("#0b7643");
     public static readonly Color SuccessSoft = Color.FromHex("#e3f3ea");
-    public static readonly Color Warning = Color.FromHex("#975800");
     public static readonly Color Danger = Color.FromHex("#c2181d");
     public static readonly Color DangerSoft = Color.FromHex("#fbe6e6");
 

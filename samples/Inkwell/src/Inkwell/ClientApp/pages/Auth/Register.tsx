@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import PasswordInput, { StrengthMeter } from '@/components/PasswordInput'
+import { routes, type RouteBodiesByMethod } from '@/types/routes'
 
-type Field = 'name' | 'email' | 'password' | 'passwordConfirmation'
+type Registration = RouteBodiesByMethod['register.store']['post']
 
-const fields: { name: Field; label: string; type: string; autoComplete: string }[] = [
+const fields: { name: keyof Registration; label: string; type: string; autoComplete: string }[] = [
   { name: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
   { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
   { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password' },
@@ -16,7 +17,7 @@ const fields: { name: Field; label: string; type: string; autoComplete: string }
 ]
 
 export default function Register() {
-  const form = useForm({ name: '', email: '', password: '', passwordConfirmation: '' }).withPrecognition('post', '/register')
+  const form = useForm(routes.register.store(), { name: '', email: '', password: '', passwordConfirmation: '' } satisfies Registration)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()

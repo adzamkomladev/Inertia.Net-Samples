@@ -161,15 +161,3 @@ public sealed class ContactInput
     [JsonPropertyName("organization_id")]
     public int? OrganizationId { get; init; }
 }
-
-public sealed class OrganizationInput
-{
-    [JsonPropertyName("name")]
-    public string? Name { get; init; }
-}
-
-public sealed class NoteInput
-{
-    [JsonPropertyName("body")]
-    public string? Body { get; init; }
-}

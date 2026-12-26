@@ -36,7 +36,8 @@ function log(message: string) {
                 controller="app/Http/Controllers/Feature/DataLoadingController.php#L39"
             >
                 Selectively reload specific props using
-                <code class="text-xs">only</code> and <code class="text-xs">except</code>.
+                <code class="text-xs">only</code> and <code class="text-xs">except</code>. Click <strong>only: users</strong> twice and
+                compare the responses in the Network tab. The second response omits unchanged users, and the client restores the list.
             </FeatureHeader>
 
             <div class="grid gap-6 lg:grid-cols-2">

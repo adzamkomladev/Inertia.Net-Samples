@@ -109,7 +109,9 @@
         <span class="text-muted-foreground block text-xs">
           {#if quote.windows}
             {quote.hours} h × {money(tariff.ratePerHourCents)}{quote.windows > 1 ? ` × ${quote.windows} visits` : ''}
-          {:else}Choose a start and end time{/if}
+          {:else}
+            Choose a start and end time
+          {/if}
         </span>
       </dt>
       <dd class="font-semibold tabular-nums">{money(quote.parkingCents)}</dd>
@@ -123,9 +125,9 @@
       <div class="flex items-baseline justify-between gap-3">
         <dt>
           Spot Cover
-          <span class="text-muted-foreground block text-xs"
-            >{tariff.insurancePercent}% of parking, min {money(tariff.insuranceMinCents)}</span
-          >
+          <span class="text-muted-foreground block text-xs">
+            {tariff.insurancePercent}% of parking, min {money(tariff.insuranceMinCents)}
+          </span>
         </dt>
         <dd class="font-semibold tabular-nums">{money(quote.coverCents)}</dd>
       </div>

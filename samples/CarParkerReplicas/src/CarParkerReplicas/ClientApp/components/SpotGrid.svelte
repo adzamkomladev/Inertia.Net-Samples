@@ -159,12 +159,12 @@
             {#if row.length}
               <div class="grid grid-cols-6 gap-0.5 sm:gap-1.5" style={`max-width:${Math.max(row.length, 6) * 5.2}rem`}>
                 {#each row as spot (spot.id)}
-                  {@const state = stateOf(spot)}
-                  {@const meta = stateMeta[state]}
-                  {@const type = typeMeta[spot.type]}
-                  {@const selected = selectedId === spot.id}
-                  {@const Glyph = selected ? Check : meta.glyph}
-                  {@const clickable = selectable && selectableStates.includes(spot.state)}
+                  {const state = $derived(stateOf(spot))}
+                  {const meta = $derived(stateMeta[state])}
+                  {const type = $derived(typeMeta[spot.type])}
+                  {const selected = $derived(selectedId === spot.id)}
+                  {const Glyph = $derived(selected ? Check : meta.glyph)}
+                  {const clickable = $derived(selectable && selectableStates.includes(spot.state))}
                   <button
                     type="button"
                     disabled={!clickable}
@@ -206,7 +206,7 @@
         </li>
       {/each}
       {#each presentTypes as type (type)}
-        {@const entry = typeMeta[type]!}
+        {const entry = $derived(typeMeta[type]!)}
         <li class="inline-flex items-center gap-1.5"><entry.icon class="size-4" aria-hidden="true" /> {entry.label}</li>
       {/each}
     </ul>

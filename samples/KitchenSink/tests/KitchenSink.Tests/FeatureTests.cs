@@ -76,6 +76,23 @@ public sealed class LinksTests(AppFactory app) : AppTest(app)
 public sealed class LocationEventTests(AppFactory app) : AppTest(app)
 {
     [Fact]
+    public async Task A_tab_open_before_deployment_can_still_reload_deferred_props()
+    {
+        using var response = await Client.InertiaGetAsync(
+            "/dashboard",
+            "old-version",
+            request =>
+            {
+                request.Headers.Add("X-Inertia-Partial-Component", "Crm/Dashboard");
+                request.Headers.Add("X-Inertia-Partial-Data", "totalContacts");
+            }
+        );
+        var page = await response.GetInertiaPageAsync();
+        Assert.Equal("old-version", page.Version);
+        new AssertableInertia(page).Has("totalContacts").Missing("recentActivity");
+    }
+
+    [Fact]
     public async Task A_version_mismatch_returns_a_location_visit()
     {
         using var response = await Client.InertiaRequestAsync(
@@ -208,29 +225,14 @@ public sealed class QueryVisitTests(AppFactory app) : AppTest(app)
     [Fact]
     public async Task The_query_body_applies_to_partial_reloads()
     {
-        using var response = await Client.InertiaRequestAsync(
-            new HttpMethod("QUERY"),
-            "/features/navigation/query-visits",
-            new StringContent(
-                """{"search":"Jane"}""",
-                System.Text.Encoding.UTF8,
-                "application/json"
-            ),
-            AppFactory.Version,
-            request =>
-            {
-                request.Headers.TryAddWithoutValidation(
-                    "X-Inertia-Partial-Component",
-                    "Features/Navigation/QueryVisits"
-                );
-                request.Headers.TryAddWithoutValidation(
-                    "X-Inertia-Partial-Data",
-                    "contacts,matches"
-                );
-            }
+        var initial = await PageAsync("/features/navigation/query-visits");
+        var page = await initial.ReloadQueryAsync(
+            Client,
+            () => JsonContent.Create(new { search = "Jane" }),
+            "contacts",
+            "matches"
         );
 
-        var page = await response.GetInertiaPageAsync();
         Assert.Single(page.Prop("contacts")!.AsArray());
         Assert.Equal("Jane Roe", page.Prop("contacts.0.name")!.GetValue<string>());
         Assert.Equal(1, page.Prop("matches")!.GetValue<int>());

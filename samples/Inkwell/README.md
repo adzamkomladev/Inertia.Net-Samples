@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.14.3 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.14.6 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -17,7 +17,7 @@ settings and notification sound.
 - Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
   no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.14.3
+## How it uses Inertia.Net 1.14.6
 
 | Feature | Where |
 |---|---|
@@ -31,6 +31,7 @@ settings and notification sound.
 | `.Timeout()` + `.Parallel()` | Analytics props, each loader on its own `DbContext` from `IDbContextFactory<AppDb>`; top posts is bounded at 5 s |
 | `Props.CacheMaxBytes`, `Vite.PageModule`, `Vite.StartDevServer` | Bounded prop cache, first-visit page preload and `dotnet watch` development |
 | `.Cache(key, ttl, staleFor, tags)` | Analytics props, keyed by user, post, range and window; tagged per user/post and served stale while one request refreshes |
+| `.SendWhenCached()` | A cached summary arrives with the author or post analytics page. A cache miss defers it along with the charts |
 | `IInertiaCache` invalidation | Creating, updating or deleting a post removes that author's analytics entries immediately |
 | `Once` | Shared `appName` |
 | `MapInertia` | `/posts/create` |

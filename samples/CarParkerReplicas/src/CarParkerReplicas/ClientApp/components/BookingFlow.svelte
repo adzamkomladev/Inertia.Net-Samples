@@ -350,7 +350,12 @@
     <!-- 1 · When -->
     <Step number={1} title="When" done={whenDone} summary={whenDone ? whenLabel : ''} id="when">
       <div class="bg-muted grid grid-cols-2 gap-1 rounded-xl p-1" role="tablist" aria-label="Booking type">
-        {#each [['single', 'One-off', CalendarDays], ['recurring', 'Weekly', Repeat2]] as const as [value, label, Icon] (value)}
+        {#each
+          [
+            ['single', 'One-off', CalendarDays],
+            ['recurring', 'Weekly', Repeat2],
+          ] as const as [value, label, Icon] (value)
+        }
           <button
             type="button"
             role="tab"
@@ -359,8 +364,10 @@
             class={cn(
               'flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-base font-semibold transition-colors',
               tab === value ? 'bg-card shadow-card' : 'text-muted-foreground hover:text-foreground',
-            )}><Icon class="size-4" aria-hidden="true" /> {label}</button
+            )}
           >
+            <Icon class="size-4" aria-hidden="true" /> {label}
+          </button>
         {/each}
       </div>
       <p class="text-muted-foreground mt-3 text-sm">Times are {zoneNote}, the lot's local time.</p>
@@ -391,8 +398,10 @@
                   class={cn(
                     'ring-input min-h-11 flex-1 rounded-lg text-sm font-semibold ring-1 ring-inset transition-colors disabled:opacity-40 md:min-h-10',
                     currentHours === hours ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card hover:bg-accent',
-                  )}>{hours}h</button
+                  )}
                 >
+                  {hours}h
+                </button>
               {/each}
             </div>
           </div>
@@ -414,8 +423,10 @@
                   class={cn(
                     'ring-input min-h-11 min-w-14 rounded-lg px-3 text-sm font-semibold ring-1 ring-inset transition-colors md:min-h-10',
                     days.includes(day.num) ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card hover:bg-accent',
-                  )}>{day.short}</button
+                  )}
                 >
+                  {day.short}
+                </button>
               {/each}
             </div>
           </div>
@@ -434,17 +445,23 @@
             </div>
           </div>
           <p class="text-muted-foreground text-sm">
-            {#if visits}{visits} visit{visits === 1 ? '' : 's'}, starting tomorrow, on the same bay each time.{:else}Pick at least one day
-              and a valid time range.{/if}
+            {#if visits}
+              {visits} visit{visits === 1 ? '' : 's'}, starting tomorrow, on the same bay each time.
+            {:else}
+              Pick at least one day and a valid time range.
+            {/if}
           </p>
         </div>
       {/if}
-      {#if windowError}<p class="text-destructive mt-3 text-sm" role="alert">{windowError}</p>{:else if hoursError}<p
-          class="text-destructive mt-3 text-sm"
-          role="alert"
-        >
+      {#if windowError}
+        <p class="text-destructive mt-3 text-sm" role="alert">{windowError}</p>
+      {:else if hoursError}
+        <p class="text-destructive mt-3 text-sm" role="alert">
           {hoursError}
-        </p>{:else if problem('when')}<p class="text-destructive mt-3 text-sm" role="alert">{problem('when')}</p>{/if}
+        </p>
+      {:else if problem('when')}
+        <p class="text-destructive mt-3 text-sm" role="alert">{problem('when')}</p>
+      {/if}
     </Step>
 
     <!-- 2 · Spot -->
@@ -460,19 +477,19 @@
           <span>Bays free <span class="font-semibold tabular-nums">{whenLabel}</span></span>
         {:else if mapPending}
           <Loader2 class="text-muted-foreground size-4 shrink-0 animate-spin" aria-hidden="true" />
-          <span class="text-muted-foreground"
-            >Checking bays for <span class="text-foreground font-semibold tabular-nums">{whenLabel}</span>…</span
-          >
+          <span class="text-muted-foreground">
+            Checking bays for <span class="text-foreground font-semibold tabular-nums">{whenLabel}</span>…
+          </span>
         {:else if mapUnchecked}
-          <span class="text-destructive"
-            >We could not check bays for that time. <a href="#when" class="underline underline-offset-4">Fix the time in step 1</a>; the map
-            shows bays free right now.</span
-          >
+          <span class="text-destructive">
+            We could not check bays for that time. <a href="#when" class="underline underline-offset-4">Fix the time in step 1</a>; the map
+            shows bays free right now.
+          </span>
         {:else if hoursError}
-          <span class="text-destructive"
-            >That time is outside opening hours. <a href="#when" class="underline underline-offset-4">Fix the time in step 1</a> to see bays free
-            then; the map shows bays free right now.</span
-          >
+          <span class="text-destructive">
+            That time is outside opening hours. <a href="#when" class="underline underline-offset-4">Fix the time in step 1</a> to see bays
+            free then; the map shows bays free right now.
+          </span>
         {:else}
           <span class="text-muted-foreground">Showing bays free right now. Choose a time to see what is free then.</span>
         {/if}
@@ -501,12 +518,13 @@
           {mapForWindow ? 'No bay is free for that time. Try another time or day.' : 'This lot has no free bays right now.'}
         </p>
       {/if}
-      {#if form.errors.spotId}<p class="text-destructive mt-3 text-sm" role="alert">{form.errors.spotId}</p>{:else if problem('spot')}<p
-          class="text-destructive mt-3 text-sm"
-          role="alert"
-        >
+      {#if form.errors.spotId}
+        <p class="text-destructive mt-3 text-sm" role="alert">{form.errors.spotId}</p>
+      {:else if problem('spot')}
+        <p class="text-destructive mt-3 text-sm" role="alert">
           {problem('spot')}
-        </p>{/if}
+        </p>
+      {/if}
     </Step>
 
     <!-- 3 · Cover -->
@@ -531,9 +549,8 @@
             <span class="text-primary ml-auto tabular-nums">+{money(coverPrice)}</span>
           </span>
           <span class="text-muted-foreground mt-1 block text-sm leading-6">
-            Pays out up to {money(tariff.coverageCents)} at this lot for {tariff.insurancePercent}% of the parking charge (minimum {money(
-              tariff.insuranceMinCents,
-            )}). You can file a claim from your account.
+            Pays out up to {money(tariff.coverageCents)} at this lot for {tariff.insurancePercent}% of the parking charge (minimum
+            {money(tariff.insuranceMinCents)}). You can file a claim from your account.
           </span>
         </span>
       </label>
@@ -545,7 +562,7 @@
         {#if vehicles.length}
           <div class="flex flex-wrap gap-2 sm:col-span-2" role="group" aria-label="Saved vehicles">
             {#each vehicles as vehicle (vehicle.plate)}
-              {@const picked = form.plateNo.trim().toUpperCase() === vehicle.plate}
+              {const picked = $derived(form.plateNo.trim().toUpperCase() === vehicle.plate)}
               <button
                 type="button"
                 aria-pressed={picked}
@@ -576,17 +593,21 @@
             aria-invalid={!!problem('plate') || !!form.errors.plateNo}
             class="font-display text-lg font-bold tracking-wider uppercase"
           />
-          {#if !vehicles.length}<Link
+          {#if !vehicles.length}
+            <Link
               href="/account/preferences"
               class="text-muted-foreground hover:text-foreground w-fit text-xs underline-offset-4 hover:underline"
-              >Save your plates in your profile for faster checkout</Link
-            >{/if}
-          {#if form.errors.plateNo}<p class="text-destructive text-sm" role="alert">{form.errors.plateNo}</p>{:else if problem('plate')}<p
-              class="text-destructive text-sm"
-              role="alert"
             >
+              Save your plates in your profile for faster checkout
+            </Link>
+          {/if}
+          {#if form.errors.plateNo}
+            <p class="text-destructive text-sm" role="alert">{form.errors.plateNo}</p>
+          {:else if problem('plate')}
+            <p class="text-destructive text-sm" role="alert">
               {problem('plate')}
-            </p>{/if}
+            </p>
+          {/if}
         </div>
         <div class="grid gap-2">
           <Label for="method">Pay by</Label>

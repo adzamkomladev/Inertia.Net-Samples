@@ -125,11 +125,11 @@
           dragging ? 'border-brand bg-brand/5 text-foreground' : 'border-input bg-muted/30',
         )}
       >
-        {#if uploader.uploading}<Loader2 class="size-5 animate-spin" aria-hidden="true" />{:else}<ImagePlus
-            class="size-5"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />{/if}
+        {#if uploader.uploading}
+          <Loader2 class="size-5 animate-spin" aria-hidden="true" />
+        {:else}
+          <ImagePlus class="size-5" strokeWidth={1.75} aria-hidden="true" />
+        {/if}
         <span>{uploader.uploading ? 'Uploading…' : dragging ? 'Drop to upload' : 'Drag an image here'}</span>
         <Button
           type="button"
@@ -137,8 +137,10 @@
           size="sm"
           class="mt-1 rounded-full"
           disabled={uploader.uploading}
-          onclick={() => input?.click()}>Choose image</Button
+          onclick={() => input?.click()}
         >
+          Choose image
+        </Button>
       </div>
     {/if}
   </div>

@@ -88,11 +88,6 @@ export function fmtRange(start: string | null | undefined, end: string | null | 
   return `${fmtDate(start, false, tz)} – ${fmtDate(end, true, tz)}`
 }
 
-/** "14:00–18:00" from a pair of HH:mm strings. */
-export function fmtDayWindow(timeFrom: string, timeTo: string): string {
-  return `${timeFrom}–${timeTo}`
-}
-
 /** "New York time (EST)" for America/New_York at that instant, "UTC" for UTC. */
 export function zoneLabel(tz: string, at: Date | string = new Date()): string {
   if (!tz || tz === 'UTC' || tz === 'Etc/UTC') return 'UTC'
