@@ -1,7 +1,7 @@
 import { createInertiaApp } from '@inertiajs/vue3';
 import './app.css';
 import { initializeTheme } from './composables/useAppearance';
-import { setupInertiaProps } from './lib/inertia-props';
+import { setupInertiaProps } from '@inertia-dotnet/client/props';
 import { installLinkPrefetch } from './lib/link-prefetch';
 import { live } from './lib/live';
 

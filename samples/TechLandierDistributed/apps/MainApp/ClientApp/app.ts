@@ -4,7 +4,7 @@ import { createInertiaApp } from '@inertiajs/vue3'
 import AppToaster from './components/AppToaster.vue'
 import OfflineBanner from './components/OfflineBanner.vue'
 import { layout, title } from './setup'
-import { signalr } from './lib/inertia-signalr'
+import { signalr } from '@inertia-dotnet/client/signalr'
 import { installLinkPrefetch } from './lib/link-prefetch'
 
 // @inertiajs/vite injects the page resolver (ClientApp/pages/**). Hydrates automatically when the page was server-rendered.

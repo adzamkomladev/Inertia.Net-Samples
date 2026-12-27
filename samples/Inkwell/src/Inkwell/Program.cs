@@ -1,3 +1,4 @@
+using Inertia.Net.Pwa;
 using Inkwell.Data;
 using Inkwell.Features.Analytics;
 using Inkwell.Features.Auth;
@@ -20,6 +21,7 @@ builder.AddBlogInertia();
 builder.AddBlogFeatures();
 builder.AddStoreRunwick();
 
+builder.AddAppPwa();
 var app = builder.Build();
 if (
     RunwickSetup.IsEnabled(app.Configuration)
@@ -39,6 +41,7 @@ app.UseBlogPipeline();
 
 // Live props and the feed's public post events share one Server-Sent Events stream.
 app.MapInertiaLiveSse();
+app.MapInertiaPwa().RequireRateLimiting(RateLimits.Writes);
 
 app.MapHealthChecks("/health");
 

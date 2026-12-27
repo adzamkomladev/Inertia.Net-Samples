@@ -46,9 +46,7 @@ public static class Auth
                     // The cookie handler does not clear the request principal either: the inline login render and its
                     // antiforgery token must see the signed-out request. Rotates the history encryption key, so Back on a
                     // shared device cannot show the previous user's pages.
-                    ctx.User = new ClaimsPrincipal(
-                        new ClaimsIdentity(CookieAuthenticationDefaults.AuthenticationScheme)
-                    );
+                    ctx.User = new ClaimsPrincipal(new ClaimsIdentity());
                     ctx.Inertia().ClearHistory();
                     // An Inertia visit renders the login page inline; the auth prop already sees the signed-out request.
                     if (ctx.InertiaRequest().IsInertia)

@@ -22,3 +22,6 @@ docker-compose*.yml
 !**/.env.example
 
 **/storage
+
+**/wwwroot/sw.js
+**/wwwroot/pwa/library.js

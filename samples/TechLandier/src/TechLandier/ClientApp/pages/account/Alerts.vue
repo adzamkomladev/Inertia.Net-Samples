@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeviceAlerts from '@/components/DeviceAlerts.vue'
 import { computed } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import { BellOff, CheckCheck, Gift, Package, ShieldCheck, Wrench, CreditCard, MessageSquare, BadgeCheck } from '@lucide/vue'
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { fmtDateTime } from '@/lib/time'
 import type { AlertRow, NumberedPage } from '@/types'
 
-const props = defineProps<{ alerts: NumberedPage<AlertRow>; unreadCount: number }>()
+const props = defineProps<{ pushAvailable: boolean; alerts: NumberedPage<AlertRow>; unreadCount: number }>()
 const rows = computed(() => props.alerts?.data ?? [])
 
 const kindIcon: Record<string, any> = {
@@ -62,6 +63,8 @@ const open = (alert: AlertRow) => {
         </Button>
       </template>
     </PageHeader>
+
+    <DeviceAlerts :available="pushAvailable" />
 
     <div v-if="rows.length" class="flex flex-col gap-2">
       <button

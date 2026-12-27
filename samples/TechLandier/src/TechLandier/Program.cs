@@ -1,3 +1,4 @@
+using Inertia.Net.Pwa;
 using Microsoft.Extensions.Options;
 using TechLandier.Features;
 using TechLandier.Infrastructure;
@@ -8,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.ApplyPlainNames();
 builder.AddStoreData().AddStoreAuth().AddStoreInertia().AddStoreFeatures().AddStoreRunwick();
 
+builder.AddAppPwa();
 var app = builder.Build();
 if (await Cli.TryRunAsync(app, args))
     return;
@@ -23,6 +25,7 @@ app.MapHub<StoreHub>("/realtime", options => options.CloseOnAuthenticationExpira
 // Live props: admin dashboards, customer notifications and order timelines refresh over SSE; the PostgreSQL
 // backplane forwards publishes from every instance and from Runwick jobs.
 app.MapInertiaLiveSse();
+app.MapInertiaPwa().RequireRateLimiting("writes");
 
 app.MapGet(
     "/error",

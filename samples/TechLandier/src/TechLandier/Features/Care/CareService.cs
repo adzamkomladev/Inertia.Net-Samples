@@ -118,7 +118,7 @@ public sealed class CareService(
                 Href = "/account/care/warranties",
             }
         );
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await NotificationsCache.InvalidateAsync(cache, uid, ct);
         await realtime.NotifyUserAsync(
             uid,
@@ -243,7 +243,7 @@ public sealed class CareService(
                 Href = "/account/care/insurance",
             }
         );
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await NotificationsCache.InvalidateAsync(cache, uid, ct);
         await realtime.NotifyUserAsync(
             uid,
@@ -396,7 +396,7 @@ public sealed class CareService(
                 Href = "/account/care/repairs",
             }
         );
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await NotificationsCache.InvalidateAsync(cache, uid, ct);
         await realtime.NotifyUserAsync(
             uid,
@@ -634,7 +634,7 @@ public sealed class CareService(
             }
         );
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await jobs.StageAsync(db, new CareDecisionEmail("insurance-claim", id), ct);
         await tx.CommitAsync(ct);
         await NotificationsCache.InvalidateAsync(cache, userId, ct);
@@ -699,7 +699,7 @@ public sealed class CareService(
             }
         );
         await using var tx = await db.Database.BeginTransactionAsync(ct);
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await jobs.StageAsync(db, new CareDecisionEmail("warranty-claim", id), ct);
         await tx.CommitAsync(ct);
         await NotificationsCache.InvalidateAsync(cache, userId, ct);

@@ -102,3 +102,25 @@ Run recurring schedules on one designated process (CRON_ENABLED=false elsewhere)
 Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy` and a CSP limited to `frame-ancestors`, `base-uri`, `object-src` and `form-action`; HSTS is on outside Development. The orphan-upload sweep now runs every six hours (`15 */6 * * *`) for new databases; an existing Runwick schedule keeps its stored cron until changed in the dashboard.
 
 SQLite consumers share the persistent database file; SQLite is not a remote worker transport. Keep write concurrency modest. Inkwell defaults to path-style S3 addressing. Persist DATA_PROTECTION_KEYS_PATH with the database.
+
+## Installable app and Web Push
+
+Serve Inkwell at the root of its own HTTPS origin. Localhost works for development. In `src/Inkwell`, run `bun install --frozen-lockfile` and `bun run build` before publishing. Both the development and production scripts run `bun run build:pwa`. Ship `wwwroot/sw.js`, `wwwroot/pwa/` and `wwwroot/icons/` with the matching build. Allow revalidation of the worker and keep `/pwa/session` and subscription responses out of shared caches.
+
+Installation and offline copies work without push. Leave all four push settings empty to disable delivery. To enable it, generate a separate, stable VAPID pair for this app in a private terminal. The command prints a private key. Keep it out of source control, build logs and client settings.
+
+```sh
+bun -e '
+const { privateKey } = require("node:crypto").generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+const { x, y, d } = privateKey.export({ format: "jwk" })
+const point = Buffer.concat([Buffer.of(4), Buffer.from(x, "base64url"), Buffer.from(y, "base64url")])
+console.log("Push__PublicKey=" + point.toString("base64url"))
+console.log("Push__PrivateKey=" + d)
+'
+```
+
+Set both generated environment variables and `Push__Subject` (a monitored contact such as `mailto:ops@example.org`) in your secret manager or local untracked `.env`. Compose forwards these values. `Push__KeyId` defaults to `1`. Change it with the key pair on rotation and ask users to turn alerts back on. Restart all instances with the same settings. Preserve the ASP.NET Core Data Protection keys across restarts and share them with workers so they can open protected subscriptions.
+
+Apply the `PushInstallations` migration with the other EF migrations. Run at least one Runwick worker consuming `events`. Allow outbound HTTPS to `fcm.googleapis.com`, `updates.push.services.mozilla.com` and `web.push.apple.com`.
+
+For a delivery check, open `/notifications` on a supported device, select **Turn on** and grant permission. **Test alert** checks local display only. Close the app, then comment on a different writer’s published post from a second account. Tap the resulting alert to open the recipient's inbox. Check `push.inbox` jobs in Runwick if the alert does not arrive.

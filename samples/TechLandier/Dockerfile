@@ -10,6 +10,8 @@ COPY src/TechLandier/package.json src/TechLandier/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY src/TechLandier/vite.config.ts src/TechLandier/tsconfig.json src/TechLandier/components.json ./
 COPY src/TechLandier/ClientApp ./ClientApp
+COPY src/TechLandier/wwwroot/pwa/offline.html ./wwwroot/pwa/offline.html
+COPY src/TechLandier/wwwroot/icons ./wwwroot/icons
 RUN bun run build
 
 # 2. Backend: SDK only in this stage.
@@ -36,6 +38,8 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=web /src/wwwroot/build ./wwwroot/build
+COPY --from=web /src/wwwroot/sw.js ./wwwroot/sw.js
+COPY --from=web /src/wwwroot/pwa/library.js ./wwwroot/pwa/library.js
 COPY --from=web /src/ssr ./ssr
 
 # /data holds the Data Protection keys and captured mail.

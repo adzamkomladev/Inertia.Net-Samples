@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun vite",
-    "build": "bun --bun vite build && bun --bun vite build --mode embedded-ssr",
-    "build:node-ssr": "bun --bun vite build && bun --bun vite build --ssr ClientApp/ssr.ts",
+    "dev": "bun run build:pwa && bun --bun vite",
+    "build:pwa": "bun ClientApp/build-pwa.mjs",
+    "build": "bun --bun vite build && bun run build:pwa && bun --bun vite build --mode embedded-ssr",
+    "build:node-ssr": "bun --bun vite build && bun run build:pwa && bun --bun vite build --ssr ClientApp/ssr.ts",
     "check:ssr": "bun --bun scripts/check-ssr-dev.mjs",
     "typecheck": "bun --bun vue-tsc --noEmit",
     "types": "dotnet run -- --inertia-types",
@@ -14,10 +15,11 @@
     "format:check": "bun --bun oxfmt --check"
   },
   "dependencies": {
+    "@inertia-dotnet/client": "1.15.0",
     "@inertiajs/vite": "^3.12.0",
     "@inertiajs/vue3": "^3.12.0",
     "@lucide/vue": "^1.96.0",
-    "@microsoft/signalr": "^10.0.11",
+    "@microsoft/signalr": "^11.0.0",
     "@unovis/ts": "^1.9.0",
     "@unovis/vue": "^1.9.0",
     "@vueuse/core": "^15.1.0",

@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, watch, type Ref } from 'vue'
+import { badge } from '@inertia-dotnet/client/pwa'
 import { HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { router, usePage } from '@inertiajs/vue3'
 import { toast } from 'vue-sonner'
@@ -86,6 +87,11 @@ export function useRealtime(identity: Ref<string | undefined>) {
   }
   onMounted(() => {
     mounted = true
+    watch(
+      () => (page.props.notifications as { unreadCount: number } | null)?.unreadCount ?? 0,
+      count => { badge.set(count).catch(() => {}) },
+      { immediate: true },
+    )
     document.addEventListener('pointerdown', unlock, { passive: true })
     void start(generation)
   })

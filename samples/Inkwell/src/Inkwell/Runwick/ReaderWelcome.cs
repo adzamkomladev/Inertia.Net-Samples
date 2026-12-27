@@ -10,7 +10,7 @@ namespace Inkwell.Jobs;
 [WorkflowName("reader.welcome", Version = 1)]
 public sealed record ReaderWelcome(Guid UserId) : IWorkflow<int>;
 
-public sealed class ReaderWelcomeHandler(IInertiaCache cache, IInertiaLive live)
+public sealed class ReaderWelcomeHandler(IInertiaCache cache, IInertiaLive live, IJobOutbox jobs)
     : IWorkflowHandler<ReaderWelcome, int>
 {
     public async Task<int> RunAsync(ReaderWelcome input, IWorkflowContext wf, CancellationToken ct)
@@ -59,7 +59,7 @@ public sealed class ReaderWelcomeHandler(IInertiaCache cache, IInertiaLive live)
                             Href = href,
                         }
                     );
-                    await db.SaveChangesAsync(token);
+                    await db.SaveInboxAsync(jobs, token);
                     return true;
                 }
             );

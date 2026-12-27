@@ -1,6 +1,6 @@
 # TechLandier
 
-An electronics storefront built with .NET 10 Minimal APIs, Inertia.Net 1.14.6 and Vue 3, with server-side rendering. Gadgets today, paid over time: the sample showcases a full commerce domain — catalog with inventory, checkout with card / mobile-money / pay-on-delivery, **buy-now-pay-later installment plans**, warranties, device insurance, repairs, reviews, deals, rider deliveries and complaints — with an admin dashboard and a customer dashboard.
+An electronics storefront built with .NET 10 Minimal APIs, Inertia.Net 1.15.0 and Vue 3, with server-side rendering. Gadgets today, paid over time: the sample showcases a full commerce domain — catalog with inventory, checkout with card / mobile-money / pay-on-delivery, **buy-now-pay-later installment plans**, warranties, device insurance, repairs, reviews, deals, rider deliveries and complaints — with an admin dashboard and a customer dashboard.
 
 ## Live demo
 
@@ -22,9 +22,17 @@ see the [user and admin guide](docs/USER_GUIDE.md).
 - **Reviews.** Verified-purchase only (one per user per product, `OrderItemId` gate), aggregates maintained on the product row; admins can hide/unhide.
 - **Deliveries & riders.** Delivery zones carry fees and ETA text (pay-on-delivery per zone); riders (`in_house | yango | bolt | uber | other`) are assigned on the admin board through `unassigned → assigned → picked_up → delivered` (+ `failed` with reason).
 - **Complaints.** Public guest form + account tickets with SLA due dates by priority, staff replies (which re-open resolved tickets) and an hourly escalation cron.
-- **Analytics.** Admin overview and `/admin/analytics` build KPIs/series from `SalesDailyStat` rollups; the deferred props load in parallel (each on its own `DbContext` from `IDbContextFactory`) and are cached with Inertia.Net 1.14.6's `.Cache()` (60 s TTL, 30 s stale, per-range keys and `sales`/`catalog` tags).
+- **Analytics.** Admin overview and `/admin/analytics` build KPIs/series from `SalesDailyStat` rollups; the deferred props load in parallel (each on its own `DbContext` from `IDbContextFactory`) and are cached with Inertia.Net 1.15.0's `.Cache()` (60 s TTL, 30 s stale, per-range keys and `sales`/`catalog` tags).
 
-## How it uses Inertia.Net 1.14.6
+## Install and use offline
+
+On a product page, choose **Save specs**. **Saved specs** keeps the specifications, warranty and price at the time you saved them. **Update copy** refreshes the snapshot. Check the current offer online before buying. Push covers orders, payments, care and support. Promotions and tips stay in the inbox.
+
+Sign in and open the inbox at `/account/alerts` to install TechLandier or manage alerts on this device. Choose **Turn on** to request permission. You can pause, resume, test or turn off alerts. A generic lock screen message opens the inbox. On iPhone or iPad, use **Share → Add to Home Screen** and open the installed app first.
+
+Saved text is public to anyone using this browser. Use **Remove** to delete a copy. Run `bun run build` in `src/TechLandier` to bundle the app and service worker. [Set up Web Push](docs/DEPLOY.md#installable-app-and-web-push) to enable delivery.
+
+## How it uses Inertia.Net 1.15.0
 
 | Feature | Where |
 |---|---|
@@ -90,7 +98,7 @@ Product search runs in PostgreSQL only: a generated, GIN-indexed `tsvector` over
 
 ## Live updates
 
-SignalR at `/realtime` (the `StoreHub`) pushes `OrderChanged {orderNumber, status, paymentStatus}` and `Notification` to the `admins` group, `OrderTimelineUpdated {orderNumber}` to the owning customer whenever their order, delivery, plan, care item or ticket changes, and `StockAlert {productId, stock}` when stock crosses its threshold; the still-raw hub carries the toast wording. The props themselves — the notification bell, the admin dashboards and order timelines — are Inertia.Net 1.14.6 live props over **Server-Sent Events** at `/inertia-live` (`users.{id}` per-user and `admins` role channels plus public `orders.{number}` channels). A **PostgreSQL LISTEN/NOTIFY backplane** carries each publish from the worker (and from any web instance) to every instance, so dashboards stay live without polling or a client-side hub handler.
+SignalR at `/realtime` (the `StoreHub`) pushes `OrderChanged {orderNumber, status, paymentStatus}` and `Notification` to the `admins` group, `OrderTimelineUpdated {orderNumber}` to the owning customer whenever their order, delivery, plan, care item or ticket changes, and `StockAlert {productId, stock}` when stock crosses its threshold; the still-raw hub carries the toast wording. The props themselves — the notification bell, the admin dashboards and order timelines — are Inertia.Net 1.15.0 live props over **Server-Sent Events** at `/inertia-live` (`users.{id}` per-user and `admins` role channels plus public `orders.{number}` channels). A **PostgreSQL LISTEN/NOTIFY backplane** carries each publish from the worker (and from any web instance) to every instance, so dashboards stay live without polling or a client-side hub handler.
 
 The hub accepts same-origin browser connections and has no client mutation methods; admins join the `admins` group automatically from their role claim. The raw hub is process-local, so its toasts still need a SignalR backplane for several instances. Live props are different: SSE needs no sticky sessions, and the PostgreSQL backplane already forwards them across instances and workers.
 

@@ -19,7 +19,7 @@ the pages, the page smoke tests and the Playwright suite rely on them.
 
 - A full `/dashboard` visit starts the deferred counts request while the client bundle loads.
   Only the `totalContacts,totalOrganizations,recentNotesCount` group on this path can start early.
-- `ClientApp/lib/inertia-props.ts` runs before `createInertiaApp`. It reuses that request and restores
+- `@inertia-dotnet/client/props` runs before `createInertiaApp`. It reuses that request and restores
   unchanged props or rows on partial reloads. Treat the restored values as read-only. Clients without
   the helper receive full values.
 - Dashboard polls request `recentActivity`. The server can send just the changed rows.

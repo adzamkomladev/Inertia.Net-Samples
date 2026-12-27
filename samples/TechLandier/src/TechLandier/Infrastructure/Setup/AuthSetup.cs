@@ -30,6 +30,7 @@ public static class AuthSetup
                 // Inertia visits follow the login/verify redirect like browser navigations (303 after POST/PUT/PATCH/DELETE);
                 // fetch calls and Precognition requests keep the handler events configured above.
                 o.UseInertiaRedirects();
+                PwaSetup.ConfigurePushSession(o);
             });
         builder
             .Services.AddAuthorizationBuilder()

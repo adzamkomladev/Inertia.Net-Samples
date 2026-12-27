@@ -22,6 +22,7 @@ public static class JourneySteps
 {
     public static async Task<T> CommitAsync<T>(
         this IWorkflowContext wf,
+        IJobOutbox jobs,
         string name,
         Func<AppDb, CancellationToken, Task<T>> action
     ) =>
@@ -35,7 +36,7 @@ public static class JourneySteps
                 );
                 await db.Database.UseTransactionAsync(tx, ct);
                 var result = await action(db, ct);
-                await db.SaveChangesAsync(ct);
+                await db.SaveInboxAsync(jobs, ct);
                 return result;
             }
         );
@@ -112,6 +113,7 @@ public sealed class OnboardingHandler(IJobOutbox jobs) : IWorkflowHandler<Onboar
             if (i > 0)
                 await wf.SleepAsync("breathing-room", TimeSpan.FromDays(2));
             var sent = await wf.CommitAsync(
+                jobs,
                 "welcome-tip",
                 async (db, token) =>
                 {
@@ -182,6 +184,7 @@ public sealed class CartRecoveryHandler(IDbContextFactory<AppDb> dbs, IJobOutbox
         {
             await wf.SleepUntilAsync("cart-age", start.AddHours(hours));
             var status = await wf.CommitAsync(
+                jobs,
                 "check-cart",
                 async (db, token) =>
                 {
@@ -273,6 +276,7 @@ public sealed class PlanHandler(IJobOutbox jobs) : IWorkflowHandler<FollowPlan, 
         while (true)
         {
             var balance = await wf.CommitAsync(
+                jobs,
                 "check-balance",
                 async (db, token) =>
                 {

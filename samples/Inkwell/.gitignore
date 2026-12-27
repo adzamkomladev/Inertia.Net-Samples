@@ -25,3 +25,6 @@ TestResults/
 !.claude/agents/
 !.claude/commands/
 !.claude/skills/
+
+**/wwwroot/sw.js
+**/wwwroot/pwa/library.js

@@ -1,7 +1,7 @@
 # Inkwell
 
 A multi-user publishing platform: write essays in markdown, follow writers, get a personal feed, see how your posts
-read. .NET 10 Minimal APIs, Inertia.Net 1.14.6 and React 19 with server-side rendering, on SQLite. One container.
+read. .NET 10 Minimal APIs, Inertia.Net 1.15.0 and React 19 with server-side rendering, on SQLite. One container.
 
 ## Features
 
@@ -17,7 +17,15 @@ settings and notification sound.
 - Live post counters, notifications and analytics over one Server-Sent Events stream (Inertia.Net 1.10 live props,
   no client hub library); weekly and daily recommendation emails.
 
-## How it uses Inertia.Net 1.14.6
+## Install and use offline
+
+Open a published essay and choose **Save offline**. **Offline reading** lets you read the text without a connection, even after closing the app. **Update copy** refreshes a saved essay. Every new inbox item can trigger a push, including likes, comments and onboarding tips.
+
+Sign in and open the inbox at `/notifications` to install Inkwell or manage alerts on this device. Choose **Turn on** to request permission. You can pause, resume, test or turn off alerts. A generic lock screen message opens the inbox. On iPhone or iPad, use **Share → Add to Home Screen** and open the installed app first.
+
+Saved text is public to anyone using this browser. Use **Remove** to delete a copy. Run `bun run build` in `src/Inkwell` to bundle the app and service worker. [Set up Web Push](docs/DEPLOY.md#installable-app-and-web-push) to enable delivery.
+
+## How it uses Inertia.Net 1.15.0
 
 | Feature | Where |
 |---|---|

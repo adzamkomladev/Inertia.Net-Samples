@@ -21,6 +21,7 @@ public static class AuthSetup
             o.ExpireTimeSpan = TimeSpan.FromDays(14);
             // Inertia visits follow the login/verify redirect like browser navigations (303 after POST/PUT/PATCH/DELETE).
             o.UseInertiaRedirects();
+            PwaSetup.ConfigurePushSession(o);
         });
         services
             .AddIdentityCore<AppUser>(o =>

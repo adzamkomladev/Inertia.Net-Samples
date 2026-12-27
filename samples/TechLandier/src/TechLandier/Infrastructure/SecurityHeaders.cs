@@ -56,7 +56,7 @@ public sealed partial class SecurityHeadersMiddleware
             h.XFrameOptions = "DENY";
             h["Referrer-Policy"] = "strict-origin-when-cross-origin";
             h["Permissions-Policy"] =
-                "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()";
+                "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
             h["Cross-Origin-Opener-Policy"] = "same-origin";
             // Only HTML documents carry a policy; JSON, assets and the SignalR transports do not execute anything.
             if (

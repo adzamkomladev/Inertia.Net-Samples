@@ -1,4 +1,5 @@
 import './app.css'
+import { startPwa } from './lib/pwa'
 import { createApp } from 'vue'
 import { createInertiaApp } from '@inertiajs/vue3'
 import AppToaster from './components/AppToaster.vue'
@@ -11,6 +12,7 @@ import { live } from './lib/live'
 // Live props (notification bell, admin dashboards, order timelines) refresh over Server-Sent Events; the stream starts
 // on the first subscription and reopens when a page joins or leaves a channel.
 // In-app links load their data and page chunk in the background before the click (lib/link-prefetch.ts).
+startPwa()
 installLinkPrefetch()
 createInertiaApp({ layout, title, progress: { color: 'var(--primary)' }, live })
 

@@ -16,9 +16,11 @@ Svelte frontends. Each sample is an independent solution with its own frontend, 
 The hosted demos run the single-application samples. Demo accounts use `@yopmail.com` addresses with the password
 `Password@12345`; each sample README lists its exact logins.
 
-All six samples use **Inertia.Net 1.14.6** and **Runwick 0.4.0** with **Inertia.js 3.12.0** (`@inertiajs/core`, the Vite plugin and each framework adapter).
+All six samples use **Inertia.Net 1.15.0**, **`@inertia-dotnet/client` 1.15.0** and **Runwick 0.4.0** with **Inertia.js 3.12.0** (`@inertiajs/core`, the Vite plugin and each framework adapter).
 
 Run `bun run build` in each frontend directory to bundle the client and any SSR entry point. Run `bun run typecheck` separately for type diagnostics.
+
+The published client provides the live transports, prop helpers and Vite integration. [Inkwell](samples/Inkwell/README.md#install-and-use-offline) and [TechLandier](samples/TechLandier/README.md#install-and-use-offline) also use `Inertia.Net.Pwa` for installable apps, offline libraries and opt-in Web Push. Each app works without push credentials.
 
 ## Durable workflows
 
@@ -86,7 +88,7 @@ See the [1.13.6 performance comparison](benchmarks/upgrade-1.13.6/README.md) for
 - `UseInertiaRedirects()` sends Inertia visits to login/verify like browser navigations (303 after unsafe methods).
 - `Defer`, grouped and parallel deferred props, and `Cache` with `StaleFor` for dashboard analytics.
 - **Live props (1.10)**: dashboards, notification badges and order timelines mark listeners with
-  `InertiaProp.Live(...)`. Inkwell and TechLandier use the **SSE** transport (no client library); TechLandier adds
+  `InertiaProp.Live(...)`. Inkwell and TechLandier use the **SSE** transport from the client package; TechLandier adds
   the **PostgreSQL LISTEN/NOTIFY backplane**, so a Runwick job's publish reaches every instance. KitchenSink exposes
   both SSE and SignalR, and the distributed samples keep SignalR on their Redis backplane. The durable queue
   publishes after each write, and the raw `/realtime` hubs keep the toast wording plus storefront `Scroll`-prop

@@ -1,3 +1,4 @@
+using Inkwell.Features.Notifications;
 using System.Security.Claims;
 using Inkwell.Cron;
 using Inkwell.Jobs;
@@ -43,6 +44,15 @@ public static class RunwickSetup
                     j.WithMaxExecutions(2)
                         .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(30))
                 );
+
+            runwick
+                .AddJob<InboxPush>()
+                .Named("push.inbox")
+                .ToQueue("events")
+                .WithMaxExecutions(6)
+                .WithRetryDelay(TimeSpan.FromSeconds(15), TimeSpan.FromMinutes(5))
+                .UniqueWithinWindow(j => $"{j.EventId:N}:{j.Registration:N}", TimeSpan.FromDays(1));
+            runwick.AddHandler<InboxPush, InboxPushHandler>();
 
             // E-mail: the mail provider can be briefly down, so retry for about half an hour before giving up.
             runwick

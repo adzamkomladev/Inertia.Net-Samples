@@ -439,7 +439,7 @@ public sealed class SupportService(
                     Href = "/account/support",
                 }
             );
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         if (ticket.UserId is not null || ticket.GuestEmail is not null)
             await jobs.StageAsync(db, new TicketReplyEmail(ticket.Id), ct);
         await tx.CommitAsync(ct);

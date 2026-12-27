@@ -34,6 +34,12 @@ public sealed class PostsService(
     const string TopicsError =
         "Use up to five topics of 1–32 lowercase letters, numbers or hyphens.";
 
+    // Retain the public query filter even when the requesting reader is the author.
+    public async Task<string?> OfflineTextAsync(Guid id, CancellationToken ct) =>
+        await db.Posts.Where(p => p.Id == id)
+            .Select(p => p.Title + "\n" + p.Author.DisplayName + "\n\n" + p.Body)
+            .SingleOrDefaultAsync(ct);
+
     public async Task<CursorPage<PostCardDto>> RecentAsync(
         Guid? me,
         CursorRequest request,
@@ -396,7 +402,7 @@ public sealed class PostsService(
                 }
             );
         }
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await db
             .Posts.Where(p => p.Id == id)
             .ExecuteUpdateAsync(

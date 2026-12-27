@@ -51,7 +51,7 @@ Route handler methods (in the feature route files) compose the Inertia response;
 | GET | /account/support | `account/Support` { tickets (newest 100), categories } |
 | POST | /account/support | body { subject, category, message, orderNumber? } → Back() + flash |
 | POST | /account/support/{id}/reply | body { message } → Back() |
-| GET | /account/alerts?page= | `account/Alerts` { alerts: live `Page` (25 per page, no total, listens for `Notification` on the owner's channel), unreadCount: live count } |
+| GET | /account/alerts?page= | `account/Alerts` { pushAvailable: boolean, alerts: live `Page` (25 per page, no total, listens for `Notification` on the owner's channel), unreadCount: live count } |
 | POST | /account/alerts/read · /account/alerts/{id}/read | → Back() |
 | GET / PUT | /account/profile · /account/preferences | `account/Preferences` { profile, preferences } → Back() + toast |
 | POST | /account/reviews | body { productId, orderItemId, rating, title?, body } → Back() + flash (verified-purchase gate) |
@@ -198,7 +198,7 @@ The full paginated inbox remains `/account/alerts`: 25 per page via `ToPageAsync
 `perPage` query parameters through `PageRequest` (unsupported values fall back to page 1); the visible page and the
 unread count reload themselves when a `Notification` event arrives on the owner's channel. Existing read-all and
 individual read endpoints are unchanged.
-Admin notifications for order changes, stock alerts and operational pulses are committed with their queued push, so
+Admin notifications for order changes, stock alerts and operational pulses are committed with their queued SignalR event, so
 an offline administrator can read them later. Customer order/care/support alerts continue to use the existing Alerts table.
 
 ## Security headers, guest support and rate limits
@@ -233,3 +233,11 @@ The `default` activation queue shares the events pool. Start intents and `order.
 - `checkout.recovery`: **Save checkout for later** starts a 72-hour window. At four hours the inbox links back to `/buy/{productId}?qty=…`. At 24 hours it can offer the **extra** percentage in Admin → Settings (`cartDiscountPercent`, integer 0–25, default 0 disables new offers). The offer applies after catalogue discounts. The buy page returns `offerPercent` and the adjusted `product.displayPrice`. Checkout verifies the owner, product and expiry, consumes the cart on commit, and rejects a stale higher quote. Resaving does not extend an offer. No reminder for an unavailable quantity or consumed cart.
 - `order.lifecycle`: checkout and status changes wake one run per order. Pending online payments get a ten-minute nudge before the existing 30-minute expiry sweep; cash on delivery is excluded. Payment assigns the receipt number; the workflow stages PDF receipt mail and shipping mail once per milestone, then closes on cancellation or delivery. Refund and cancellation notices stay in the cancellation transaction.
 - `credit.schedule`: every 3/6/12-part order has its own schedule. The last installment absorbs rounding cents. Five days before a due date, a still-open installment gets an inbox reminder. Payment wakes the run to recalculate the next deadline, including early payments. Payoff creates a closing notice. Cancelling an active/defaulted order plan waives outstanding installments. Existing receipt, due/overdue mail and weekly statements retain their delivery preferences.
+
+## Install, offline copies and Web Push
+
+- `GET /manifest.webmanifest` describes the app and shortcuts. The single root worker at `/sw.js` serves the offline library for the entry points listed in `ClientApp/sw.ts` when navigation fails. It never caches authenticated pages, Inertia responses or writes. Updates wait for a user to reload or close the old app.
+- `GET /pwa/products/{id:guid}` returns plain text for active products with the name, brand, saved price, summary, specifications and warranty. Missing or hidden resources return 404. Only explicit saves enter the public browser library at `/pwa/offline.html` (up to 100 copies and 8 MiB total, subject to browser eviction). Copies can outlive sign-out and changes to the original. Remove them locally or clear site data.
+- `GET /account/alerts` exposes `pushAvailable`. Worker messages prompt a fresh authorized read of the shared bell and open inbox props (`notifications`, `alerts` and `unreadCount`). Tapping a notification opens the inbox. Neither user content nor a caller-supplied link appears on the lock screen.
+- With push configured, authenticated `GET /pwa/session` returns the login partition, antiforgery header/token and public VAPID key and ID. `GET`, `PUT` and `DELETE` on `/pwa/subscriptions/{installation}` require `X-Pwa-Partition`. Writes require antiforgery validation. A single delete also matches `X-Registration-Id`. `DELETE /pwa/subscriptions` revokes the login's devices. Signing out revokes the login. A binding expires at the ticket expiry recorded when bound. Each account can have ten installations.
+- Only order status, installment due, overdue, insurance, warranty, repair and support reply alerts qualify. Promotions, knowledge tips and unknown kinds stay in-app. The inbox transaction stages `push.inbox` in Runwick's `events` queue per enabled installation. Jobs contain event and registration IDs only. Delivery rechecks ownership, eligibility, read state, registration and expiry. A pause or rebind invalidates prior jobs. The worker allows six attempts within the one-hour freshness limit, respects provider backoff and retires gone subscriptions. Delivery is best effort and can repeat after a crash. The inbox remains authoritative.

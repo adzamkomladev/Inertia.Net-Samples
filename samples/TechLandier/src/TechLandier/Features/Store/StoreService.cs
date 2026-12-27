@@ -106,6 +106,30 @@ public sealed class StoreService(AppDb db, IDbContextFactory<AppDb> dbs)
 
     // ------------------------------------------------------------ product page
 
+    public async Task<string?> OfflineTextAsync(Guid id, CancellationToken ct)
+    {
+        var item = await db
+            .Products.Where(p => p.Id == id)
+            .Select(p => new
+            {
+                p.Name,
+                p.Brand,
+                p.Summary,
+                p.Price,
+                p.DiscountPercent,
+                p.SpecsJson,
+                p.WarrantyMonths,
+            })
+            .SingleOrDefaultAsync(ct);
+        if (item == null)
+            return null;
+        var price = Show(Display(item.Price, item.DiscountPercent));
+        var specs = StoreMappers.ParseSpecs(item.SpecsJson).Select(s => $"{s.Label} · {s.Value}");
+        var warranty =
+            item.WarrantyMonths > 0 ? $"Warranty · {item.WarrantyMonths} months" : "No warranty";
+        return $"{item.Name}\n{item.Brand} · {price} when saved\n\n{item.Summary}\n\n{string.Join("\n", specs)}\n{warranty}";
+    }
+
     public async Task<ProductDetail?> DetailAsync(
         Expression<Func<Product, bool>> where,
         CancellationToken ct

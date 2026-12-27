@@ -1,3 +1,5 @@
+import { installApp } from '@/lib/pwa'
+import { badge } from '@inertia-dotnet/client/pwa'
 import NotificationBell from '@/components/NotificationBell'
 import NotificationSound from '@/components/NotificationSound'
 import { NavigationSkeleton, usePendingVisit } from '@/components/NavigationSkeleton'
@@ -6,6 +8,7 @@ import {
   Archive,
   BarChart3,
   Bookmark,
+  Download,
   FileText,
   Home,
   LogIn,
@@ -135,6 +138,10 @@ function AccountMenu({ user, children }: { user: AuthUser; children: ReactNode }
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <a data-no-prefetch href="/pwa/offline.html"><Bookmark /> Offline reading</a>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void installApp()}><Download /> Install Inkwell</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => router.post(routes.logout())}>
           <LogOut /> Log out
         </DropdownMenuItem>
@@ -242,6 +249,8 @@ export default function AppLayout({
   // Remounting on a new ?q= keeps the box in sync with Back, Clear and search links.
   const query = new URLSearchParams(page.url.split('?')[1] ?? '').get('q') ?? ''
   useRealtime(user?.id)
+  const unread = page.props.notifications?.unreadCount ?? 0
+  useEffect(() => { badge.set(unread).catch(() => {}) }, [unread])
   useTheme(user?.theme ?? 'system')
   useFlashToasts(page.flash as Flash)
 
@@ -292,7 +301,7 @@ export default function AppLayout({
               <>
                 <Link
                   href={routes.posts.index.url()}
-                  className="mr-4 inline-flex min-h-11 items-center rounded-md"
+                  className="inline-flex min-h-11 items-center rounded-md sm:mr-4"
                   aria-label={`${appName} home`}
                 >
                   <BrandMark />
@@ -334,6 +343,9 @@ export default function AppLayout({
                     </>
                   ) : (
                     <>
+                      <Button variant="ghost" size="icon" className="size-11 lg:hidden" aria-label="Install Inkwell" onClick={installApp}>
+                        <Download />
+                      </Button>
                       <Button asChild variant="ghost" size="sm" className="hidden h-9 sm:inline-flex">
                         <Link href={routes.login.url()}>Log in</Link>
                       </Button>
@@ -379,6 +391,8 @@ export default function AppLayout({
               <p className="max-w-xs">A quiet place to write essays, follow writers and read what matters to you.</p>
             </div>
             <nav aria-label="Footer" className="flex items-center gap-5">
+              <a data-no-prefetch href="/pwa/offline.html" className="hover:text-foreground">Offline reading</a>
+              <button onClick={installApp} className="hover:text-foreground">Install Inkwell</button>
               <Link href={routes.posts.index.url()} className="hover:text-foreground">
                 Latest
               </Link>
@@ -435,7 +449,7 @@ export default function AppLayout({
         )}
 
         <OfflineBanner />
-        <Toaster theme={user?.theme ?? 'system'} position="bottom-right" closeButton />
+        <Toaster theme={user?.theme ?? 'system'} position="bottom-right" mobileOffset={{ bottom: "calc(env(safe-area-inset-bottom) + 5rem)" }} closeButton />
       </div>
     </TooltipProvider>
   )

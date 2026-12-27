@@ -83,7 +83,7 @@ public sealed class CronTasks(
                         Href = "/account/credit",
                     }
                 );
-            await db.SaveChangesAsync(ct);
+            await db.SaveInboxAsync(jobs, ct);
             await jobs.StageManyAsync(
                 db,
                 [
@@ -181,7 +181,7 @@ public sealed class CronTasks(
                     Href = "/account/credit",
                 }
             );
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         // One email per plan, however many of its installments went overdue or whether it also defaulted.
         var mailPlans = newlyOverdue
             .Where(i => i.Email)
@@ -294,7 +294,7 @@ public sealed class CronTasks(
                         Href = "/admin/support",
                     }
                 );
-            await db.SaveChangesAsync(ct);
+            await db.SaveInboxAsync(jobs, ct);
         }
         await tx.CommitAsync(ct);
         if (newlyUrgent.Count > 0)
@@ -356,7 +356,7 @@ public sealed class CronTasks(
                 )
                     moves.Add(move);
             await orders.ReleaseStockAsync([.. moves.Select(m => m.Order)], DateTime.UtcNow, ct);
-            await db.SaveChangesAsync(ct);
+            await db.SaveInboxAsync(jobs, ct);
             await tx.CommitAsync(ct);
 
             await orders.AfterCommitAsync(moves, invalidateTags: true, ct);

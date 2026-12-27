@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import OfflineSpecs from '@/components/OfflineSpecs.vue'
 import { computed, ref } from 'vue'
 import { Deferred, Head, Link, useForm } from '@inertiajs/vue3'
 import { MessageSquarePlus, Star } from '@lucide/vue'
@@ -92,6 +93,7 @@ const submitReview = () =>
             <img :src="src" alt="" class="size-full object-cover" loading="lazy" />
           </button>
         </div>
+        <OfflineSpecs :key="product.id" :id="product.id" :title="product.name" />
       </div>
 
       <aside class="lg:col-start-2 lg:row-span-2 lg:row-start-1">

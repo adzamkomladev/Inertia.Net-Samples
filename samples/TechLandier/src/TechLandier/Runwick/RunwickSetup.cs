@@ -1,3 +1,4 @@
+using TechLandier.Features;
 using System.Security.Claims;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Runwick;
@@ -56,6 +57,15 @@ public static class RunwickSetup
                 .ToQueue("events")
                 .WithMaxExecutions(5)
                 .WithRetryDelay(TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(2));
+
+            runwick
+                .AddJob<InboxPush>()
+                .Named("push.inbox")
+                .ToQueue("events")
+                .WithMaxExecutions(6)
+                .WithRetryDelay(TimeSpan.FromSeconds(15), TimeSpan.FromMinutes(5))
+                .UniqueWithinWindow(j => $"{j.EventId:N}:{j.Registration:N}", TimeSpan.FromDays(1));
+            runwick.AddHandler<InboxPush, InboxPushHandler>();
 
             // E-mail: the provider can be briefly down, so every mail job retries for about half an hour before giving
             // up. Each uniqueness key makes a repeated dispatch (a cron re-run, a double click) reuse the existing job.

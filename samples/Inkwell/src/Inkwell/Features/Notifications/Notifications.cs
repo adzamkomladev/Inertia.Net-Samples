@@ -7,18 +7,24 @@ public static class Notifications
 {
     public static void MapNotifications(this IEndpointRouteBuilder app)
     {
+        var pushAvailable = app.ServiceProvider.GetService<Inertia.Net.Pwa.PushOptions>() != null;
         var group = app.MapGroup("/notifications").RequireAuthorization();
         group
             .MapGet(
                 "/",
-                async (NotificationsService svc, ClaimsPrincipal user, CancellationToken ct) =>
-                    Render(
+                (NotificationsService svc, ClaimsPrincipal user) =>
+                {
+                    var uid = user.UserId()!.Value;
+                    return Render(
                         "Notifications/Index",
                         new InertiaProps
                         {
-                            ["items"] = await svc.ListAsync(user.UserId()!.Value, ct),
+                            ["pushAvailable"] = pushAvailable,
+                            ["items"] = Prop(async ct => await svc.ListAsync(uid, ct))
+                                .Live(NotificationEvents.Created(uid)),
                         }
-                    )
+                    );
+                }
             )
             .WithName("notifications.index");
         group

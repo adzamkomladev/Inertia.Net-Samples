@@ -257,7 +257,7 @@ public sealed class CheckoutService(
             );
             if (paid is null)
                 return SaveResult.Error("Payment could not be confirmed.");
-            await db.SaveChangesAsync(ct);
+            await db.SaveInboxAsync(jobs, ct);
         }
         await tx.CommitAsync(ct);
         // The new order changes every sales KPI and both storefront rails, and its stock change can alter related products.

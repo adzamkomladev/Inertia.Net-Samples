@@ -1,3 +1,4 @@
+using Inkwell.Features.Notifications;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ namespace Inkwell.Data;
 public sealed class AppDb(DbContextOptions<AppDb> options)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<PushInstallation> PushInstallations => Set<PushInstallation>();
     public DbSet<Inkwell.Features.Notifications.Notification> Notifications =>
         Set<Inkwell.Features.Notifications.Notification>();
     public DbSet<Post> Posts => Set<Post>();
@@ -36,6 +38,17 @@ public sealed class AppDb(DbContextOptions<AppDb> options)
     {
         base.OnModelCreating(b);
         SocialModel.Configure(b);
+        b.Entity<PushInstallation>(e =>
+        {
+            e.HasIndex(x => x.EndpointDigest).IsUnique();
+            e.HasIndex(x => x.Registration).IsUnique();
+            e.HasIndex(x => x.Partition);
+            e.Property(x => x.Registration).IsConcurrencyToken();
+            e.HasOne<AppUser>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<Inkwell.Features.Notifications.Notification>(e =>
         {
             e.HasIndex(n => new { n.UserId, n.At });

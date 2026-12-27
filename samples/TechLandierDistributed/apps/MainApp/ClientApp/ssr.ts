@@ -3,7 +3,7 @@ import type { PageProps } from '@inertiajs/core'
 import createServer from '@inertiajs/vue3/server'
 import { renderToString } from 'vue/server-renderer'
 import { layout, title } from './setup'
-import { signalr } from './lib/inertia-signalr'
+import { signalr } from '@inertia-dotnet/client/signalr'
 
 // The live transport never connects during a render (pages subscribe to nothing server-side); it only
 // gets wired the same way the browser bundle does, so the client and server run the same app shape.

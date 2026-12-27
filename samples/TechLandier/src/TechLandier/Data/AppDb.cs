@@ -5,6 +5,7 @@ namespace TechLandier.Data;
 
 public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
 {
+    public DbSet<PushInstallation> PushInstallations => Set<PushInstallation>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Asset> Assets => Set<Asset>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
@@ -39,6 +40,17 @@ public sealed class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<PushInstallation>(e =>
+        {
+            e.HasIndex(x => x.EndpointDigest).IsUnique();
+            e.HasIndex(x => x.Registration).IsUnique();
+            e.HasIndex(x => x.Partition);
+            e.Property(x => x.Registration).IsConcurrencyToken();
+            e.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
         b.Entity<StoreSettings>();
         b.Entity<ShoppingCart>(e =>
         {

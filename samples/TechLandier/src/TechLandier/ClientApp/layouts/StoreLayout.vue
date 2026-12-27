@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { installApp } from '@/lib/pwa'
 import { computed, ref, watch } from 'vue'
 import { Link, router, usePage } from '@inertiajs/vue3'
 import { ChevronDown, Menu, Search } from '@lucide/vue'
@@ -211,6 +212,8 @@ const help = computed(() => [
               >
             </template>
             <p class="text-muted-foreground mt-3 mb-1 text-xs font-medium">Help</p>
+            <a data-no-prefetch href="/pwa/offline.html" class="flex min-h-11 items-center text-[15px]">Saved specs</a>
+            <button type="button" class="flex min-h-11 items-center text-[15px]" @click="installApp">Install TechLandier</button>
             <Link v-for="l in help" :key="l.href" :href="l.href" prefetch cache-for="30s" class="flex min-h-11 items-center text-[15px]">{{
               l.label
             }}</Link>
@@ -300,6 +303,8 @@ const help = computed(() => [
         </nav>
         <nav aria-label="Account" class="text-sm md:space-y-2.5">
           <p class="font-medium">Account</p>
+          <a data-no-prefetch href="/pwa/offline.html" class="text-muted-foreground hover:text-foreground flex min-h-11 items-center md:min-h-0">Saved specs</a>
+          <button type="button" class="text-muted-foreground hover:text-foreground flex min-h-11 items-center md:min-h-0" @click="installApp">Install TechLandier</button>
           <Link
             href="/account"
             prefetch

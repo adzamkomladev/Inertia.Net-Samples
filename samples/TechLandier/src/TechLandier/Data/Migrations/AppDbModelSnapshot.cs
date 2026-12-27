@@ -927,6 +927,54 @@ namespace TechLandier.Data.Migrations
                     b.ToTable("ProductViews");
                 });
 
+            modelBuilder.Entity("TechLandier.Features.PushInstallation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("EndpointDigest")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("ExpiresUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Partition")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProtectedDevice")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("Registration")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RetryAfterUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EndpointDigest")
+                        .IsUnique();
+
+                    b.HasIndex("Partition");
+
+                    b.HasIndex("Registration")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PushInstallations");
+                });
+
             modelBuilder.Entity("TechLandier.Features.RepairTicket", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1674,6 +1722,15 @@ namespace TechLandier.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("TechLandier.Features.PushInstallation", b =>
+                {
+                    b.HasOne("TechLandier.Data.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TechLandier.Features.RepairTicket", b =>

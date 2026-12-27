@@ -23,6 +23,10 @@ services:
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_BUCKET: ${S3_BUCKET:-uploads}
       STORAGE_FORCED_PATH_STYLE: ${STORAGE_FORCED_PATH_STYLE:-true}
+      Push__Subject: ${Push__Subject:-}
+      Push__PublicKey: ${Push__PublicKey:-}
+      Push__PrivateKey: ${Push__PrivateKey:-}
+      Push__KeyId: ${Push__KeyId:-}
       EMAIL_API_KEY: ${EMAIL_API_KEY:-}
       EMAIL_FROM_ADDRESS: ${EMAIL_FROM_ADDRESS:-}
       EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-TechLandier}

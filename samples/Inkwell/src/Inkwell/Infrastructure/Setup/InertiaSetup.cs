@@ -159,7 +159,7 @@ public static class InertiaSetup
             });
         });
 
-        // Live props use Server-Sent Events: one text/event-stream endpoint, no client library, no sticky sessions.
+        // Live props use Server-Sent Events: one EventSource stream via @inertia-dotnet/client/sse, no sticky sessions.
         // A user may subscribe to their own channel and nothing else.
         services
             .AddInertiaLive()

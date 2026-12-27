@@ -4,7 +4,7 @@ import { createInertiaApp } from '@inertiajs/svelte'
 import AppToaster from './components/AppToaster.svelte'
 import OfflineBanner from './components/OfflineBanner.svelte'
 import { layout } from './setup'
-import { signalr } from './lib/inertia-signalr'
+import { signalr } from '@inertia-dotnet/client/signalr'
 import { installLinkPrefetch } from './lib/link-prefetch'
 import { routeFocus } from './lib/route-focus'
 

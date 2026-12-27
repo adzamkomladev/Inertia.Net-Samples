@@ -1,3 +1,4 @@
+import DeviceAlerts from '@/components/DeviceAlerts'
 import { useForm, usePage } from '@inertiajs/react'
 import { Bell, CheckCheck, Loader2 } from 'lucide-react'
 import { useState } from 'react'
@@ -31,9 +32,9 @@ function groupByDay(items: InboxNotice[]) {
   return groups
 }
 
-export default function Notifications({ items }: { items: InboxNotice[] }) {
+export default function Notifications({ items, pushAvailable }: { items: InboxNotice[]; pushAvailable: boolean }) {
   const form = useForm({})
-  const { notifications } = usePage<SharedProps>().props
+  const { auth, notifications } = usePage<SharedProps>().props
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
   const unread = notifications?.unreadCount ?? 0
   const visible = filter === 'unread' ? items.filter((i) => !i.readAt) : items
@@ -56,6 +57,8 @@ export default function Notifications({ items }: { items: InboxNotice[] }) {
           )
         }
       />
+
+      <DeviceAlerts key={auth.user?.id} available={pushAvailable} />
 
       <div role="group" aria-label="Filter notifications" className="mt-6 inline-flex rounded-full bg-muted p-1">
         {(['all', 'unread'] as const).map((value) => (

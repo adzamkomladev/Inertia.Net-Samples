@@ -393,7 +393,7 @@ public sealed class OrderService(
             is not { } move
         )
             return false;
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await tx.CommitAsync(ct);
         await AfterCommitAsync([move], invalidateTags: true, ct);
         return true;

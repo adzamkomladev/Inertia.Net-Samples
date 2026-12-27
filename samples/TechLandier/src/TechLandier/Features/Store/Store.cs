@@ -13,6 +13,13 @@ public static class Store
         var prewarm = app.ServiceProvider.GetRequiredService<SsrPrewarmRoutes>();
         app.MapGet("/", Home).WithName("home");
         prewarm.Add("/");
+        app.MapGet(
+            "/pwa/products/{id:guid}",
+            async (Guid id, StoreService store, CancellationToken ct) =>
+                await store.OfflineTextAsync(id, ct) is { } text
+                    ? Results.Text(text, "text/plain")
+                    : Results.NotFound()
+        );
         app.MapGet("/products", Products).WithName("products.index");
         prewarm.Add("/products");
         app.MapGet("/products/{slug}", Show).WithName("products.show");

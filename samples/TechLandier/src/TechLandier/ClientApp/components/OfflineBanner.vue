@@ -27,7 +27,8 @@ const shown = useTransition(
       class="flex items-center gap-2 rounded-full bg-destructive px-3 py-1.5 text-xs font-medium text-white shadow-md"
     >
       <WifiOff class="size-3.5" aria-hidden />
-      Offline — reconnecting…
+      Offline
+      <a v-if="offline" class="pointer-events-auto py-1 underline" data-no-prefetch href="/pwa/offline.html">Open saved specs</a>
     </span>
   </div>
 </template>

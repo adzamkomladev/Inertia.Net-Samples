@@ -136,7 +136,7 @@ public sealed class CreditService(
             plan.Status = PayPlanStatuses.Completed;
             plan.CompletedAt = now;
         }
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await jobs.StageAsync(db, new InstallmentPaidEmail(id), ct);
         await jobs.StageAsync(db, new PlanProgress(plan.Id, id), ct);
         await tx.CommitAsync(ct);

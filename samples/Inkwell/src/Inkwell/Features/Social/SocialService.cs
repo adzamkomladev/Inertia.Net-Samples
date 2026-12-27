@@ -92,7 +92,7 @@ public sealed class SocialService(
             await discovery.MarkSeenAsync(uid, id, now, ct);
         else if (changed > 0)
             await discovery.MarkProfileDirtyAsync(uid, now, ct);
-        await db.SaveChangesAsync(ct);
+        await db.SaveInboxAsync(jobs, ct);
         await tx.CommitAsync(ct);
         if (notify)
             await NotificationsCache.InvalidateAsync(cache, author.Value, ct);

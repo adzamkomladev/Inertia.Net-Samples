@@ -1,3 +1,4 @@
+using Inertia.Net.Pwa;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 
@@ -66,45 +67,64 @@ public static class PipelineSetup
             {
                 OnPrepareResponse = c =>
                 {
+                    if (c.Context.Request.Path == "/pwa/library.js")
+                        c.Context.Response.ContentType = "text/javascript";
+                    if (c.Context.Request.Path == "/sw.js")
+                        c.Context.Response.Headers.CacheControl = "no-cache";
                     if (c.Context.Request.Path.StartsWithSegments("/build/assets"))
                         c.Context.Response.Headers.CacheControl =
                             "public, max-age=31536000, immutable";
                 },
             }
         );
-        app.UseInertia();
-        app.UseStatusCodePages(async ctx => await ErrorPage.HandleStatusCodeAsync(ctx.HttpContext));
+        app.UseRouting();
+        app.UseWhen(
+            ctx => !ctx.IsInertiaPwaRequest(),
+            pages =>
+            {
+                pages.UseInertia();
+                pages.UseStatusCodePages(async ctx =>
+                    await ErrorPage.HandleStatusCodeAsync(ctx.HttpContext)
+                );
+            }
+        );
         app.UseAuthentication(); // before the limiter so the "writes" policy partitions by user, not IP
         app.UseRateLimiter();
         app.UseAuthorization();
-        // Signed-in pages are encrypted in browser history; logout clears the key (ClearHistory), so Back after signing out
-        // on a shared device cannot show the previous reader's inbox, drafts or settings.
-        app.Use(
-            async (ctx, next) =>
+        app.UseWhen(
+            ctx => !ctx.IsInertiaPwaRequest(),
+            pages =>
             {
-                if (ctx.User.Identity?.IsAuthenticated == true)
-                    ctx.Inertia().EncryptHistory();
-                await next(ctx);
+                // Signed-in pages are encrypted in browser history; logout clears the key (ClearHistory), so Back after signing out
+                // on a shared device cannot show the previous reader's inbox, drafts or settings.
+                pages.Use(
+                    async (ctx, next) =>
+                    {
+                        if (ctx.User.Identity?.IsAuthenticated == true)
+                            ctx.Inertia().EncryptHistory();
+                        await next(ctx);
+                    }
+                );
+
+                // Lazy keeps a token that still validates, so page loads don't cost a Set-Cookie. The SSE stream is a safe GET
+                // and enforces its own origin check; the stream path also has no antiforgery token to send.
+                pages.UseInertiaAntiforgery(o =>
+                {
+                    o.CookieRefresh = XsrfCookieRefresh.Lazy;
+                    o.ShouldValidate = ctx =>
+                        !ctx.Request.Path.StartsWithSegments("/inertia-live")
+                        && !ctx.Request.Path.StartsWithSegments("/runwick-api")
+                        && !ctx.Request.Path.StartsWithSegments("/runwick-logout")
+                        && !ctx.Request.Path.StartsWithSegments("/demo/jobs")
+                        // Mail clients' one-click unsubscribe POST has no session; the signed token in the URL is the authority.
+                        && !ctx.Request.Path.StartsWithSegments("/email/unsubscribe");
+                    o.OnRejected = (ctx, _) =>
+                        ctx.Request.Headers.ContainsKey("X-Inertia")
+                            ? Back().WithFlash("error", "Your session expired. Please try again.")
+                            : Results.StatusCode(StatusCodes.Status400BadRequest);
+                });
             }
         );
-
-        // Lazy keeps a token that still validates, so page loads don't cost a Set-Cookie. The SSE stream is a safe GET
-        // and enforces its own origin check; the stream path also has no antiforgery token to send.
-        app.UseInertiaAntiforgery(o =>
-        {
-            o.CookieRefresh = XsrfCookieRefresh.Lazy;
-            o.ShouldValidate = ctx =>
-                !ctx.Request.Path.StartsWithSegments("/inertia-live")
-                && !ctx.Request.Path.StartsWithSegments("/runwick-api")
-                && !ctx.Request.Path.StartsWithSegments("/runwick-logout")
-                && !ctx.Request.Path.StartsWithSegments("/demo/jobs")
-                // Mail clients' one-click unsubscribe POST has no session; the signed token in the URL is the authority.
-                && !ctx.Request.Path.StartsWithSegments("/email/unsubscribe");
-            o.OnRejected = (ctx, _) =>
-                ctx.Request.Headers.ContainsKey("X-Inertia")
-                    ? Back().WithFlash("error", "Your session expired. Please try again.")
-                    : Results.StatusCode(StatusCodes.Status400BadRequest);
-        });
         return app;
     }
 }

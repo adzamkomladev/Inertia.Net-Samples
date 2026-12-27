@@ -18,7 +18,8 @@ export function OfflineBanner() {
     >
       <span className="flex items-center gap-2 rounded-full bg-destructive px-3 py-1.5 text-xs font-medium text-destructive-foreground shadow-md">
         <WifiOff className="size-3.5" aria-hidden />
-        Offline — reconnecting…
+        Offline
+        {offline && <a className="pointer-events-auto py-1 underline" data-no-prefetch href="/pwa/offline.html">Open saved essays</a>}
       </span>
     </div>
   )

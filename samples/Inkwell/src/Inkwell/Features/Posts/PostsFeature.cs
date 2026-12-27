@@ -10,6 +10,13 @@ public static class PostsFeature
 {
     public static IEndpointRouteBuilder MapPostEndpoints(this IEndpointRouteBuilder app)
     {
+        app.MapGet(
+            "/pwa/posts/{id:guid}",
+            async (Guid id, PostsService posts, CancellationToken ct) =>
+                await posts.OfflineTextAsync(id, ct) is { } text
+                    ? Results.Text(text, "text/plain")
+                    : Results.NotFound()
+        );
         app.MapGet("/posts", Feed).WithName("posts.index");
         app.MapGet("/posts/{id:guid}", Show).WithName("posts.show");
         app.MapGet("/posts/{id:guid}/comments", CommentPage).WithName("posts.comments");

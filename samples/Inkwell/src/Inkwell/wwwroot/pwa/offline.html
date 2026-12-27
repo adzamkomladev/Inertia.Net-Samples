@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/icons/192.png">
+  <title>Offline reading · Inkwell</title>
+  <style>
+    :root { color-scheme:light dark; --paper:#faf8f3; --ink:#26221e; --muted:#645b53; --accent:#a2391c; --rule:#ddd7d0 }
+    @media(prefers-color-scheme:dark) { :root { --paper:#1c1915; --ink:#f6f4f1; --muted:#c0beba; --accent:#ff9f74; --rule:#424242 } }
+    body { background:var(--paper); color:var(--ink); margin:auto; padding:max(1rem,env(safe-area-inset-top)) 1.25rem 4rem; max-width:42rem; font:1rem/1.6 system-ui,sans-serif; overflow-wrap:anywhere }
+    header,main li { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--rule) }
+    header { padding-bottom:.8rem }
+    strong,h1,h2,main li button:first-child { font-family:Georgia,serif; letter-spacing:-.025em; line-height:1.15 }
+    strong { font-size:1.5rem }
+    h1,h2 { font-size:clamp(2rem,7vw,3rem); margin:2rem 0 .6rem }
+    button,a { min-height:44px; cursor:pointer; padding:0; font:600 .9rem system-ui; color:var(--accent); background:none; border:none; display:inline-flex; align-items:center; text-decoration:none }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+    button:hover,a:hover { text-decoration:underline }
+    main ul { list-style:none; margin:2rem 0; padding:0; border-top:1px solid var(--rule) }
+    main li { padding:1rem 0 }
+    main li button:first-child { display:block; font-size:1.3rem; text-align:left; color:inherit; min-width:0; flex:1; overflow-wrap:anywhere }
+    small,main p { display:block; color:var(--muted); font:normal .95rem/1.6 system-ui; letter-spacing:0; margin:.4rem 0 }
+    article button { margin-top:1rem }
+    article div { font:1.25rem/1.75 Georgia,serif }
+    article div :is(h1,h2,h3) { font-size:1.5rem }
+    article blockquote { margin-inline:0; border-left:3px solid var(--accent); padding-inline:1rem }
+    article pre,article table { display:block; overflow-x:auto; font-size:1rem }
+  </style>
+  <script type="module" src="/pwa/library.js"></script>
+</head>
+<body>
+  <header><strong>Inkwell</strong><a href="/posts">Latest essays ↗</a></header>
+  <main>
+    <h1 tabindex="-1">Offline reading</h1>
+    <p role="status">Opening saved copies…</p>
+    <ul></ul>
+  </main>
+  <article hidden>
+    <button>← Offline reading</button>
+    <h2 tabindex="-1"></h2>
+    <small></small>
+    <div></div>
+  </article>
+</body>
+</html>

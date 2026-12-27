@@ -9,6 +9,8 @@ COPY src/Inkwell/package.json src/Inkwell/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY src/Inkwell/vite.config.ts src/Inkwell/tsconfig.json src/Inkwell/components.json ./
 COPY src/Inkwell/ClientApp ./ClientApp
+COPY src/Inkwell/wwwroot/pwa/offline.html ./wwwroot/pwa/offline.html
+COPY src/Inkwell/wwwroot/icons ./wwwroot/icons
 RUN bun run build
 
 # 2. Backend: SDK only in this stage.
@@ -29,6 +31,8 @@ RUN apk add --no-cache icu-libs tzdata nodejs \
 WORKDIR /app
 COPY --from=api /app ./
 COPY --from=web /src/wwwroot/build ./wwwroot/build
+COPY --from=web /src/wwwroot/sw.js ./wwwroot/sw.js
+COPY --from=web /src/wwwroot/pwa/library.js ./wwwroot/pwa/library.js
 COPY --from=web /src/ssr ./ssr
 
 VOLUME /data

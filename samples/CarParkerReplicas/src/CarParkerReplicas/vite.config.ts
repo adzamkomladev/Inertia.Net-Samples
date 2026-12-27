@@ -1,28 +1,9 @@
-import fs from 'node:fs'
+import { hotFile } from '@inertia-dotnet/client/vite'
 import path from 'node:path'
 import inertia from '@inertiajs/vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
-
-// Inertia.Net finds the dev server through wwwroot/hot (same trick as laravel-vite-plugin).
-function hotFile(): Plugin {
-  const file = path.resolve(import.meta.dirname, 'wwwroot/hot')
-  const remove = () => fs.rmSync(file, { force: true })
-  return {
-    name: 'inertia-net-hot-file',
-    apply: 'serve',
-    configureServer(server) {
-      server.httpServer?.once('listening', () => {
-        fs.mkdirSync(path.dirname(file), { recursive: true })
-        fs.writeFileSync(file, server.resolvedUrls?.local[0]?.replace(/\/$/, '') ?? 'http://localhost:5173')
-      })
-      server.httpServer?.once('close', remove)
-      for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => (remove(), process.exit()))
-      process.once('exit', remove)
-    },
-  }
-}
 
 // @inertiajs/vite bakes `ssr.port` into the bundle as a literal, and the Inertia SSR server reads no environment variable, so a
 // bundle started by Inertia.Net's node process manager (which hands each instance its port in INERTIA_SSR_PORT) would

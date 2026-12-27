@@ -1,3 +1,5 @@
+import OfflineEssay from '@/components/posts/OfflineEssay'
+import { share as sharing } from '@inertia-dotnet/client/pwa'
 import { Link, router, useForm, usePage, WhenVisible } from '@inertiajs/react'
 import { BarChart3, Check, Ellipsis, Loader2, Pencil, Share2, Trash2 } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
@@ -52,19 +54,12 @@ interface Props {
 function ShareButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false)
   const share = async () => {
-    const url = window.location.href.split('#')[0]!
-    try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-        await navigator.share({ title, url })
-        return
-      }
-      await navigator.clipboard.writeText(url)
+    const result = await sharing.send({ title, url: location.origin + location.pathname })
+    if (result === 'copied') {
       setCopied(true)
       toast.success('Link copied')
       setTimeout(() => setCopied(false), 1800)
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') toast.error('Could not share this link')
-    }
+    } else if (result === 'manual') toast('Copy the link from the address bar.')
   }
   return (
     <Button
@@ -231,6 +226,7 @@ export default function Show({ post, liked, canEdit, comments, author }: Props) 
             </div>
           </div>
 
+          {post.isPublished && !post.archivedAt && <OfflineEssay key={post.id} id={post.id} />}
           {post.archivedAt && (
             <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">This post is archived and only visible to you.</p>
           )}

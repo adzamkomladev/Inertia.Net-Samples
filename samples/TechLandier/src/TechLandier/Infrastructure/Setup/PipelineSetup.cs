@@ -1,3 +1,4 @@
+using Inertia.Net.Pwa;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using TechLandier.Data;
@@ -42,52 +43,69 @@ public static class PipelineSetup
             {
                 OnPrepareResponse = c =>
                 {
+                    if (c.Context.Request.Path == "/pwa/library.js")
+                        c.Context.Response.ContentType = "text/javascript";
+                    if (c.Context.Request.Path == "/sw.js")
+                        c.Context.Response.Headers.CacheControl = "no-cache";
                     if (c.Context.Request.Path.StartsWithSegments("/build/assets"))
                         c.Context.Response.Headers.CacheControl =
                             "public, max-age=31536000, immutable";
                 },
             }
         );
-        app.UseInertia();
+        app.UseRouting();
+        app.UseWhen(
+            ctx => !ctx.IsInertiaPwaRequest(),
+            pages =>
+            {
+                pages.UseInertia();
+            }
+        );
         app.UseAuthentication();
         app.UseAuthorization();
         app.UseRateLimiter();
 
-        // Signed-in account, admin and checkout pages are encrypted in browser history; logout clears the key (ClearHistory),
-        // so Back on a shared device cannot show the previous user's orders, tickets or admin data.
-        app.Use(
-            async (ctx, next) =>
+        app.UseWhen(
+            ctx => !ctx.IsInertiaPwaRequest(),
+            pages =>
             {
-                if (
-                    ctx.User.Identity?.IsAuthenticated == true
-                    && (
-                        ctx.Request.Path.StartsWithSegments("/account")
-                        || ctx.Request.Path.StartsWithSegments("/admin")
-                        || ctx.Request.Path.StartsWithSegments("/checkout")
-                    )
-                )
-                    ctx.Inertia().EncryptHistory();
-                await next(ctx);
+                // Signed-in account, admin and checkout pages are encrypted in browser history; logout clears the key (ClearHistory),
+                // so Back on a shared device cannot show the previous user's orders, tickets or admin data.
+                pages.Use(
+                    async (ctx, next) =>
+                    {
+                        if (
+                            ctx.User.Identity?.IsAuthenticated == true
+                            && (
+                                ctx.Request.Path.StartsWithSegments("/account")
+                                || ctx.Request.Path.StartsWithSegments("/admin")
+                                || ctx.Request.Path.StartsWithSegments("/checkout")
+                            )
+                        )
+                            ctx.Inertia().EncryptHistory();
+                        await next(ctx);
+                    }
+                );
+
+                // Issues the XSRF-TOKEN cookie on page loads and validates every unsafe request. Lazy keeps a token that still
+                // validates; SignalR negotiate POSTs without one.
+                pages.UseInertiaAntiforgery(o =>
+                {
+                    o.CookieRefresh = XsrfCookieRefresh.Lazy;
+                    o.ShouldValidate = ctx =>
+                        !ctx.Request.Path.StartsWithSegments("/realtime")
+                        && !ctx.Request.Path.StartsWithSegments("/inertia-live")
+                        // Runwick's management API has its own X-Runwick-Antiforgery check; sign-out is a
+                        // SameSite-protected one-click POST from the dashboard.
+                        && !ctx.Request.Path.StartsWithSegments("/runwick-api")
+                        && !ctx.Request.Path.StartsWithSegments("/runwick-logout")
+                        // Open demo dispatch endpoints: no browser session and no antiforgery cookie.
+                        && !ctx.Request.Path.StartsWithSegments("/demo/jobs")
+                        // RFC 8058 one-click unsubscribe: the mail client POSTs without a session; the signed token is the authority.
+                        && !ctx.Request.Path.StartsWithSegments("/email/unsubscribe");
+                });
             }
         );
-
-        // Issues the XSRF-TOKEN cookie on page loads and validates every unsafe request. Lazy keeps a token that still
-        // validates; SignalR negotiate POSTs without one.
-        app.UseInertiaAntiforgery(o =>
-        {
-            o.CookieRefresh = XsrfCookieRefresh.Lazy;
-            o.ShouldValidate = ctx =>
-                !ctx.Request.Path.StartsWithSegments("/realtime")
-                && !ctx.Request.Path.StartsWithSegments("/inertia-live")
-                // Runwick's management API has its own X-Runwick-Antiforgery check; sign-out is a
-                // SameSite-protected one-click POST from the dashboard.
-                && !ctx.Request.Path.StartsWithSegments("/runwick-api")
-                && !ctx.Request.Path.StartsWithSegments("/runwick-logout")
-                // Open demo dispatch endpoints: no browser session and no antiforgery cookie.
-                && !ctx.Request.Path.StartsWithSegments("/demo/jobs")
-                // RFC 8058 one-click unsubscribe: the mail client POSTs without a session; the signed token is the authority.
-                && !ctx.Request.Path.StartsWithSegments("/email/unsubscribe");
-        });
         return app;
     }
 }

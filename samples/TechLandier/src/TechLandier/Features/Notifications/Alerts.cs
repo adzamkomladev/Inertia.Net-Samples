@@ -7,6 +7,7 @@ public static class Alerts
 {
     public static void MapAlerts(this IEndpointRouteBuilder app)
     {
+        var pushAvailable = app.ServiceProvider.GetService<Inertia.Net.Pwa.PushOptions>() != null;
         var group = app.MapGroup("/account/alerts").RequireAuthorization("verified");
         group
             .MapGet(
@@ -20,6 +21,7 @@ public static class Alerts
                         "account/Alerts",
                         new InertiaProps
                         {
+                            ["pushAvailable"] = pushAvailable,
                             ["alerts"] = Prop(async c => await svc.InboxAsync(uid, page, c))
                                 .Live(UserEvents.Notification(uid)),
                             ["unreadCount"] = Always(async c => await svc.UnreadCountAsync(uid, c))

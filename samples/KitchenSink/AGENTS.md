@@ -1,7 +1,7 @@
 # KitchenSink
 
 This is an independently shareable Inertia.Net sample: the upstream inertiajs/demo-v3 Vue UI on .NET 10, SQLite and
-Inertia.Net 1.14.6. Paths below are relative to this sample root.
+Inertia.Net 1.15.0. Paths below are relative to this sample root.
 
 - The Vue pages, layouts and shadcn components are copied from inertiajs/demo-v3. Keep component names, prop names and
   route URLs stable; the page smoke tests and Playwright suite depend on them.

@@ -45,6 +45,7 @@ public sealed class OrderJourneyHandler(IJobOutbox jobs) : IWorkflowHandler<Foll
         while (true)
         {
             var state = await wf.CommitAsync(
+                jobs,
                 "reconcile",
                 async (db, token) =>
                 {
